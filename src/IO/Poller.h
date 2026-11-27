@@ -1,5 +1,6 @@
 #pragma once
 #include "Channel.h"
+#include <cstdint>
 
 namespace ii::io::detail {
 struct WatchEntry final {
@@ -23,7 +24,10 @@ public:
     // Sticky even before prepare(), so an asynchronous cancellation cannot
     // be lost between the readiness check and the native wait.
     void wake_persistent() noexcept;
-    void synchronize();
+    // Capture under the caller's wait-set lock. Retirement only needs to
+    // wait for leases prepared before the registration was removed.
+    [[nodiscard]] std::uint64_t prepared_epoch() const;
+    void synchronize(std::uint64_t epoch);
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;

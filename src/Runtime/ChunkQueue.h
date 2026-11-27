@@ -63,6 +63,8 @@ private:
 // external submissions; do not destroy/close it from one of its own callbacks.
 class ChunkQueue final {
 public:
+    // Requires workers. Without thread support, throws std::system_error
+    // with std::errc::operation_not_supported before creating any lane.
     explicit ChunkQueue(ChunkQueueOptions={});
     ~ChunkQueue();
     ChunkQueue(const ChunkQueue&)=delete;

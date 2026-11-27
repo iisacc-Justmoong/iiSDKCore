@@ -398,18 +398,12 @@ Submission Runtime::submit(const std::shared_ptr<Shared>& shared, const std::sha
     ++shared->statistics.pending;
     shared->statistics.high_watermark = std::max(shared->statistics.high_watermark, shared->statistics.pending);
     shared->touch_stats();
-    TaskToken token;
-    token.owner_ = shared->owner;
-    token.slot_ = index;
-    token.generation_ = slot.generation;
-    token.executor_=shared;
-    token.cancel_=&Runtime::cancel_shared;
-    token.pending_=&Runtime::pending_shared;
-    token.wait_=&Runtime::wait_shared;
+    static constexpr TaskToken::Ops ops{&Runtime::cancel_shared,&Runtime::pending_shared,&Runtime::wait_shared};
+    TaskToken token(shared->owner,slot.generation,index,shared,ops);
     lock.unlock();
     if (ready) shared->changed.notify_one();
     shared->notify_stats();
-    return {token, SubmitError::none};
+    return {std::move(token), SubmitError::none};
 }
 Submission Runtime::post(Task task, Priority priority) { return submit(impl_->shared, {}, std::move(task), priority); }
 ThreadResult Runtime::resize_workers(std::size_t count) {

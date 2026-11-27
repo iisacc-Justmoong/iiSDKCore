@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "0e4eeb5bd7b5bd49568e0c8b5c87b9af19538d4a004d1f32983c6ab1efbc0aa0",
-    "bytes": 22339,
-    "line_count": 200,
+    "sha256": "854642b77d5bfb09788ca58eda433c62a4968de2cf10c8ae2580e1f793e93fcf",
+    "bytes": 22397,
+    "line_count": 198,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -738,101 +738,101 @@
     },
     {
       "id": "b000073",
-      "kind": "table",
       "start_line": 160,
-      "end_line": 165,
-      "raw": "|Target|Execution mode|\n|---|---|\n| macOS / Windows / Linux |A native C++ executable or library. A standalone `run()` or the host's `poll()`|\n| iOS |Native static library. UIKit host calls `poll()`, independent worker threads are `run()` possible|\n| Android |NDK library. Activity/ NativeActivity host calls `poll()` or `run()` from worker thread|\n| WASM |Default pthread ON. Application worker uses Runtime/Thread and browser main thread uses BrowserLoop / `poll()`|\n",
-      "columns": [
-        "Target",
-        "Execution mode"
-      ],
-      "rows": [
-        [
-          "macOS / Windows / Linux",
-          "A native C++ executable or library. A standalone `run()` or the host's `poll()`"
-        ],
-        [
-          "iOS",
-          "Native static library. UIKit host calls `poll()`, independent worker threads are `run()` possible"
-        ],
-        [
-          "Android",
-          "NDK library. Activity/ NativeActivity host calls `poll()` or `run()` from worker thread"
-        ],
-        [
-          "WASM",
-          "Default pthread ON. Application worker uses Runtime/Thread and browser main thread uses BrowserLoop / `poll()`"
-        ]
+      "end_line": 163,
+      "raw": "- Target: macOS / Windows / Linux; Execution mode: A native C++ executable or library. A standalone `run()` or the host's `poll()`\n- Target: iOS; Execution mode: Native static library. UIKit host calls `poll()`, independent worker threads are `run()` possible\n- Target: Android; Execution mode: NDK library. Activity/ NativeActivity host calls `poll()` or `run()` from worker thread\n- Target: WASM; Execution mode: Default pthread ON. Application worker uses Runtime/Thread and browser main thread uses BrowserLoop / `poll()`\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Target: macOS / Windows / Linux; Execution mode: A native C++ executable or library. A standalone `run()` or the host's `poll()`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Target: iOS; Execution mode: Native static library. UIKit host calls `poll()`, independent worker threads are `run()` possible",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Target: Android; Execution mode: NDK library. Activity/ NativeActivity host calls `poll()` or `run()` from worker thread",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Target: WASM; Execution mode: Default pthread ON. Application worker uses Runtime/Thread and browser main thread uses BrowserLoop / `poll()`",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000074",
+      "kind": "blank",
+      "start_line": 164,
+      "end_line": 164,
+      "raw": "\n"
+    },
+    {
+      "id": "b000075",
+      "kind": "paragraph",
+      "start_line": 165,
+      "end_line": 165,
+      "raw": "Linux Core has no X11/Wayland, libudev, D-Bus or ALSA package dependency. Native device/media backends and their platform requirements are in [iiDeviceMultimedia](../iiDeviceMultimedia/docs/hardware.md). Actual platform execution and build evidence are recorded separately in [validation](docs/validation.md).\n"
+    },
+    {
+      "id": "b000076",
       "kind": "blank",
       "start_line": 166,
       "end_line": 166,
       "raw": "\n"
     },
     {
-      "id": "b000075",
+      "id": "b000077",
       "kind": "paragraph",
       "start_line": 167,
       "end_line": 167,
-      "raw": "Linux Core has no X11/Wayland, libudev, D-Bus or ALSA package dependency. Native device/media backends and their platform requirements are in [iiDeviceMultimedia](../iiDeviceMultimedia/docs/hardware.md). Actual platform execution and build evidence are recorded separately in [validation](docs/validation.md).\n"
+      "raw": "This runtime operates in native **user space**, and WASM follows its host execution environment. The time budget is cooperative and does not guarantee hard real-time execution. Files, serial ports, and accessible POSIX character devices/FIFOs can use the same EventLoop for readiness detection, input, and output. POSIX `run()` waits on multiple channels and a wake pipe; host-driven `poll()` probes readiness without a sleeping kernel wait. The independent iiDeviceMultimedia 0.2 package supplies device discovery, media and device protocols through its own ii::device API and explicit poll(). Neither module depends on the other; an application can call that poll from its Core EventLoop timer. GUI entry points, windows, rendering, app packaging, audio synthesis/effects, and manufacturer-specific command meanings remain host or upper-module responsibilities. Slow filesystem or driver calls can still delay dispatch; AsyncIO retains worker isolation for those calls. See [event loop I/O](docs/loop-io.md) for platform and lifetime limits.\n"
     },
     {
-      "id": "b000076",
+      "id": "b000078",
       "kind": "blank",
       "start_line": 168,
       "end_line": 168,
       "raw": "\n"
     },
     {
-      "id": "b000077",
+      "id": "b000079",
       "kind": "paragraph",
       "start_line": 169,
       "end_line": 169,
-      "raw": "This runtime operates in native **user space**, and WASM follows its host execution environment. The time budget is cooperative and does not guarantee hard real-time execution. Files, serial ports, and accessible POSIX character devices/FIFOs can use the same EventLoop for readiness detection, input, and output. POSIX `run()` waits on multiple channels and a wake pipe; host-driven `poll()` probes readiness without a sleeping kernel wait. The independent iiDeviceMultimedia 0.2 package supplies device discovery, media and device protocols through its own ii::device API and explicit poll(). Neither module depends on the other; an application can call that poll from its Core EventLoop timer. GUI entry points, windows, rendering, app packaging, audio synthesis/effects, and manufacturer-specific command meanings remain host or upper-module responsibilities. Slow filesystem or driver calls can still delay dispatch; AsyncIO retains worker isolation for those calls. See [event loop I/O](docs/loop-io.md) for platform and lifetime limits.\n"
+      "raw": "Detailed semantics and cross-build are defined in [runtime design](docs/runtime.md), project principles are defined in [AGENT .md](AGENT.md). IDE  settings, build artifacts, and empty design directories are not included in the repository.\n"
     },
     {
-      "id": "b000078",
+      "id": "b000080",
       "kind": "blank",
       "start_line": 170,
       "end_line": 170,
       "raw": "\n"
     },
     {
-      "id": "b000079",
+      "id": "b000081",
       "kind": "paragraph",
       "start_line": 171,
       "end_line": 171,
-      "raw": "Detailed semantics and cross-build are defined in [runtime design](docs/runtime.md), project principles are defined in [AGENT .md](AGENT.md). IDE  settings, build artifacts, and empty design directories are not included in the repository.\n"
+      "raw": "Communication between objects is configured according to [query contract](docs/query.md). [object communication example](examples/query.cpp)has the Controller passing `SetLevel{42}` to `device.audio.output.set_level` and requesting only one value with `ReadDevice{.audio = {.output = {.level = true}}}` . The response also maintains the `audio.output.level`  structure, omitting name, object reference, and unselected sibling fields. It is executed with `./build/iiSDKCoreQueryExample` .\n"
     },
     {
-      "id": "b000080",
+      "id": "b000082",
       "kind": "blank",
       "start_line": 172,
       "end_line": 172,
       "raw": "\n"
     },
     {
-      "id": "b000081",
-      "kind": "paragraph",
-      "start_line": 173,
-      "end_line": 173,
-      "raw": "Communication between objects is configured according to [query contract](docs/query.md). [object communication example](examples/query.cpp)has the Controller passing `SetLevel{42}` to `device.audio.output.set_level` and requesting only one value with `ReadDevice{.audio = {.output = {.level = true}}}` . The response also maintains the `audio.output.level`  structure, omitting name, object reference, and unselected sibling fields. It is executed with `./build/iiSDKCoreQueryExample` .\n"
-    },
-    {
-      "id": "b000082",
-      "kind": "blank",
-      "start_line": 174,
-      "end_line": 174,
-      "raw": "\n"
-    },
-    {
       "id": "b000083",
       "kind": "heading",
-      "start_line": 175,
-      "end_line": 175,
+      "start_line": 173,
+      "end_line": 173,
       "raw": "## Source layout\n",
       "level": 2,
       "title": "Source layout"
@@ -840,29 +840,29 @@
     {
       "id": "b000084",
       "kind": "blank",
-      "start_line": 176,
-      "end_line": 176,
+      "start_line": 174,
+      "end_line": 174,
       "raw": "\n"
     },
     {
       "id": "b000085",
       "kind": "paragraph",
-      "start_line": 177,
-      "end_line": 177,
+      "start_line": 175,
+      "end_line": 175,
       "raw": "Implementation files and their headers live together under `src/`. Existing feature and platform subdirectories retain their responsibilities. Build configuration, tests, documentation, resources, and maintenance scripts remain at the project root. Configure and build using the repository-local `build/` directory.\n"
     },
     {
       "id": "b000086",
       "kind": "blank",
-      "start_line": 178,
-      "end_line": 178,
+      "start_line": 176,
+      "end_line": 176,
       "raw": "\n"
     },
     {
       "id": "b000087",
       "kind": "heading",
-      "start_line": 179,
-      "end_line": 179,
+      "start_line": 177,
+      "end_line": 177,
       "raw": "## License\n",
       "level": 2,
       "title": "License"
@@ -870,43 +870,43 @@
     {
       "id": "b000088",
       "kind": "blank",
-      "start_line": 180,
-      "end_line": 180,
+      "start_line": 178,
+      "end_line": 178,
       "raw": "\n"
     },
     {
       "id": "b000089",
       "kind": "paragraph",
-      "start_line": 181,
-      "end_line": 181,
+      "start_line": 179,
+      "end_line": 179,
       "raw": "SPDX-License-Identifier: MIT\n"
     },
     {
       "id": "b000090",
       "kind": "blank",
-      "start_line": 182,
-      "end_line": 182,
+      "start_line": 180,
+      "end_line": 180,
       "raw": "\n"
     },
     {
       "id": "b000091",
       "kind": "paragraph",
-      "start_line": 183,
-      "end_line": 185,
+      "start_line": 181,
+      "end_line": 183,
       "raw": "The original code and documentation in this repository are licensed under the\n[MIT License](LICENSE). Third-party code, libraries, fonts, tools, and model\nweights retain their respective licenses.\n"
     },
     {
       "id": "b000092",
       "kind": "blank",
-      "start_line": 186,
-      "end_line": 186,
+      "start_line": 184,
+      "end_line": 184,
       "raw": "\n"
     },
     {
       "id": "b000093",
       "kind": "heading",
-      "start_line": 187,
-      "end_line": 187,
+      "start_line": 185,
+      "end_line": 185,
       "raw": "## Freestanding Embedded component\n",
       "level": 2,
       "title": "Freestanding Embedded component"
@@ -914,50 +914,50 @@
     {
       "id": "b000094",
       "kind": "blank",
-      "start_line": 188,
-      "end_line": 188,
+      "start_line": 186,
+      "end_line": 186,
       "raw": "\n"
     },
     {
       "id": "b000095",
       "kind": "paragraph",
-      "start_line": 189,
-      "end_line": 189,
+      "start_line": 187,
+      "end_line": 187,
       "raw": "`iiSDKCore::Embedded` provides bounded native C++23 callbacks, timers, cancellation and dispatch budgets without allocation, threads, OS services or an interpreter. `IISDKCORE_EMBEDDED_ONLY=ON` builds this component with the mandatory architecture policy check. See [the Embedded contract](docs/embedded.md).\n"
     },
     {
       "id": "b000096",
+      "kind": "blank",
+      "start_line": 188,
+      "end_line": 188,
+      "raw": "\n"
+    },
+    {
+      "id": "b000097",
+      "kind": "paragraph",
+      "start_line": 189,
+      "end_line": 189,
+      "raw": "Runtime examples are opt-in: configure with `-DIISDKCORE_BUILD_EXAMPLES=ON` to build them. The default build contains the module and enabled tests.\n"
+    },
+    {
+      "id": "b000098",
       "kind": "blank",
       "start_line": 190,
       "end_line": 190,
       "raw": "\n"
     },
     {
-      "id": "b000097",
-      "kind": "paragraph",
-      "start_line": 191,
-      "end_line": 191,
-      "raw": "Runtime examples are opt-in: configure with `-DIISDKCORE_BUILD_EXAMPLES=ON` to build them. The default build contains the module and enabled tests.\n"
-    },
-    {
-      "id": "b000098",
-      "kind": "blank",
-      "start_line": 192,
-      "end_line": 192,
-      "raw": "\n"
-    },
-    {
       "id": "b000099",
       "kind": "html",
-      "start_line": 193,
-      "end_line": 193,
+      "start_line": 191,
+      "end_line": 191,
       "raw": "<!-- workspace-docs:readme:start -->\n"
     },
     {
       "id": "b000100",
       "kind": "heading",
-      "start_line": 194,
-      "end_line": 194,
+      "start_line": 192,
+      "end_line": 192,
       "raw": "## Documentation entry points\n",
       "level": 2,
       "title": "Documentation entry points"
@@ -965,15 +965,15 @@
     {
       "id": "b000101",
       "kind": "blank",
-      "start_line": 195,
-      "end_line": 195,
+      "start_line": 193,
+      "end_line": 193,
       "raw": "\n"
     },
     {
       "id": "b000102",
       "kind": "list",
-      "start_line": 196,
-      "end_line": 199,
+      "start_line": 194,
+      "end_line": 197,
       "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
       "items": [
         {
@@ -1001,8 +1001,8 @@
     {
       "id": "b000103",
       "kind": "html",
-      "start_line": 200,
-      "end_line": 200,
+      "start_line": 198,
+      "end_line": 198,
       "raw": "<!-- workspace-docs:readme:end -->\n"
     }
   ],
@@ -1053,7 +1053,7 @@
       "level": 2,
       "title": "Source layout",
       "anchor": "source-layout",
-      "start_line": 175
+      "start_line": 173
     },
     {
       "block_id": "b000087",
@@ -1061,7 +1061,7 @@
       "level": 2,
       "title": "License",
       "anchor": "license",
-      "start_line": 179
+      "start_line": 177
     },
     {
       "block_id": "b000093",
@@ -1069,7 +1069,7 @@
       "level": 2,
       "title": "Freestanding Embedded component",
       "anchor": "freestanding-embedded-component",
-      "start_line": 187
+      "start_line": 185
     },
     {
       "block_id": "b000100",
@@ -1077,7 +1077,7 @@
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points",
-      "start_line": 194
+      "start_line": 192
     }
   ],
   "indexes": {
@@ -1542,113 +1542,87 @@
         "label": "iiDeviceMultimedia",
         "target": "../iiDeviceMultimedia/docs/hardware.md",
         "kind": "relative",
-        "line": 167
+        "line": 165
       },
       {
         "block_id": "b000075",
         "label": "validation",
         "target": "docs/validation.md",
         "kind": "relative",
-        "line": 167
+        "line": 165
       },
       {
         "block_id": "b000077",
         "label": "event loop I/O",
         "target": "docs/loop-io.md",
         "kind": "relative",
-        "line": 169
+        "line": 167
       },
       {
         "block_id": "b000079",
         "label": "runtime design",
         "target": "docs/runtime.md",
         "kind": "relative",
-        "line": 171
+        "line": 169
       },
       {
         "block_id": "b000079",
         "label": "AGENT .md",
         "target": "AGENT.md",
         "kind": "relative",
-        "line": 171
+        "line": 169
       },
       {
         "block_id": "b000081",
         "label": "query contract",
         "target": "docs/query.md",
         "kind": "relative",
-        "line": 173
+        "line": 171
       },
       {
         "block_id": "b000081",
         "label": "object communication example",
         "target": "examples/query.cpp",
         "kind": "relative",
-        "line": 173
+        "line": 171
       },
       {
         "block_id": "b000091",
         "label": "MIT License",
         "target": "LICENSE",
         "kind": "relative",
-        "line": 184
+        "line": 182
       },
       {
         "block_id": "b000095",
         "label": "the Embedded contract",
         "target": "docs/embedded.md",
         "kind": "relative",
-        "line": 189
+        "line": 187
       },
       {
         "block_id": "b000102",
         "label": "AGENT.md",
         "target": "AGENT.md",
         "kind": "relative",
-        "line": 197
+        "line": 195
       },
       {
         "block_id": "b000102",
         "label": "documentation index",
         "target": "docs/README.md",
         "kind": "relative",
-        "line": 198
+        "line": 196
       },
       {
         "block_id": "b000102",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 199
+        "line": 197
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000073",
-        "columns": [
-          "Target",
-          "Execution mode"
-        ],
-        "rows": [
-          [
-            "macOS / Windows / Linux",
-            "A native C++ executable or library. A standalone `run()` or the host's `poll()`"
-          ],
-          [
-            "iOS",
-            "Native static library. UIKit host calls `poll()`, independent worker threads are `run()` possible"
-          ],
-          [
-            "Android",
-            "NDK library. Activity/ NativeActivity host calls `poll()` or `run()` from worker thread"
-          ],
-          [
-            "WASM",
-            "Default pthread ON. Application worker uses Runtime/Thread and browser main thread uses BrowserLoop / `poll()`"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

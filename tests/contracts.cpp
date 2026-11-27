@@ -18,6 +18,13 @@ struct Executor final {
 struct InvalidExecutor final { bool post(ii::runtime::Task, ii::runtime::Priority); };
 static_assert(ii::runtime::TaskExecutor<Executor>);
 static_assert(!ii::runtime::TaskExecutor<InvalidExecutor>);
+using ii::runtime::TaskToken;
+using ii::runtime::Submission;
+static_assert(sizeof(void*) != 8 || sizeof(TaskToken) == 48, "64-bit TaskToken layout");
+static_assert(sizeof(void*) != 8 || sizeof(Submission) == 56, "64-bit Submission layout");
+static_assert(sizeof(void*) != 4 || sizeof(TaskToken) == 32, "32-bit TaskToken layout");
+static_assert(sizeof(void*) != 4 ||
+              sizeof(Submission) == (alignof(TaskToken) == 8 ? 40 : 36), "32-bit Submission layout");
 static_assert(!std::is_convertible_v<int, Value> && !std::is_convertible_v<const char *, Value>);
 static_assert(!std::is_constructible_v<Value, void *> && !std::is_constructible_v<Value, long double>);
 template<class T> concept TemporaryView = requires(T value) { std::move(value).template get<std::int64_t>(); };

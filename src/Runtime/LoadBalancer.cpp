@@ -1,10 +1,12 @@
 #include "LoadBalancer.h"
 #include "TaskScope.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <cmath>
 #include <limits>
+#include <memory_resource>
 #include <mutex>
 #include <stdexcept>
 #include <vector>
@@ -65,6 +67,7 @@ struct LoadBalancer::Target final {
     std::stop_source stop;
     std::uint32_t successes=0,failures=0;
     std::exception_ptr failure;
+    std::uint64_t affinity_salt=0;
     std::shared_ptr<std::atomic<std::uint64_t>> version=std::make_shared<std::atomic<std::uint64_t>>(1);
     Target(SubmitFunction execute,LoadTargetOptions settings):options(std::move(settings)),submit(std::move(execute)) {
         statistics.name=options.name;
@@ -83,11 +86,31 @@ struct LoadBalancer::Target final {
 };
 
 struct LoadBalancer::Impl final {
+    // The allocate_shared control block retains the pool owner until it has
+    // returned its storage. A delivery can use a ticket as that owner.
+    template<class T> struct PoolAllocator final {
+        using value_type=T;
+        std::shared_ptr<Impl> owner;
+        explicit PoolAllocator(std::shared_ptr<Impl> state):owner(std::move(state)) {}
+        template<class U> PoolAllocator(const PoolAllocator<U>& other) noexcept:owner(other.owner) {}
+        T* allocate(std::size_t count) {
+            return std::pmr::polymorphic_allocator<T>(&owner->ticket_pool).allocate(count);
+        }
+        void deallocate(T* pointer,std::size_t count) noexcept {
+            std::pmr::polymorphic_allocator<T>(&owner->ticket_pool).deallocate(pointer,count);
+        }
+        template<class U> bool operator==(const PoolAllocator<U>& other) const noexcept {
+            return owner==other.owner;
+        }
+    };
     const LoadBalancerOptions options;
     mutable std::mutex mutex;
     std::mutex lifecycle;
     std::condition_variable changed;
+    std::size_t idle_waiters=0;
+    std::pmr::synchronized_pool_resource ticket_pool;
     std::vector<std::shared_ptr<Target>> targets;
+    std::uint64_t topology_revision=0;
     struct Group final { LoadGroup id=0; std::size_t cursor=0,targets=0; };
     std::vector<Group> groups;
     LoadBalancerStats statistics;
@@ -113,15 +136,19 @@ struct LoadBalancer::Impl final {
         // Request cancellation, then let that owner release and retry the barrier.
         if(lifecycle && (target ? target->statistics.reservations : statistics.reservations))
             return error(ThreadErrorCode::would_block);
-        if(!idle() && cannot_block()) return error(ThreadErrorCode::would_block);
-        changed.wait(lock,idle);
+        if(!idle()) {
+            if(cannot_block()) return error(ThreadErrorCode::would_block);
+            ++idle_waiters;
+            changed.wait(lock,idle);
+            --idle_waiters;
+        }
         return result(target);
     }
 };
 
 struct LoadBalancer::Ticket final {
     enum class Outcome { cancelled, completed, failed };
-    std::shared_ptr<Impl> owner;
+    Impl* owner; // Owned by the allocate_shared control block's allocator.
     std::shared_ptr<Target> target;
     Task task;
     LoadRequest request;
@@ -129,10 +156,10 @@ struct LoadBalancer::Ticket final {
     bool admitted=false;
     bool reservation=false;
     std::exception_ptr failure;
-    Ticket(std::shared_ptr<Impl> state,Task work,LoadRequest resources)
-        :owner(std::move(state)),task(std::move(work)),request(resources) {}
+    Ticket(Impl* state,Task work,LoadRequest resources)
+        :owner(state),task(std::move(work)),request(resources) {}
     ~Ticket() {
-        Activity retiring(owner.get(),target.get());
+        Activity retiring(owner,target.get());
         task=nullptr; // resource destructors run without a lock, before quota returns
         if(!target) return;
         std::lock_guard lock(owner->mutex);
@@ -153,7 +180,7 @@ struct LoadBalancer::Ticket final {
             }
         } else { ++all.rejected; ++selected.rejected; }
         target->touch();
-        owner->changed.notify_all();
+        if(owner->idle_waiters && (!all.in_flight || !selected.in_flight)) owner->changed.notify_all();
     }
     void admit() {
         std::lock_guard lock(owner->mutex);
@@ -164,7 +191,7 @@ struct LoadBalancer::Ticket final {
         }
     }
     void run() {
-        Activity executing(owner.get(),target.get());
+        Activity executing(owner,target.get());
         admit(); // an inline executor may finish or throw before post returns
         try { task(); outcome.store(Outcome::completed,std::memory_order_release); }
         catch(...) {
@@ -178,17 +205,19 @@ struct LoadBalancer::Ticket final {
         outcome.store(Outcome::failed,std::memory_order_release);
     }
     struct Delivery final {
-        std::shared_ptr<Ticket> ticket;
+        // The allocator's aliased owner keeps this ticket alive until the
+        // delivery and its control block have both been retired.
+        Ticket& ticket;
         Task task;
-        Delivery(std::shared_ptr<Ticket> request,Task work):ticket(std::move(request)),task(std::move(work)) {}
+        Delivery(Ticket& request,Task work):ticket(request),task(std::move(work)) {}
         ~Delivery() {
-            Activity retiring(ticket->owner.get(),ticket->target.get());
+            Activity retiring(ticket.owner,ticket.target.get());
             task=nullptr;
         }
         void run() {
-            Activity active(ticket->owner.get(),ticket->target.get());
+            Activity active(ticket.owner,ticket.target.get());
             try { task(); }
-            catch(...) { ticket->fail(std::current_exception()); throw; }
+            catch(...) { ticket.fail(std::current_exception()); throw; }
         }
     };
 };
@@ -218,7 +247,9 @@ std::expected<LoadTarget,SubmitError> LoadBalancer::add_target_erased(SubmitFunc
         *group={.id=target->options.group};
     }
     target->statistics.target=next_target();
+    target->affinity_salt=mix(target->statistics.target.id);
     *available=target;
+    ++impl_->topology_revision;
     ++group->targets;
     ++impl_->statistics.targets;
     return target->statistics.target;
@@ -238,61 +269,87 @@ Submission LoadBalancer::submit(Task task,LoadRequest request) {
 }
 std::expected<std::shared_ptr<LoadBalancer::Ticket>,SubmitError>
 LoadBalancer::prepare(Task task,LoadRequest request,bool reservation,std::span<const LoadTarget> candidates,bool restricted) {
-    auto ticket=std::make_shared<Ticket>(impl_,std::move(task),request);
-    {
-        std::lock_guard lock(impl_->mutex);
-        auto reject=[&](SubmitError reason) -> std::expected<std::shared_ptr<Ticket>,SubmitError> {
-            ++impl_->statistics.rejected; return std::unexpected(reason);
-        };
-        const auto policy=request.policy.value_or(impl_->options.policy);
-        if((!reservation && !ticket->task) || !request.units || !valid(policy) ||
-            (policy==BalancePolicy::flow_hash && !request.affinity) || (request.priority!=Priority::high &&
-            request.priority!=Priority::normal && request.priority!=Priority::background)) return reject(SubmitError::invalid);
-        if(impl_->statistics.stopped) return reject(SubmitError::stopped);
-        if(impl_->statistics.in_flight==impl_->options.capacity) return reject(SubmitError::full);
-        auto group=std::find_if(impl_->groups.begin(),impl_->groups.end(),[&](const auto& entry) {
-            return entry.targets && entry.id==request.group;
-        });
-        if(group==impl_->groups.end()) return reject(SubmitError::overloaded);
-        std::size_t chosen=impl_->targets.size();
-        long double best=0;
-        for(std::size_t i=0;i<impl_->targets.size();++i) {
-            const auto index=(group->cursor+i)%impl_->targets.size();
-            const auto& target=impl_->targets[index];
-            if(!target) continue;
-            const auto& load=target->statistics;
-            if(restricted && std::find(candidates.begin(),candidates.end(),load.target)==candidates.end()) continue;
-            if(load.group!=request.group || load.draining || load.health!=TargetHealth::healthy ||
-                (load.capabilities & request.capabilities)!=request.capabilities ||
-                request.units>load.capacity-load.units ||
-                request.memory_bytes>std::numeric_limits<std::size_t>::max()-load.memory_bytes ||
-                (load.memory_capacity && request.memory_bytes>load.memory_capacity-load.memory_bytes)) continue;
-            auto projected=static_cast<long double>(load.units+request.units)/static_cast<long double>(load.capacity);
-            if(policy==BalancePolicy::least_outstanding) projected=static_cast<long double>(load.in_flight);
-            if(policy==BalancePolicy::flow_hash) {
-                // Weighted rendezvous: a topology change only remaps keys whose
-                // winning target changed. Existing connections retain a lease.
-                const auto bits=mix(*request.affinity^mix(load.target.id));
+    // Snapshot immutable hash inputs by slot. Load, health and eligibility
+    // are checked later under the admission lock against the live targets.
+    struct FlowScore final { std::uint64_t salt; std::size_t capacity; long double score; };
+    std::array<FlowScore,LoadBalancerOptions{}.max_targets> local_scores;
+    std::vector<FlowScore> overflow_scores;
+    std::span<FlowScore> scores;
+    std::unique_lock lock(impl_->mutex);
+    auto reject=[&](SubmitError reason) -> std::expected<std::shared_ptr<Ticket>,SubmitError> {
+        ++impl_->statistics.rejected; return std::unexpected(reason);
+    };
+    const auto policy=request.policy.value_or(impl_->options.policy);
+    if((!reservation && !task) || !request.units || !valid(policy) ||
+        (policy==BalancePolicy::flow_hash && !request.affinity) || (request.priority!=Priority::high &&
+        request.priority!=Priority::normal && request.priority!=Priority::background)) return reject(SubmitError::invalid);
+    if(impl_->statistics.stopped) return reject(SubmitError::stopped);
+    if(impl_->statistics.in_flight==impl_->options.capacity) return reject(SubmitError::full);
+    if (policy==BalancePolicy::flow_hash) {
+        const auto count=impl_->targets.size();
+        if (count<=local_scores.size()) scores=std::span(local_scores).first(count);
+        else { overflow_scores.resize(count); scores=overflow_scores; }
+        std::uint64_t revision;
+        do {
+            revision=impl_->topology_revision;
+            for (std::size_t i=0;i<count;++i) {
+                const auto& target=impl_->targets[i];
+                scores[i]=target && target->options.group==request.group
+                    ? FlowScore{target->affinity_salt,target->options.capacity,0} : FlowScore{};
+            }
+            lock.unlock();
+            // Keep the original weighted rendezvous scores and tie
+            // breaking while moving logarithms off the admission lock.
+            for (auto& entry:scores) if (entry.capacity) {
+                const auto bits=mix(*request.affinity^entry.salt);
                 const auto uniform=(static_cast<long double>(bits>>11)+1.0L)/9007199254740993.0L;
-                projected=-std::log(uniform)/static_cast<long double>(load.capacity);
+                entry.score=-std::log(uniform)/static_cast<long double>(entry.capacity);
             }
-            if(chosen==impl_->targets.size() || projected<best ||
-               (policy==BalancePolicy::flow_hash && projected==best && load.target.id<impl_->targets[chosen]->statistics.target.id)) {
-                chosen=index; best=projected;
-            }
-            if(policy==BalancePolicy::round_robin) break;
-        }
-        if(chosen==impl_->targets.size()) return reject(SubmitError::overloaded);
-        group->cursor=(chosen+1)%impl_->targets.size();
-        ticket->target=impl_->targets[chosen];
-        auto& selected=ticket->target->statistics;
-        ++selected.in_flight; selected.units+=request.units; selected.memory_bytes+=request.memory_bytes;
-        ++impl_->statistics.in_flight;
-        ticket->reservation=reservation;
-        if(reservation) { ++selected.reservations; ++impl_->statistics.reservations; }
-        ticket->target->touch();
-        impl_->statistics.high_watermark=std::max(impl_->statistics.high_watermark,impl_->statistics.in_flight);
+            lock.lock();
+            if (impl_->statistics.stopped) return reject(SubmitError::stopped);
+            if (impl_->statistics.in_flight==impl_->options.capacity) return reject(SubmitError::full);
+        } while (revision!=impl_->topology_revision);
     }
+    auto group=std::find_if(impl_->groups.begin(),impl_->groups.end(),[&](const auto& entry) {
+        return entry.targets && entry.id==request.group;
+    });
+    if(group==impl_->groups.end()) return reject(SubmitError::overloaded);
+    std::size_t chosen=impl_->targets.size();
+    long double best=0;
+    for(std::size_t i=0;i<impl_->targets.size();++i) {
+        const auto index=(group->cursor+i)%impl_->targets.size();
+        const auto& target=impl_->targets[index];
+        if(!target) continue;
+        const auto& load=target->statistics;
+        if(restricted && std::find(candidates.begin(),candidates.end(),load.target)==candidates.end()) continue;
+        if(load.group!=request.group || load.draining || load.health!=TargetHealth::healthy ||
+            (load.capabilities & request.capabilities)!=request.capabilities ||
+            request.units>load.capacity-load.units ||
+            request.memory_bytes>std::numeric_limits<std::size_t>::max()-load.memory_bytes ||
+            (load.memory_capacity && request.memory_bytes>load.memory_capacity-load.memory_bytes)) continue;
+        long double projected=0;
+        if(policy==BalancePolicy::flow_hash) projected=scores[index].score;
+        else if(policy==BalancePolicy::least_outstanding) projected=static_cast<long double>(load.in_flight);
+        else if(policy==BalancePolicy::least_loaded)
+            projected=static_cast<long double>(load.units+request.units)/static_cast<long double>(load.capacity);
+        if(chosen==impl_->targets.size() || projected<best ||
+           (policy==BalancePolicy::flow_hash && projected==best && load.target.id<impl_->targets[chosen]->statistics.target.id)) {
+            chosen=index; best=projected;
+        }
+        if(policy==BalancePolicy::round_robin) break;
+    }
+    if(chosen==impl_->targets.size()) return reject(SubmitError::overloaded);
+    auto ticket=std::allocate_shared<Ticket>(Impl::PoolAllocator<Ticket>(impl_),
+                                            impl_.get(),std::move(task),request);
+    group->cursor=(chosen+1)%impl_->targets.size();
+    ticket->target=impl_->targets[chosen];
+    auto& selected=ticket->target->statistics;
+    ++selected.in_flight; selected.units+=request.units; selected.memory_bytes+=request.memory_bytes;
+    ++impl_->statistics.in_flight;
+    ticket->reservation=reservation;
+    if(reservation) { ++selected.reservations; ++impl_->statistics.reservations; }
+    ticket->target->touch();
+    impl_->statistics.high_watermark=std::max(impl_->statistics.high_watermark,impl_->statistics.in_flight);
     return ticket;
 }
 std::expected<LoadLease,SubmitError> LoadBalancer::acquire(LoadRequest request) {
@@ -354,7 +411,9 @@ ThreadResult LoadBalancer::remove_target(LoadTarget id,ShutdownMode mode) {
     if(!idle && idle.error().code!=ThreadErrorCode::work_failed) return idle;
     {
         std::lock_guard lock(impl_->mutex);
-        for(auto& slot:impl_->targets) if(slot==target) { target->touch(); slot.reset(); --impl_->statistics.targets; break; }
+        for(auto& slot:impl_->targets) if(slot==target) {
+            target->touch(); slot.reset(); --impl_->statistics.targets; ++impl_->topology_revision; break;
+        }
         for(auto& group:impl_->groups) if(group.targets && group.id==target->options.group) { --group.targets; break; }
     }
     return idle;
@@ -444,7 +503,12 @@ Submission LoadLease::post(Task task,Priority priority) const {
     if(!task || (priority!=Priority::high && priority!=Priority::normal && priority!=Priority::background))
         return {{},SubmitError::invalid};
     if(!ticket_) return {{},SubmitError::stopped};
-    auto delivery=std::make_shared<LoadBalancer::Ticket::Delivery>(ticket_,std::move(task));
+    using Delivery=LoadBalancer::Ticket::Delivery;
+    // Borrow the address of the balancer while retaining the reservation's
+    // control block. One reference pins both the ticket and its pool.
+    auto owner=std::shared_ptr<LoadBalancer::Impl>(ticket_,ticket_->owner);
+    auto delivery=std::allocate_shared<Delivery>(LoadBalancer::Impl::PoolAllocator<Delivery>(std::move(owner)),
+                                                *ticket_,std::move(task));
     return ticket_->target->scope.post(*ticket_->target,[delivery]{delivery->run();},priority);
 }
 void LoadLease::complete() noexcept {

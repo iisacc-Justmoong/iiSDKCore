@@ -89,6 +89,20 @@ void contention_waits_for_release(){
     check(!held && held.error().code==ErrorCode::cancelled && notified && second_notified,
           "channel release did not notify all readiness waits");
 }
+void cancellation_waits_only_for_removed_epoch(){
+    detail::ReadinessPoller poller(1);
+    poller.prepare({},1s);
+    const auto removed=poller.prepared_epoch();
+    poller.wake();
+    poller.wait();
+    poller.prepare({},3s);
+    auto barrier=std::async(std::launch::async,[&]{poller.synchronize(removed);});
+    const bool retired=barrier.wait_for(1s)==std::future_status::ready;
+    poller.wake();
+    poller.wait();
+    barrier.get();
+    check(retired,"retiring a watch cannot wait on a newer, unrelated readiness epoch");
+}
 void platform_polling_policy(){
     Capabilities windows_pipe{ChannelKind::pipe,Backend::windows,true,false,false,false};
     Capabilities windows_file{ChannelKind::file,Backend::windows,true,false,false,false};
@@ -101,6 +115,7 @@ void platform_polling_policy(){
 }
 }
 int main(){
-    try{platform_polling_policy();many_readiness_watches();contention_waits_for_release();std::cout<<"readiness set contracts passed\n";}
+    try{platform_polling_policy();many_readiness_watches();contention_waits_for_release();
+        cancellation_waits_only_for_removed_epoch();std::cout<<"readiness set contracts passed\n";}
     catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}
 }

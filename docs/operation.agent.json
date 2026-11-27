@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/operation.md",
-    "sha256": "6ae8e0d2c3d3e138ce695493d70d593c5ac8486cf3a5f215ad0e19d8727d1f47",
-    "bytes": 7033,
-    "line_count": 105,
+    "sha256": "dd8a7ac64130872583d660eeb8377b90017748f3741638c2032bc2ee8dabbdaf",
+    "bytes": 7128,
+    "line_count": 103,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -115,145 +115,149 @@
     },
     {
       "id": "b000013",
-      "kind": "table",
       "start_line": 43,
-      "end_line": 52,
-      "raw": "| Situation | Result |\n|---|---|\n| Executor refuses admission | `rejected`, original `admission()` error; work never starts |\n| Work returns value | `succeeded`, owned value |\n| Work returns error / throws | `failed`, original Error / exception_ptr |\n| Explicit cancellation before execution | `cancelled`, captures retired, no work invoked |\n| Deadline expired before execution | `timed_out`, no work invoked |\n| Owner closes/removes pending work | `owner_removed`, captures retired before close returns |\n| Executor removes pending work | `executor_stopped`, result retained |\n| Running work returns interrupted checkpoint | `owner_removed`, `timed_out` or `cancelled` |\n",
-      "columns": [
-        "Situation",
-        "Result"
-      ],
-      "rows": [
-        [
-          "Executor refuses admission",
-          "`rejected`, original `admission()` error; work never starts"
-        ],
-        [
-          "Work returns value",
-          "`succeeded`, owned value"
-        ],
-        [
-          "Work returns error / throws",
-          "`failed`, original Error / exception_ptr"
-        ],
-        [
-          "Explicit cancellation before execution",
-          "`cancelled`, captures retired, no work invoked"
-        ],
-        [
-          "Deadline expired before execution",
-          "`timed_out`, no work invoked"
-        ],
-        [
-          "Owner closes/removes pending work",
-          "`owner_removed`, captures retired before close returns"
-        ],
-        [
-          "Executor removes pending work",
-          "`executor_stopped`, result retained"
-        ],
-        [
-          "Running work returns interrupted checkpoint",
-          "`owner_removed`, `timed_out` or `cancelled`"
-        ]
+      "end_line": 50,
+      "raw": "- Situation: Executor refuses admission; Result: `rejected`, original `admission()` error; work never starts\n- Situation: Work returns value; Result: `succeeded`, owned value\n- Situation: Work returns error / throws; Result: `failed`, original Error / exception_ptr\n- Situation: Explicit cancellation before execution; Result: `cancelled`, captures retired, no work invoked\n- Situation: Deadline expired before execution; Result: `timed_out`, no work invoked\n- Situation: Owner closes/removes pending work; Result: `owner_removed`, captures retired before close returns\n- Situation: Executor removes pending work; Result: `executor_stopped`, result retained\n- Situation: Running work returns interrupted checkpoint; Result: `owner_removed`, `timed_out` or `cancelled`\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Situation: Executor refuses admission; Result: `rejected`, original `admission()` error; work never starts",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Situation: Work returns value; Result: `succeeded`, owned value",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Situation: Work returns error / throws; Result: `failed`, original Error / exception_ptr",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Situation: Explicit cancellation before execution; Result: `cancelled`, captures retired, no work invoked",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Situation: Deadline expired before execution; Result: `timed_out`, no work invoked",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Situation: Owner closes/removes pending work; Result: `owner_removed`, captures retired before close returns",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Situation: Executor removes pending work; Result: `executor_stopped`, result retained",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Situation: Running work returns interrupted checkpoint; Result: `owner_removed`, `timed_out` or `cancelled`",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 53,
-      "end_line": 53,
+      "start_line": 51,
+      "end_line": 51,
       "raw": "\n"
     },
     {
       "id": "b000015",
       "kind": "paragraph",
-      "start_line": 54,
-      "end_line": 62,
+      "start_line": 52,
+      "end_line": 60,
       "raw": "`cancel()` requests stop, tries native executor queue cancellation and returns\nwhether it made a new request. Running C++ callbacks are not preempted. Checkpoints\ncombine the owner's std::stop_token, the operation's std::stop_token and the\nmonotonic Deadline. During overlapping interruptions owner removal precedes\ndeadline, which precedes explicit cancellation. External APIs can bridge either\nstop token through `std::stop_callback`; their resource cleanup remains theirs.\nDeadlines do not start watchdog threads or timer services: queued work settles\nwhen dispatched/retired; executing work observes expiry at checkpoints. A\ndeadline alone never asserts that an external side effect was undone.\n"
     },
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 64,
-      "end_line": 69,
+      "start_line": 62,
+      "end_line": 67,
       "raw": "`mark_effects(none/possible/committed)` monotonically records external state.\nBefore starting a possibly partial write/transfer, mark possible; mark committed\nonly after confirmation. A successful return after a stop request remains success\nwith committed effects. Failure/cancellation after partial work retains possible\nor committed effects. This permits domain-specific reconciliation instead of\ninventing rollback. The pure MIDI decoder always has no side effects.\n"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 70,
-      "end_line": 70,
+      "start_line": 68,
+      "end_line": 68,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "paragraph",
-      "start_line": 71,
-      "end_line": 77,
+      "start_line": 69,
+      "end_line": 75,
       "raw": "`wait_for` uses steady time. A wait timeout only stops observing and leaves work\nunchanged. Runtime workers and browser main threads return `would_block` for an\nunfinished result. Event-loop/UI host callbacks must poll `result()` or register\ncompletion, not block their dispatch thread. This facility provides no fixed OS\nthread affinity: SerialQueue guarantees FIFO exclusion but may move between\nworkers. Use existing Thread + EventLoop when an API requires fixed thread\nexecution. `tests/operation.cpp` verifies both execution contexts.\n"
     },
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 78,
-      "end_line": 78,
+      "start_line": 76,
+      "end_line": 76,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 79,
-      "end_line": 87,
+      "start_line": 77,
+      "end_line": 85,
       "raw": "`then` registers one completion observer, including after a result exists. The\ncaller supplies a live reply executor and a `TaskScope::Sender`. The copyable\nsender holds only a weak admission endpoint; owner close/removal safely rejects\nlate posts and cancels already queued receiver callbacks. It never revives the\nreceiver. `completion_submission()` reports whether the reply was admitted;\nadmission does not guarantee delivery after receiver/executor shutdown. Reply\nexecutors outlive all completion submission attempts, and receiver scopes close\nbefore their captured state is released. Callback exceptions follow the reply\nexecutor's existing failure contract. Do not retain WorkContext references.\n"
     },
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 88,
-      "end_line": 88,
+      "start_line": 86,
+      "end_line": 86,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 89,
-      "end_line": 93,
+      "start_line": 87,
+      "end_line": 91,
       "raw": "`OperationOwner::close` requests cooperative stop before applying TaskScope's\nstop-admission, cancel-queued, wait-active, destroy-captures barrier. The owner\nmust not be destroyed from its own callback or a worker where joining would\nblock; the existing self_join/would_block contracts remain in force. Results can\noutlive this boundary, but receiver callbacks cannot outlive their own scope.\n"
     },
     {
       "id": "b000024",
       "kind": "blank",
-      "start_line": 94,
-      "end_line": 94,
+      "start_line": 92,
+      "end_line": 92,
       "raw": "\n"
     },
     {
       "id": "b000025",
       "kind": "paragraph",
-      "start_line": 95,
-      "end_line": 101,
+      "start_line": 93,
+      "end_line": 99,
       "raw": "The Emscripten libc++ shipped with the tested toolchain gates standard stop_token\nbehind `-fexperimental-library`. Runtime exports this compile option on Emscripten\nso consumers use the same std::stop_token API; Contracts-only code needs no such\noption. No custom stop-token substitute or interpreter is introduced. The tracked\nwork test is configured as a pthread program with a prewarmed pool and main proxy,\nlike the other worker-owning runtime tests. The 339 checks also execute as WASM32\nunder Node. This is not browser-host or full-runtime-suite execution evidence.\n"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 102,
-      "end_line": 102,
+      "start_line": 100,
+      "end_line": 100,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "heading",
-      "start_line": 103,
-      "end_line": 103,
+      "start_line": 101,
+      "end_line": 101,
       "raw": "## External host completion (0.16)\n",
       "level": 2,
       "title": "External host completion (0.16)"
@@ -261,15 +265,15 @@
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 104,
-      "end_line": 104,
+      "start_line": 102,
+      "end_line": 102,
       "raw": "\n"
     },
     {
       "id": "b000029",
       "kind": "paragraph",
-      "start_line": 105,
-      "end_line": 105,
+      "start_line": 103,
+      "end_line": 103,
       "raw": "Use then_on(endpoint, receiver_scope.sender(), completion) for a copyable weak EventLoop::Sender or iiGUI UiExecutor. The operation owns that endpoint value, so a local endpoint can disappear before the worker finishes. Existing then(Executor&) keeps its borrowed-executor lifetime requirement. Receiver removal still suppresses delivery, endpoint expiry is reported by completion_submission, and the two methods share exactly one observer slot. Pending wait_for calls return would_block on a HostLoop owner, as they do on Runtime workers; observe completion asynchronously. TaskScope::at and Sender::at now accept structural TimedTaskExecutor targets. See [host-loop.md](host-loop.md).\n"
     }
   ],
@@ -296,7 +300,7 @@
       "level": 2,
       "title": "External host completion (0.16)",
       "anchor": "external-host-completion-016",
-      "start_line": 103
+      "start_line": 101
     }
   ],
   "indexes": {
@@ -310,49 +314,49 @@
       },
       {
         "block_id": "b000013",
-        "line": 45,
-        "text": "| Executor refuses admission | `rejected`, original `admission()` error; work never starts |",
+        "line": 43,
+        "text": "- Situation: Executor refuses admission; Result: `rejected`, original `admission()` error; work never starts",
         "basis": "lexical_match",
-        "context": "table"
+        "context": "list"
       },
       {
         "block_id": "b000015",
-        "line": 60,
+        "line": 58,
         "text": "Deadlines do not start watchdog threads or timer services: queued work settles",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000015",
-        "line": 62,
+        "line": 60,
         "text": "deadline alone never asserts that an external side effect was undone.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000019",
-        "line": 73,
+        "line": 71,
         "text": "unfinished result. Event-loop/UI host callbacks must poll `result()` or register",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000021",
-        "line": 82,
+        "line": 80,
         "text": "late posts and cancels already queued receiver callbacks. It never revives the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000021",
-        "line": 87,
+        "line": 85,
         "text": "executor's existing failure contract. Do not retain WorkContext references.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000023",
-        "line": 91,
+        "line": 89,
         "text": "must not be destroyed from its own callback or a worker where joining would",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -372,52 +376,10 @@
         "label": "host-loop.md",
         "target": "host-loop.md",
         "kind": "relative",
-        "line": 105
+        "line": 103
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000013",
-        "columns": [
-          "Situation",
-          "Result"
-        ],
-        "rows": [
-          [
-            "Executor refuses admission",
-            "`rejected`, original `admission()` error; work never starts"
-          ],
-          [
-            "Work returns value",
-            "`succeeded`, owned value"
-          ],
-          [
-            "Work returns error / throws",
-            "`failed`, original Error / exception_ptr"
-          ],
-          [
-            "Explicit cancellation before execution",
-            "`cancelled`, captures retired, no work invoked"
-          ],
-          [
-            "Deadline expired before execution",
-            "`timed_out`, no work invoked"
-          ],
-          [
-            "Owner closes/removes pending work",
-            "`owner_removed`, captures retired before close returns"
-          ],
-          [
-            "Executor removes pending work",
-            "`executor_stopped`, result retained"
-          ],
-          [
-            "Running work returns interrupted checkpoint",
-            "`owner_removed`, `timed_out` or `cancelled`"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

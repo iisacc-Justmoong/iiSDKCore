@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/resources.md",
-    "sha256": "aefc16238215b7a2a789f194fe52f50deaa14f0c03c636b8c98cb4b970da91b3",
-    "bytes": 10791,
-    "line_count": 195,
+    "sha256": "d5e2b3b3209ae516b14d39def8226b443bb3b792a65812a3d83f8d0dc4febdd0",
+    "bytes": 10921,
+    "line_count": 193,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -422,68 +422,72 @@
     },
     {
       "id": "b000051",
-      "kind": "table",
       "start_line": 158,
-      "end_line": 167,
-      "raw": "| Header offset | Meaning |\n|---|---|\n| 0 | Eight bytes: IIRPACK followed by NUL |\n| 8 | Version 1; high 32 flag bits are zero |\n| 16 | Total byte extent |\n| 24 | Entry count |\n| 32 | Name table start, exactly 64 + count * 48 |\n| 40 | Payload start / metadata extent, rounded to 64 |\n| 48 | FNV-1a 64 metadata fingerprint, excluding bytes 48..55 |\n| 56 | Reserved zero |\n",
-      "columns": [
-        "Header offset",
-        "Meaning"
-      ],
-      "rows": [
-        [
-          "0",
-          "Eight bytes: IIRPACK followed by NUL"
-        ],
-        [
-          "8",
-          "Version 1; high 32 flag bits are zero"
-        ],
-        [
-          "16",
-          "Total byte extent"
-        ],
-        [
-          "24",
-          "Entry count"
-        ],
-        [
-          "32",
-          "Name table start, exactly 64 + count * 48"
-        ],
-        [
-          "40",
-          "Payload start / metadata extent, rounded to 64"
-        ],
-        [
-          "48",
-          "FNV-1a 64 metadata fingerprint, excluding bytes 48..55"
-        ],
-        [
-          "56",
-          "Reserved zero"
-        ]
+      "end_line": 165,
+      "raw": "- Header offset: 0; Meaning: Eight bytes: IIRPACK followed by NUL\n- Header offset: 8; Meaning: Version 1; high 32 flag bits are zero\n- Header offset: 16; Meaning: Total byte extent\n- Header offset: 24; Meaning: Entry count\n- Header offset: 32; Meaning: Name table start, exactly 64 + count * 48\n- Header offset: 40; Meaning: Payload start / metadata extent, rounded to 64\n- Header offset: 48; Meaning: FNV-1a 64 metadata fingerprint, excluding bytes 48..55\n- Header offset: 56; Meaning: Reserved zero\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Header offset: 0; Meaning: Eight bytes: IIRPACK followed by NUL",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Header offset: 8; Meaning: Version 1; high 32 flag bits are zero",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Header offset: 16; Meaning: Total byte extent",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Header offset: 24; Meaning: Entry count",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Header offset: 32; Meaning: Name table start, exactly 64 + count * 48",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Header offset: 40; Meaning: Payload start / metadata extent, rounded to 64",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Header offset: 48; Meaning: FNV-1a 64 metadata fingerprint, excluding bytes 48..55",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Header offset: 56; Meaning: Reserved zero",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 168,
-      "end_line": 168,
+      "start_line": 166,
+      "end_line": 166,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "paragraph",
-      "start_line": 169,
-      "end_line": 173,
+      "start_line": 167,
+      "end_line": 171,
       "raw": "Each entry contains name offset/length, payload offset/length, content FNV-1a 64\nand reserved zero. Names are contiguous and lexicographically sorted; payloads\nare aligned and nonoverlapping, except exact aliases. Unindexed trailing extents,\nrange overflow, malformed names, budgets and invalid metadata fail before views\nare exposed. Fingerprints use offset basis 14695981039346656037 and prime\n"
     },
     {
       "id": "b000054",
       "kind": "list",
-      "start_line": 174,
-      "end_line": 174,
+      "start_line": 172,
+      "end_line": 172,
       "raw": "1099511628211. The metadata fingerprint ends at payload start. Empty payloads\n",
       "items": [
         {
@@ -496,22 +500,22 @@
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 175,
-      "end_line": 175,
+      "start_line": 173,
+      "end_line": 173,
       "raw": "are valid; no host endian/alignment-dependent struct access is used.\n"
     },
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 176,
-      "end_line": 176,
+      "start_line": 174,
+      "end_line": 174,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "heading",
-      "start_line": 177,
-      "end_line": 177,
+      "start_line": 175,
+      "end_line": 175,
       "raw": "## Tests and evidence\n",
       "level": 2,
       "title": "Tests and evidence"
@@ -519,43 +523,43 @@
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 178,
-      "end_line": 178,
+      "start_line": 176,
+      "end_line": 176,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "paragraph",
-      "start_line": 179,
-      "end_line": 184,
+      "start_line": 177,
+      "end_line": 182,
       "raw": "tests/resources.cpp covers byte fidelity, aliases/alignment, owned/static/mapped\nlifetime, bounds, all truncated extents, header corruption, correctly\nfingerprinted malformed metadata, concurrent immutable access, parser/build\nbudgets and Operation delivery. Its repeated-lookup fixture reports logical/\nstored bytes and elapsed time; it does not assert a machine-independent latency\nor compare against Qt. Installed consumers run the same contract.\n"
     },
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 185,
-      "end_line": 185,
+      "start_line": 183,
+      "end_line": 183,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 186,
-      "end_line": 190,
+      "start_line": 184,
+      "end_line": 188,
       "raw": "Builder tests cover selection, no read of omitted files, source preservation,\noutput preservation on validation/encoding failures, deterministic timestamps, real generated C++ execution\nwithout the source assets, incremental rebuilds and escaped dependency paths.\nHelloResources is a common native consumer. See validation.md and Builder's\ndocs/Resources.md for recorded platform evidence and reproduction.\n"
     },
     {
       "id": "b000062",
       "kind": "blank",
-      "start_line": 191,
-      "end_line": 191,
+      "start_line": 189,
+      "end_line": 189,
       "raw": "\n"
     },
     {
       "id": "b000063",
       "kind": "paragraph",
-      "start_line": 192,
-      "end_line": 195,
+      "start_line": 190,
+      "end_line": 193,
       "raw": "Native API references: [Microsoft MapViewOfFile](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile),\n[Microsoft PrefetchVirtualMemory](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-prefetchvirtualmemory),\n[Apple mmap](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/mmap.2.html),\n[Apple madvise](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/madvise.2.html).\n"
     }
   ],
@@ -614,7 +618,7 @@
       "level": 2,
       "title": "Tests and evidence",
       "anchor": "tests-and-evidence",
-      "start_line": 177
+      "start_line": 175
     }
   ],
   "indexes": {
@@ -676,73 +680,31 @@
         "label": "Microsoft MapViewOfFile",
         "target": "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile",
         "kind": "external",
-        "line": 192
+        "line": 190
       },
       {
         "block_id": "b000063",
         "label": "Microsoft PrefetchVirtualMemory",
         "target": "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-prefetchvirtualmemory",
         "kind": "external",
-        "line": 193
+        "line": 191
       },
       {
         "block_id": "b000063",
         "label": "Apple mmap",
         "target": "https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/mmap.2.html",
         "kind": "external",
-        "line": 194
+        "line": 192
       },
       {
         "block_id": "b000063",
         "label": "Apple madvise",
         "target": "https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/madvise.2.html",
         "kind": "external",
-        "line": 195
+        "line": 193
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000051",
-        "columns": [
-          "Header offset",
-          "Meaning"
-        ],
-        "rows": [
-          [
-            "0",
-            "Eight bytes: IIRPACK followed by NUL"
-          ],
-          [
-            "8",
-            "Version 1; high 32 flag bits are zero"
-          ],
-          [
-            "16",
-            "Total byte extent"
-          ],
-          [
-            "24",
-            "Entry count"
-          ],
-          [
-            "32",
-            "Name table start, exactly 64 + count * 48"
-          ],
-          [
-            "40",
-            "Payload start / metadata extent, rounded to 64"
-          ],
-          [
-            "48",
-            "FNV-1a 64 metadata fingerprint, excluding bytes 48..55"
-          ],
-          [
-            "56",
-            "Reserved zero"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

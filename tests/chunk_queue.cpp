@@ -1,10 +1,13 @@
 #include <iiSDKCore/Runtime/ChunkQueue.h>
+#include <iiSDKCore/Runtime/ChunkQueueC.h>
+#include <iiSDKCore/Runtime/ResourceControlC.h>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <iostream>
 #include <mutex>
 #include <stdexcept>
+#include <system_error>
 #include <thread>
 #include <vector>
 
@@ -12,6 +15,21 @@ using namespace ii::runtime;
 using namespace std::chrono_literals;
 namespace {
 void check(bool v,const char* m) { if(!v) throw std::runtime_error(m); }
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+// A queue requires a real worker, including when all lanes are devices.
+void unavailable_workers() {
+    bool unsupported=false;
+    try { ChunkQueue queue; }
+    catch(const std::system_error& error) {
+        unsupported=error.code()==std::errc::operation_not_supported;
+    }
+    check(unsupported,"single-threaded WASM must report unsupported workers before starting lanes");
+    iisdkcore_chunk_queue* queue=nullptr;
+    const iisdkcore_chunk_lane lane{1,1};
+    check(iisdkcore_chunk_queue_create(0,1,&lane,1,&queue)==IISDKCORE_RESOURCE_UNSUPPORTED && !queue,
+          "the C queue must report unsupported workers without publishing a handle");
+}
+#else
 template<class T> T take(ii::core::Result<T> value) { if(!value) throw std::runtime_error(value.error().message); return std::move(*value); }
 struct Gate {
     std::mutex mutex;
@@ -46,6 +64,55 @@ void producers() {
     for(auto& task:tasks)check(phase(task,ChunkPhase::completed).completed_items==23,"CPU chunks lost work");
     check(count==4*6*23,"multiple producers or CPU chunks were lost");
     check(bool(queue.close()),"CPU queue did not close");
+}
+void one_task_wakes_multiple_lanes() {
+    auto gate=std::make_shared<Gate>();
+    std::condition_variable claimed;
+    std::mutex mutex;
+    unsigned cpu=0,device=0;
+    ChunkQueue queue({.cpu_workers=2,.capacity=1,.devices={{.group_size=1,.max_groups=1}}});
+    ChunkWork work;
+    work.items=4;work.chunk_items=1;
+    work.cpu=[&](ChunkRange,std::stop_token)->ii::core::Result<void> {
+        {std::lock_guard lock(mutex);++cpu;claimed.notify_one();}
+        gate->wait();return {};
+    };
+    work.device=[&](std::size_t,ChunkDispatch,std::stop_token)->ii::core::Result<ChunkSubmission> {
+        {std::lock_guard lock(mutex);++device;claimed.notify_one();}
+        return ChunkSubmission{.wait=[gate]()->ii::core::Result<void>{gate->wait();return {};}};
+    };
+    auto task=take(queue.submit(work));
+    bool concurrent;
+    {std::unique_lock lock(mutex);concurrent=claimed.wait_for(lock,3s,[&]{return cpu==2 && device==1;});}
+    const auto paused=task.pause();
+    gate->release();
+    check(concurrent && paused,"one admission activates all matching CPU and device lanes");
+    check(phase(task,ChunkPhase::paused).claimed_items==3,"pause unlinks the remaining work on both lanes");
+    check(bool(task.resume()) && phase(task,ChunkPhase::completed).completed_items==4,"resume makes the remainder runnable");
+    auto next=take(queue.submit(work));
+    check(!task.resume() && phase(next,ChunkPhase::completed).completed_items==4,
+          "a retired ticket cannot modify the entry of its reused slot");
+}
+void device_limits_allow_parallel_claims() {
+    auto gate=std::make_shared<Gate>();
+    std::condition_variable claimed;
+    std::mutex mutex;
+    std::size_t active=0;
+    ChunkQueue queue({.cpu_workers=0,.capacity=1,
+                      .devices={{.group_size=4,.max_groups=1},{.group_size=2,.max_groups=1},
+                                {.group_size=1,.max_groups=1}}});
+    ChunkWork work;
+    work.items=8;work.chunk_items=8;
+    work.device=[&](std::size_t,ChunkDispatch,std::stop_token)->ii::core::Result<ChunkSubmission> {
+        {std::lock_guard lock(mutex);++active;claimed.notify_one();}
+        return ChunkSubmission{.wait=[gate]()->ii::core::Result<void>{gate->wait();return {};}};
+    };
+    auto task=take(queue.submit(std::move(work)));
+    bool concurrent;
+    {std::unique_lock lock(mutex);concurrent=claimed.wait_for(lock,3s,[&]{return active==3;});}
+    gate->release();
+    check(concurrent,"device limits can split one configured chunk among multiple lanes");
+    check(phase(task,ChunkPhase::completed).completed_items==8,"all device splits complete exactly once");
 }
 void gpu_control() {
     ChunkQueue queue({.cpu_workers=0,.capacity=4,.devices={{.group_size=4,.max_groups=2}}});
@@ -137,6 +204,22 @@ void cpu_cooperative_cancel() {
     check(observed && result.claimed_items==2 && result.completed_items==0,"CPU stop or unscheduled-work cancellation failed");
     check(bool(queue.close()),"CPU cancellation did not close");
 }
+#endif
 }
-int main() { try {producers();gpu_control();cancel_submitted();collection_and_close();cpu_cooperative_cancel();std::cout<<"chunk queue tests passed\n";return 0;}
-    catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;} }
+int main() {
+    try {
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+        unavailable_workers();
+        std::cout<<"chunk queue rejects workerless WASM\n";
+#else
+        producers();
+        one_task_wakes_multiple_lanes();
+        device_limits_allow_parallel_claims();
+        gpu_control();
+        cancel_submitted();
+        collection_and_close();
+        cpu_cooperative_cancel();
+        std::cout<<"chunk queue tests passed\n";
+#endif
+    } catch(const std::exception& e) {std::cerr<<e.what()<<'\n';return 1;}
+}

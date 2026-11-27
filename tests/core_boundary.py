@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 
-def verify(source, build=None):
+def verify(source, build=None, manifest=None):
     for path in (source / "src").rglob("*"):
         if path.suffix not in (".h", ".cpp", ".mm") or not path.is_file():
             continue
@@ -18,7 +18,7 @@ def verify(source, build=None):
     if (source / "src/IO/AtomicFile.cpp").exists():
         raise RuntimeError("Concrete atomic file publication belongs to the file provider")
     if build:
-        manifests = list(build.glob("core-boundary-*.txt"))
+        manifests = [manifest] if manifest else list(build.glob("core-boundary-*.txt"))
         if not manifests:
             raise RuntimeError("Core target dependency manifest missing")
         for path in manifests:
@@ -55,5 +55,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--build", type=Path)
+    parser.add_argument("--manifest", type=Path)
     args = parser.parse_args()
-    verify(args.source.resolve(), args.build.resolve() if args.build else None)
+    verify(args.source.resolve(), args.build.resolve() if args.build else None,
+           args.manifest.resolve() if args.manifest else None)

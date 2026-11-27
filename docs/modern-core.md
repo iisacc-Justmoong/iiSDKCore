@@ -6,15 +6,13 @@ This implementation extracts runtime requirements from the seven Qt reference fa
 
 ## Coverage and module boundaries
 
-| Reference family | iiSDKCore contract | Boundary |
-| --- | --- | --- |
-| Animation | `Animation/Timeline.h`: typed keyframes, caller-provided interpolation, easing, overlapping and sequential tracks, pauses. `Runtime/Animation.h`: timed playback, pause/resume, seek, finite/infinite iterations, alternate direction and completion. | No GUI property reflection, widget or rendering dependency. Parallel tracks share animation time; they do not imply simultaneous CPU execution. |
-| Threading | Existing Thread, Runtime, SerialQueue, TaskGroup; `Core/Task/Parallel.h` adds owned-input asynchronous transforms, ordered results, futures, cancellation and exception reporting. | Persistent workers and bounded admission. Use standard mutex/shared_mutex, condition_variable, atomic, semaphore, latch, barrier and thread_local directly. No detached thread per task. |
-| Containers | Standard vector/array/deque/list/map/unordered_map/set/unordered_set/stack/queue, span and ranges; PMR containers with standard memory resources when a fixed budget is needed. Existing Stream and LiveStream add bounded concurrent and timed queues. | No iiVector/iiMap clone. Iterator/reference invalidation follows the chosen standard container. A PMR resource must outlive its containers. |
-| Plugins | `Plugin/Plugin.h`: versioned C-layout entry table, per-instance native calls, async Runtime submission, static registration, clean close. | Trusted in-process code, not a sandbox. Host and plugin must share the target C ABI, layout/alignment and calling convention. |
-| Shared data | `Core/Memory/SharedValue.h`: cheap copy sharing immutable data, retained const snapshots, private edit copy, optimistic commit, revision and conflict detection. | 0.10 adds automatic separation through modify, with unique private noexcept reuse; see [implicit-sharing.md](implicit-sharing.md). No escaping mutable iterator access. T must own its mutable contents; copying T does not deep-clone shared mutable pointees. |
-| I/O | Existing Channel/AsyncIO, loop readiness/transfers, File/PathRoot, BinaryCursor, reusable buffers and hardware protocol modules; the separate iiFileProvider CoreIO adapter owns atomic file replacement and temporary retirement. Standard filesystem supplies directory traversal, metadata and space; standard streams/from_chars supply text primitives. | Filesystem watcher, process/IPC supervisor, URL parser, settings schema and resource archive are not implemented by this change. No network/TLS/HTTP claim. |
-| Events | Existing EventLoop timers/IO plus typed query delivery; `Core/Event/Receiver.h` adds filtering and an accepted/rejected reply in the receiver's SerialQueue. `Core/Event/Event.h` now depends only on Core/Time. | Notifications remain queries. No global bus, QObject hierarchy or GUI event catalog. |
+- Reference family: Animation; iiSDKCore contract: `Animation/Timeline.h`: typed keyframes, caller-provided interpolation, easing, overlapping and sequential tracks, pauses. `Runtime/Animation.h`: timed playback, pause/resume, seek, finite/infinite iterations, alternate direction and completion.; Boundary: No GUI property reflection, widget or rendering dependency. Parallel tracks share animation time; they do not imply simultaneous CPU execution.
+- Reference family: Threading; iiSDKCore contract: Existing Thread, Runtime, SerialQueue, TaskGroup; `Core/Task/Parallel.h` adds owned-input asynchronous transforms, ordered results, futures, cancellation and exception reporting.; Boundary: Persistent workers and bounded admission. Use standard mutex/shared_mutex, condition_variable, atomic, semaphore, latch, barrier and thread_local directly. No detached thread per task.
+- Reference family: Containers; iiSDKCore contract: Standard vector/array/deque/list/map/unordered_map/set/unordered_set/stack/queue, span and ranges; PMR containers with standard memory resources when a fixed budget is needed. Existing Stream and LiveStream add bounded concurrent and timed queues.; Boundary: No iiVector/iiMap clone. Iterator/reference invalidation follows the chosen standard container. A PMR resource must outlive its containers.
+- Reference family: Plugins; iiSDKCore contract: `Plugin/Plugin.h`: versioned C-layout entry table, per-instance native calls, async Runtime submission, static registration, clean close.; Boundary: Trusted in-process code, not a sandbox. Host and plugin must share the target C ABI, layout/alignment and calling convention.
+- Reference family: Shared data; iiSDKCore contract: `Core/Memory/SharedValue.h`: cheap copy sharing immutable data, retained const snapshots, private edit copy, optimistic commit, revision and conflict detection.; Boundary: 0.10 adds automatic separation through modify, with unique private noexcept reuse; see [implicit-sharing.md](implicit-sharing.md). No escaping mutable iterator access. T must own its mutable contents; copying T does not deep-clone shared mutable pointees.
+- Reference family: I/O; iiSDKCore contract: Existing Channel/AsyncIO, loop readiness/transfers, File/PathRoot, BinaryCursor, reusable buffers and hardware protocol modules; the separate iiFileProvider CoreIO adapter owns atomic file replacement and temporary retirement. Standard filesystem supplies directory traversal, metadata and space; standard streams/from_chars supply text primitives.; Boundary: Filesystem watcher, process/IPC supervisor, URL parser, settings schema and resource archive are not implemented by this change. No network/TLS/HTTP claim.
+- Reference family: Events; iiSDKCore contract: Existing EventLoop timers/IO plus typed query delivery; `Core/Event/Receiver.h` adds filtering and an accepted/rejected reply in the receiver's SerialQueue. `Core/Event/Event.h` now depends only on Core/Time.; Boundary: Notifications remain queries. No global bus, QObject hierarchy or GUI event catalog.
 
 References checked on 2026-10-06: [Animation](https://doc.qt.io/qt-6/animation.html), [Threading](https://doc.qt.io/qt-6/thread.html), [Containers](https://doc.qt.io/qt-6/containers.html), [Plugins](https://doc.qt.io/qt-6/plugins.html), [Shared classes](https://doc.qt.io/qt-6/shared.html), [I/O](https://doc.qt.io/qt-6/io.html), [Events](https://doc.qt.io/qt-6/events.html). These are source references for requirements, not copied implementations.
 
@@ -43,14 +41,12 @@ A discarded callable settles its ticket; cancellation and shutdown never leave a
 
 Use standard containers without opaque compatibility adapters:
 
-| Qt container role | Standard choice |
-| --- | --- |
-| Contiguous list/array | std::vector / std::array / std::span |
-| Ordered keys | std::map / std::set |
-| Hashed keys | std::unordered_map / std::unordered_set |
-| Stack/FIFO/priority | std::stack / std::queue / std::priority_queue |
-| Iteration/projection | std::ranges / std::views |
-| Prepared bounded memory | std::pmr containers + monotonic_buffer_resource + null_memory_resource |
+- Qt container role: Contiguous list/array; Standard choice: std::vector / std::array / std::span
+- Qt container role: Ordered keys; Standard choice: std::map / std::set
+- Qt container role: Hashed keys; Standard choice: std::unordered_map / std::unordered_set
+- Qt container role: Stack/FIFO/priority; Standard choice: std::stack / std::queue / std::priority_queue
+- Qt container role: Iteration/projection; Standard choice: std::ranges / std::views
+- Qt container role: Prepared bounded memory; Standard choice: std::pmr containers + monotonic_buffer_resource + null_memory_resource
 
 The PMR regression destroys containers before releasing the arena, repeats reuse 1,000 times, and verifies budget exhaustion raises bad_alloc instead of silently allocating from the heap. An arena is not inherently concurrent. Give independent jobs independent arenas or synchronize resource use. C++23 flat containers are optional only when the target standard library advertises support; public API does not require them. C++26 senders/receivers are not presented as C++23 standard features.
 

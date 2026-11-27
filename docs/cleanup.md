@@ -14,19 +14,17 @@
 
 ## API별 적용
 
-| API | 제거 동작 |
-|---|---|
-| TaskScope::close / 소멸 | 등록한 post를 취소하고 run·활성 콜백·캡처 및 슬롯 반환을 기다린 뒤 cleanup을 한 번 실행 |
-| TaskScope::request_close | 접수 차단·등록 작업 취소를 요청하고 활성 작업을 기다리지 않음. 늦게 등록된 토큰도 취소하며 최종 수명 장벽은 close |
-| QueryStream / Subscription::close | 발행·쿼리 접수 차단, 대기 출력·펌프 취소, 활성 선택·전달·캡처 파괴 대기 후 구독 슬롯 반환 |
-| QueryPort::close / 소멸 | 대기 요청·completion 취소, 활성 send·처리기·completion 대기, 처리기 캡처 해제 |
-| SerialQueue::request_close | 해당 큐의 접수 차단과 대기 작업 취소. 활성 작업 대기는 하지 않음 |
-| SerialQueue::close / 소멸 | request_close 이후 해당 큐의 활성 작업·캡처와 슬롯 반환까지 대기 |
-| ObjectProperties 소멸 | 루트 포트를 먼저 닫은 뒤 값·메서드·검증기·알림·하위 트리 해제 |
-| Scene::erase | 하위 트리 전체 접근 무효화, 포트·속성 자원 정리, 간선 저장소 해제와 노드 할당량 반환 |
-| AsyncIO::close / 소멸 | 해당 큐와 포트 정리, 요청 버퍼·completion 캡처 및 Channel 소유 참조 해제 |
-| TaskGroup 소멸 | 대기 작업 취소와 활성 작업·캡처 대기. 기존 close는 정상 완료를 위한 봉인 계약 유지 |
-| EventLoop::request_stop / 소멸 | 전체 접수 차단과 미실행 작업·타이머 취소. 외부 드라이버의 종료·join은 호스트 책임 |
+- API: TaskScope::close / 소멸; 제거 동작: 등록한 post를 취소하고 run·활성 콜백·캡처 및 슬롯 반환을 기다린 뒤 cleanup을 한 번 실행
+- API: TaskScope::request_close; 제거 동작: 접수 차단·등록 작업 취소를 요청하고 활성 작업을 기다리지 않음. 늦게 등록된 토큰도 취소하며 최종 수명 장벽은 close
+- API: QueryStream / Subscription::close; 제거 동작: 발행·쿼리 접수 차단, 대기 출력·펌프 취소, 활성 선택·전달·캡처 파괴 대기 후 구독 슬롯 반환
+- API: QueryPort::close / 소멸; 제거 동작: 대기 요청·completion 취소, 활성 send·처리기·completion 대기, 처리기 캡처 해제
+- API: SerialQueue::request_close; 제거 동작: 해당 큐의 접수 차단과 대기 작업 취소. 활성 작업 대기는 하지 않음
+- API: SerialQueue::close / 소멸; 제거 동작: request_close 이후 해당 큐의 활성 작업·캡처와 슬롯 반환까지 대기
+- API: ObjectProperties 소멸; 제거 동작: 루트 포트를 먼저 닫은 뒤 값·메서드·검증기·알림·하위 트리 해제
+- API: Scene::erase; 제거 동작: 하위 트리 전체 접근 무효화, 포트·속성 자원 정리, 간선 저장소 해제와 노드 할당량 반환
+- API: AsyncIO::close / 소멸; 제거 동작: 해당 큐와 포트 정리, 요청 버퍼·completion 캡처 및 Channel 소유 참조 해제
+- API: TaskGroup 소멸; 제거 동작: 대기 작업 취소와 활성 작업·캡처 대기. 기존 close는 정상 완료를 위한 봉인 계약 유지
+- API: EventLoop::request_stop / 소멸; 제거 동작: 전체 접수 차단과 미실행 작업·타이머 취소. 외부 드라이버의 종료·join은 호스트 책임
 
 SerialQueue와 TaskScope는 다른 객체의 작업이나 공통 Runtime을 종료하지 않는다. TaskToken은 실행자를 약하게 참조하므로 실행자 제거 후 cancel()/pending()은 false이며 새 객체의 재사용 슬롯을 건드리지 않는다. 세대와 실행자 식별자는 오래된 참조를 막기 위해 유지한다. 토큰 대기는 해당 슬롯의 반환에만 반응한다. TaskScope는 완료된 캡처를 즉시 파괴하고 반환 중인 슬롯의 약한 기록을 별도로 보관한다. 이후 접수 또는 종료 시 반환된 기록을 정리하며, 종료는 등록된 토큰을 한 번 수집해 잠금 밖에서 취소한다. 따라서 다른 활성 작업을 매 접수마다 전부 재검사하지 않으면서 캡처와 슬롯 반환 장벽을 유지한다.
 

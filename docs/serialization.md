@@ -20,34 +20,30 @@ Decoding accepts valid nonpreferred integer lengths, binary16/32/64 floats and u
 
 Examples of stable bytes:
 
-| Value | Bytes (hex) |
-| --- | --- |
-| `uint64_t{24}` | `18 18` |
-| `int64_t{-1000}` | `39 03 e7` |
-| `uint64_t{UINT64_MAX}` | `1b ff ff ff ff ff ff ff ff` |
-| `1.5` | `f9 3e 00` |
-| `-0.0` | `f9 80 00` |
-| UTF-8 `"한"` | `63 ed 95 9c` |
-| `vector<int>{1,2,3}` | `83 01 02 03` |
-| map `{"b":1,"aa":2}` | `a2 61 62 01 62 61 61 02` |
+- Value: `uint64_t{24}`; Bytes (hex): `18 18`
+- Value: `int64_t{-1000}`; Bytes (hex): `39 03 e7`
+- Value: `uint64_t{UINT64_MAX}`; Bytes (hex): `1b ff ff ff ff ff ff ff ff`
+- Value: `1.5`; Bytes (hex): `f9 3e 00`
+- Value: `-0.0`; Bytes (hex): `f9 80 00`
+- Value: UTF-8 `"한"`; Bytes (hex): `63 ed 95 9c`
+- Value: `vector<int>{1,2,3}`; Bytes (hex): `83 01 02 03`
+- Value: map `{"b":1,"aa":2}`; Bytes (hex): `a2 61 62 01 62 61 61 02`
 
 No SDK magic prefix is added to static CBOR. The caller selects the static type; custom record schemas explicitly include their own version when evolution is needed. CBOR does not authenticate, encrypt, compress or frame an external stream. Read a complete bounded message before decoding; channel/file/transport ownership remains with the existing I/O layer. USB/HID/MIDI protocol wire formats remain separate contracts.
 
 ## Supported C++ types
 
-| Type | Mapping |
-| --- | --- |
-| Integral types of at most 64 bits, except bool | CBOR integer; checked range on decode |
-| `bool`, `nullptr_t`, `monostate` | Boolean or null |
-| `float`, `double` | Floating point; float decoding rejects finite precision loss or overflow |
-| `string` | Owned UTF-8 text, embedded NUL supported |
-| `vector<byte>`, `array<byte,N>` | Byte string; fixed size checked |
-| `vector<T>` (including bool), `array<T,N>` | Array; element codecs, fixed size checked |
-| `map<string,T>`, `unordered_map<string,T>` | Unique-key map, sorted during encoding |
-| `optional<T>` | Zero-or-one-element array; nested optional states remain distinct |
-| `tuple<T...>`, `pair<A,B>` | Positional array with exact length |
-| `variant<T...>` | `[alternative_index, payload]`; declaration order is part of the schema |
-| Application record or enum | Explicit `Codec<T>` specialization |
+- Type: Integral types of at most 64 bits, except bool; Mapping: CBOR integer; checked range on decode
+- Type: `bool`, `nullptr_t`, `monostate`; Mapping: Boolean or null
+- Type: `float`, `double`; Mapping: Floating point; float decoding rejects finite precision loss or overflow
+- Type: `string`; Mapping: Owned UTF-8 text, embedded NUL supported
+- Type: `vector<byte>`, `array<byte,N>`; Mapping: Byte string; fixed size checked
+- Type: `vector<T>` (including bool), `array<T,N>`; Mapping: Array; element codecs, fixed size checked
+- Type: `map<string,T>`, `unordered_map<string,T>`; Mapping: Unique-key map, sorted during encoding
+- Type: `optional<T>`; Mapping: Zero-or-one-element array; nested optional states remain distinct
+- Type: `tuple<T...>`, `pair<A,B>`; Mapping: Positional array with exact length
+- Type: `variant<T...>`; Mapping: `[alternative_index, payload]`; declaration order is part of the schema
+- Type: Application record or enum; Mapping: Explicit `Codec<T>` specialization
 
 Pointers, references, `reference_wrapper`, `string_view`, spans, `long double`, native handles, arbitrary `std::any`, class memory dumps and automatic reflection have no implicit codec. This prevents dangling decoded views and ABI-dependent persistence. Enums need explicit validation of their permitted values. Time points and durations need an explicit schema identifying epoch and units. Stateful custom comparators/allocators are not serialized; decoded standard maps use default-constructed policy objects, whose equality rules can also reject colliding keys.
 

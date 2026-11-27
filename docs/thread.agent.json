@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/thread.md",
-    "sha256": "7d14c78e867dfa53e325b18c4239a6eb5e1335175ca45972eacb21846038549a",
-    "bytes": 9764,
-    "line_count": 104,
+    "sha256": "8119f468a358279460b2e4cb6183162bcd8a5ca2e108563998ab6c244c4ab412",
+    "bytes": 9807,
+    "line_count": 102,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -206,119 +206,120 @@
     },
     {
       "id": "b000025",
-      "kind": "table",
       "start_line": 48,
-      "end_line": 54,
-      "raw": "| 상태 | 의미 |\n|---|---|\n|유휴| 아직 시작한 실행이 없다. |\n|running| 작업이 실행 가능하거나 실행 중이다. |\n| stop_requested | 협력적 중단을 요청했다. 작업은 아직 반환하지 않았을 수 있다. |\n|완료| 작업과 캡처 정리가 정상 완료되었다. |\n|가 실패했습니다.| 작업이 예외로 끝났으며 예외를 보존하고 있다. |\n",
-      "columns": [
-        "상태",
-        "의미"
-      ],
-      "rows": [
-        [
-          "유휴",
-          "아직 시작한 실행이 없다."
-        ],
-        [
-          "running",
-          "작업이 실행 가능하거나 실행 중이다."
-        ],
-        [
-          "stop_requested",
-          "협력적 중단을 요청했다. 작업은 아직 반환하지 않았을 수 있다."
-        ],
-        [
-          "완료",
-          "작업과 캡처 정리가 정상 완료되었다."
-        ],
-        [
-          "가 실패했습니다.",
-          "작업이 예외로 끝났으며 예외를 보존하고 있다."
-        ]
+      "end_line": 52,
+      "raw": "- 상태: 유휴; 의미: 아직 시작한 실행이 없다.\n- 상태: running; 의미: 작업이 실행 가능하거나 실행 중이다.\n- 상태: stop_requested; 의미: 협력적 중단을 요청했다. 작업은 아직 반환하지 않았을 수 있다.\n- 상태: 완료; 의미: 작업과 캡처 정리가 정상 완료되었다.\n- 상태: 가 실패했습니다.; 의미: 작업이 예외로 끝났으며 예외를 보존하고 있다.\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "상태: 유휴; 의미: 아직 시작한 실행이 없다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "상태: running; 의미: 작업이 실행 가능하거나 실행 중이다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "상태: stop_requested; 의미: 협력적 중단을 요청했다. 작업은 아직 반환하지 않았을 수 있다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "상태: 완료; 의미: 작업과 캡처 정리가 정상 완료되었다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "상태: 가 실패했습니다.; 의미: 작업이 예외로 끝났으며 예외를 보존하고 있다.",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000026",
+      "kind": "blank",
+      "start_line": 53,
+      "end_line": 53,
+      "raw": "\n"
+    },
+    {
+      "id": "b000027",
+      "kind": "paragraph",
+      "start_line": 54,
+      "end_line": 54,
+      "raw": "상태와 joinable 여부는 별도이다. completed/failed도 아직 join하지 않았다면 자원을 회수해야 한다. 이때 새 start는 busy이다. join 완료 후 같은 Thread 인스턴스를 새 작업에 재사용할 수 있다. 새 실행은 중단·실패 상태를 초기화하고 제어 블록은 재사용한다. 종료한 EventLoop는 terminal 상태이므로 새 작업 루프가 필요하면 새 EventLoop를 연결한다.\n"
+    },
+    {
+      "id": "b000028",
       "kind": "blank",
       "start_line": 55,
       "end_line": 55,
       "raw": "\n"
     },
     {
-      "id": "b000027",
+      "id": "b000029",
       "kind": "paragraph",
       "start_line": 56,
       "end_line": 56,
-      "raw": "상태와 joinable 여부는 별도이다. completed/failed도 아직 join하지 않았다면 자원을 회수해야 한다. 이때 새 start는 busy이다. join 완료 후 같은 Thread 인스턴스를 새 작업에 재사용할 수 있다. 새 실행은 중단·실패 상태를 초기화하고 제어 블록은 재사용한다. 종료한 EventLoop는 terminal 상태이므로 새 작업 루프가 필요하면 새 EventLoop를 연결한다.\n"
+      "raw": "join()은 중단을 요청하지 않고 완료를 기다린다. idle에서 호출하면 성공하며, 완료 후 재호출하면 같은 작업 결과를 반환한다. 작업 실패를 소비하거나 지우지 않는다. id()는 가장 최근에 시작한 실행의 표준 thread id이고 current_id()는 호출 스레드의 id이다. 초기 id는 비어 있다. OS는 종료한 스레드 ID를 재사용할 수 있으므로 장기 객체 식별자로 사용하지 않는다.\n"
     },
     {
-      "id": "b000028",
+      "id": "b000030",
       "kind": "blank",
       "start_line": 57,
       "end_line": 57,
       "raw": "\n"
     },
     {
-      "id": "b000029",
+      "id": "b000031",
       "kind": "paragraph",
       "start_line": 58,
       "end_line": 58,
-      "raw": "join()은 중단을 요청하지 않고 완료를 기다린다. idle에서 호출하면 성공하며, 완료 후 재호출하면 같은 작업 결과를 반환한다. 작업 실패를 소비하거나 지우지 않는다. id()는 가장 최근에 시작한 실행의 표준 thread id이고 current_id()는 호출 스레드의 id이다. 초기 id는 비어 있다. OS는 종료한 스레드 ID를 재사용할 수 있으므로 장기 객체 식별자로 사용하지 않는다.\n"
+      "raw": "start, request_stop, join, 상태 조회는 내부 동기화한다. 동시에 시작하거나 이미 진행 중인 join을 다시 요청하면 busy를 반환할 수 있다. 작업 자신이 join하면 self_join이다. 다른 호출자가 이미 join 중이어도 자기 대기를 거절한다. 다른 스레드가 join하는 동안 중단 요청과 상태 조회를 할 수 있다. request_stop은 호출 시 관측한 실행을 대상으로 하며, 미래 실행에 대한 예약 취소가 아니다.\n"
     },
     {
-      "id": "b000030",
+      "id": "b000032",
       "kind": "blank",
       "start_line": 59,
       "end_line": 59,
       "raw": "\n"
     },
     {
-      "id": "b000031",
+      "id": "b000033",
       "kind": "paragraph",
       "start_line": 60,
       "end_line": 60,
-      "raw": "start, request_stop, join, 상태 조회는 내부 동기화한다. 동시에 시작하거나 이미 진행 중인 join을 다시 요청하면 busy를 반환할 수 있다. 작업 자신이 join하면 self_join이다. 다른 호출자가 이미 join 중이어도 자기 대기를 거절한다. 다른 스레드가 join하는 동안 중단 요청과 상태 조회를 할 수 있다. request_stop은 호출 시 관측한 실행을 대상으로 하며, 미래 실행에 대한 예약 취소가 아니다.\n"
+      "raw": "request_stop()은 이번 실행에 새 중단 요청을 기록한 경우만 true이다. idle, 이미 요청한 실행, 완료한 실행에는 false이다. 실제 종료 여부는 join이나 상태로 확인한다.\n"
     },
     {
-      "id": "b000032",
+      "id": "b000034",
       "kind": "blank",
       "start_line": 61,
       "end_line": 61,
       "raw": "\n"
     },
     {
-      "id": "b000033",
+      "id": "b000035",
       "kind": "paragraph",
       "start_line": 62,
       "end_line": 62,
-      "raw": "request_stop()은 이번 실행에 새 중단 요청을 기록한 경우만 true이다. idle, 이미 요청한 실행, 완료한 실행에는 false이다. 실제 종료 여부는 join이나 상태로 확인한다.\n"
+      "raw": "EventLoop에 연결한 request_stop은 루프의 미실행 작업과 타이머를 취소하여 사용자 캡처를 파괴한다. 파괴는 Thread의 제어 잠금 밖에서 수행하며, join은 동시에 진행 중인 중단 정리도 기다린다. 그 캡처의 소멸자에서 같은 Thread를 join하면 자기 정리 대기이므로 self_join이다. 작업·자원의 제거 순서는 [제거 계약](cleanup.md)을 따른다.\n"
     },
     {
-      "id": "b000034",
+      "id": "b000036",
       "kind": "blank",
       "start_line": 63,
       "end_line": 63,
       "raw": "\n"
     },
     {
-      "id": "b000035",
-      "kind": "paragraph",
-      "start_line": 64,
-      "end_line": 64,
-      "raw": "EventLoop에 연결한 request_stop은 루프의 미실행 작업과 타이머를 취소하여 사용자 캡처를 파괴한다. 파괴는 Thread의 제어 잠금 밖에서 수행하며, join은 동시에 진행 중인 중단 정리도 기다린다. 그 캡처의 소멸자에서 같은 Thread를 join하면 자기 정리 대기이므로 self_join이다. 작업·자원의 제거 순서는 [제거 계약](cleanup.md)을 따른다.\n"
-    },
-    {
-      "id": "b000036",
-      "kind": "blank",
-      "start_line": 65,
-      "end_line": 65,
-      "raw": "\n"
-    },
-    {
       "id": "b000037",
       "kind": "heading",
-      "start_line": 66,
-      "end_line": 66,
+      "start_line": 64,
+      "end_line": 64,
       "raw": "## 실패와 소멸\n",
       "level": 2,
       "title": "실패와 소멸"
@@ -326,29 +327,29 @@
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 67,
-      "end_line": 67,
+      "start_line": 65,
+      "end_line": 65,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 68,
-      "end_line": 68,
+      "start_line": 66,
+      "end_line": 66,
       "raw": "ThreadResult는 expected<void, ThreadError>이다.\n"
     },
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 69,
-      "end_line": 69,
+      "start_line": 67,
+      "end_line": 67,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "list",
-      "start_line": 70,
-      "end_line": 76,
+      "start_line": 68,
+      "end_line": 74,
       "raw": "- unsupported: 현재 빌드/호스트가 실제 워커를 지원하지 않는다. 호출 스레드에서 대신 실행하지 않는다.\n- invalid_work: 작업 콜백이 비어 있다.\n- busy: 이전 실행을 아직 join하지 않았거나 다른 join이 진행 중이다.\n- self_join: 실행 스레드가 자신을 기다리려 한다.\n- would_block: 브라우저 메인 스레드에서 소유 스레드 시작/종료 대기를 시도했다.\n- start_failed / join_failed: 실행 생성/종료 대기 실패이다. cause에 원래 예외를 보존한다.\n- work_failed: 작업 예외이다. cause에 원래 예외를 보존한다.\n",
       "items": [
         {
@@ -391,57 +392,57 @@
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 77,
-      "end_line": 77,
+      "start_line": 75,
+      "end_line": 75,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 78,
-      "end_line": 78,
+      "start_line": 76,
+      "end_line": 76,
       "raw": "Thread 생성과 사용자 콜백 구성 과정의 할당 예외까지 모두 오류 값으로 바꾸지는 않는다. 시작 거절/실패는 마지막 실행의 상태와 실패 기록을 유지한다.\n"
     },
     {
       "id": "b000044",
+      "kind": "blank",
+      "start_line": 77,
+      "end_line": 77,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "paragraph",
+      "start_line": 78,
+      "end_line": 78,
+      "raw": "소멸자는 중단을 요청하고 join한다. 작업 예외를 소멸자 밖으로 던지지 않으므로 결과가 필요한 호출자는 명시적으로 join한다. 협력하지 않는 작업은 소멸도 지연시킬 수 있다. 실행 중인 자신의 Thread를 파괴하거나 다른 호출자가 객체를 사용하는 중에 파괴해서는 안 된다. 정상적인 종료 대기를 수행할 수 없는 소멸은 terminate이며 detach하여 수명 문제를 숨기지 않는다. 사용자 참조 캡처와 해당 자원의 수명도 호출자가 보장한다.\n"
+    },
+    {
+      "id": "b000046",
       "kind": "blank",
       "start_line": 79,
       "end_line": 79,
       "raw": "\n"
     },
     {
-      "id": "b000045",
+      "id": "b000047",
       "kind": "paragraph",
       "start_line": 80,
       "end_line": 80,
-      "raw": "소멸자는 중단을 요청하고 join한다. 작업 예외를 소멸자 밖으로 던지지 않으므로 결과가 필요한 호출자는 명시적으로 join한다. 협력하지 않는 작업은 소멸도 지연시킬 수 있다. 실행 중인 자신의 Thread를 파괴하거나 다른 호출자가 객체를 사용하는 중에 파괴해서는 안 된다. 정상적인 종료 대기를 수행할 수 없는 소멸은 terminate이며 detach하여 수명 문제를 숨기지 않는다. 사용자 참조 캡처와 해당 자원의 수명도 호출자가 보장한다.\n"
+      "raw": "Thread는 개별 스레드 수명의 기반 클래스이며, 애플리케이션 기본 실행에는 [Runtime의 재사용 워커 집합](parallel-runtime.md)을 사용한다. 강제 종료, 스레드 일시 정지, CPU affinity, detach는 제공하지 않는다. 실행/중단/재개 가능한 이벤트 흐름은 EventLoop와 조합한다. Thread 제어 블록을 재사용해도 새 OS 스레드 생성 비용은 있으므로 반복 작업은 Runtime에 제출한다.\n"
     },
     {
-      "id": "b000046",
+      "id": "b000048",
       "kind": "blank",
       "start_line": 81,
       "end_line": 81,
       "raw": "\n"
     },
     {
-      "id": "b000047",
-      "kind": "paragraph",
-      "start_line": 82,
-      "end_line": 82,
-      "raw": "Thread는 개별 스레드 수명의 기반 클래스이며, 애플리케이션 기본 실행에는 [Runtime의 재사용 워커 집합](parallel-runtime.md)을 사용한다. 강제 종료, 스레드 일시 정지, CPU affinity, detach는 제공하지 않는다. 실행/중단/재개 가능한 이벤트 흐름은 EventLoop와 조합한다. Thread 제어 블록을 재사용해도 새 OS 스레드 생성 비용은 있으므로 반복 작업은 Runtime에 제출한다.\n"
-    },
-    {
-      "id": "b000048",
-      "kind": "blank",
-      "start_line": 83,
-      "end_line": 83,
-      "raw": "\n"
-    },
-    {
       "id": "b000049",
       "kind": "heading",
-      "start_line": 84,
-      "end_line": 84,
+      "start_line": 82,
+      "end_line": 82,
       "raw": "## WASM\n",
       "level": 2,
       "title": "WASM"
@@ -449,29 +450,29 @@
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 85,
-      "end_line": 85,
+      "start_line": 83,
+      "end_line": 83,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 86,
-      "end_line": 86,
+      "start_line": 84,
+      "end_line": 84,
       "raw": "WASM은 pthread가 기본이다. 명시적으로 IISDKCORE_WASM_THREADS=OFF를 지정한 제한 빌드에서만 Thread::supported()가 false이다. pthread 빌드는 다음과 같이 구성한다.\n"
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 87,
-      "end_line": 87,
+      "start_line": 85,
+      "end_line": 85,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "fenced_code",
-      "start_line": 88,
-      "end_line": 96,
+      "start_line": 86,
+      "end_line": 94,
       "raw": "```sh\nemcmake cmake -S . -B build/wasm-threads/build \\\n  -DCMAKE_BUILD_TYPE=Release -DIISDKCORE_WASM_THREADS=ON\ncmake --build build/wasm-threads/build --parallel 4\nctest --test-dir build/wasm-threads/build --output-on-failure\npython3 tests/serve_wasm.py build/wasm-threads/build --port 8765\n# http://127.0.0.1:8765/thread-browser.html\n# http://127.0.0.1:8765/iiSDKCoreBrowserTests.html\n```\n",
       "language": "sh",
       "code": "emcmake cmake -S . -B build/wasm-threads/build \\\n  -DCMAKE_BUILD_TYPE=Release -DIISDKCORE_WASM_THREADS=ON\ncmake --build build/wasm-threads/build --parallel 4\nctest --test-dir build/wasm-threads/build --output-on-failure\npython3 tests/serve_wasm.py build/wasm-threads/build --port 8765\n# http://127.0.0.1:8765/thread-browser.html\n# http://127.0.0.1:8765/iiSDKCoreBrowserTests.html\n",
@@ -480,57 +481,57 @@
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 97,
-      "end_line": 97,
+      "start_line": 95,
+      "end_line": 95,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 98,
-      "end_line": 98,
+      "start_line": 96,
+      "end_line": 96,
       "raw": "라이브러리는 -pthread를 소비자의 컴파일과 링크에 전파한다. 작업을 생성·join하는 테스트/예제 실행 파일은 PROXY_TO_PTHREAD=1, PTHREAD_POOL_SIZE=16, EXIT_RUNTIME=1, ALLOW_BLOCKING_ON_MAIN_THREAD=0으로 main을 워커에서 실행한다. 이 실행 정책과 풀 크기를 모든 SDK 소비자에 강제하지 않는다. BrowserLoop 예제와 브라우저 호스트 테스트는 메인 스레드에 남는다.\n"
     },
     {
       "id": "b000056",
+      "kind": "blank",
+      "start_line": 97,
+      "end_line": 97,
+      "raw": "\n"
+    },
+    {
+      "id": "b000057",
+      "kind": "paragraph",
+      "start_line": 98,
+      "end_line": 98,
+      "raw": "supported()는 호스트의 기능 지원 여부이며 어느 호출 위치에서든 start가 허용된다는 뜻은 아니다. 브라우저 메인 스레드에서는 Thread의 소유/종료 대기 계약이 호스트를 막지 않도록 start와 활성 join을 would_block으로 거절한다. 스레드 관리 코드는 애플리케이션 워커에서 실행한다. EventLoop::run도 pthread 워커에서만 허용하고 브라우저 메인 스레드에서는 예외로 거절한다. 메인 스레드의 프레임 처리는 BrowserLoop/poll을 사용한다.\n"
+    },
+    {
+      "id": "b000058",
       "kind": "blank",
       "start_line": 99,
       "end_line": 99,
       "raw": "\n"
     },
     {
-      "id": "b000057",
+      "id": "b000059",
       "kind": "paragraph",
       "start_line": 100,
       "end_line": 100,
-      "raw": "supported()는 호스트의 기능 지원 여부이며 어느 호출 위치에서든 start가 허용된다는 뜻은 아니다. 브라우저 메인 스레드에서는 Thread의 소유/종료 대기 계약이 호스트를 막지 않도록 start와 활성 join을 would_block으로 거절한다. 스레드 관리 코드는 애플리케이션 워커에서 실행한다. EventLoop::run도 pthread 워커에서만 허용하고 브라우저 메인 스레드에서는 예외로 거절한다. 메인 스레드의 프레임 처리는 BrowserLoop/poll을 사용한다.\n"
+      "raw": "브라우저 pthread는 SharedArrayBuffer와 적절한 cross-origin isolation 설정이 필요하다. 개발용 serve_wasm.py는 localhost에서 COOP/COEP 헤더를 제공한다. 배포 호스트의 설정, 사용 가능한 워커 수, 작업 시작 정책은 애플리케이션의 책임이다. 근거는 [Emscripten pthread 공식 문서](https://emscripten.org/docs/porting/pthreads.html)이다. WASI 백엔드는 포함하지 않는다.\n"
     },
     {
-      "id": "b000058",
+      "id": "b000060",
       "kind": "blank",
       "start_line": 101,
       "end_line": 101,
       "raw": "\n"
     },
     {
-      "id": "b000059",
+      "id": "b000061",
       "kind": "paragraph",
       "start_line": 102,
       "end_line": 102,
-      "raw": "브라우저 pthread는 SharedArrayBuffer와 적절한 cross-origin isolation 설정이 필요하다. 개발용 serve_wasm.py는 localhost에서 COOP/COEP 헤더를 제공한다. 배포 호스트의 설정, 사용 가능한 워커 수, 작업 시작 정책은 애플리케이션의 책임이다. 근거는 [Emscripten pthread 공식 문서](https://emscripten.org/docs/porting/pthreads.html)이다. WASI 백엔드는 포함하지 않는다.\n"
-    },
-    {
-      "id": "b000060",
-      "kind": "blank",
-      "start_line": 103,
-      "end_line": 103,
-      "raw": "\n"
-    },
-    {
-      "id": "b000061",
-      "kind": "paragraph",
-      "start_line": 104,
-      "end_line": 104,
       "raw": "검증 코드: tests/thread.cpp, tests/runtime.cpp, tests/query.cpp, tests/browser.cpp. 실제 환경별 결과는 docs/validation.md에 기록한다.\n"
     }
   ],
@@ -573,7 +574,7 @@
       "level": 2,
       "title": "실패와 소멸",
       "anchor": "실패와-소멸",
-      "start_line": 66
+      "start_line": 64
     },
     {
       "block_id": "b000049",
@@ -581,7 +582,7 @@
       "level": 2,
       "title": "WASM",
       "anchor": "wasm",
-      "start_line": 84
+      "start_line": 82
     }
   ],
   "indexes": {
@@ -602,49 +603,49 @@
       },
       {
         "block_id": "b000027",
-        "line": 56,
+        "line": 54,
         "text": "상태와 joinable 여부는 별도이다. completed/failed도 아직 join하지 않았다면 자원을 회수해야 한다. 이때 새 start는 busy이다. join 완료 후 같은 Thread 인스턴스를 새 작업에 재사용할 수 있다. 새 실행은 중단·실패 상태를 초기화하고 제어 블록은 재사용한다. 종료한 EventLoop는 terminal 상태이므로 새 작업 루프가 필요하면 새 EventLoop를 연결한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000029",
-        "line": 58,
+        "line": 56,
         "text": "join()은 중단을 요청하지 않고 완료를 기다린다. idle에서 호출하면 성공하며, 완료 후 재호출하면 같은 작업 결과를 반환한다. 작업 실패를 소비하거나 지우지 않는다. id()는 가장 최근에 시작한 실행의 표준 thread id이고 current_id()는 호출 스레드의 id이다. 초기 id는 비어 있다. OS는 종료한 스레드 ID를 재사용할 수 있으므로 장기 객체 식별자로 사용하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000041",
-        "line": 70,
+        "line": 68,
         "text": "- unsupported: 현재 빌드/호스트가 실제 워커를 지원하지 않는다. 호출 스레드에서 대신 실행하지 않는다.",
         "basis": "lexical_match",
         "context": "list"
       },
       {
         "block_id": "b000045",
-        "line": 80,
+        "line": 78,
         "text": "소멸자는 중단을 요청하고 join한다. 작업 예외를 소멸자 밖으로 던지지 않으므로 결과가 필요한 호출자는 명시적으로 join한다. 협력하지 않는 작업은 소멸도 지연시킬 수 있다. 실행 중인 자신의 Thread를 파괴하거나 다른 호출자가 객체를 사용하는 중에 파괴해서는 안 된다. 정상적인 종료 대기를 수행할 수 없는 소멸은 terminate이며 detach하여 수명 문제를 숨기지 않는다. 사용자 참조 캡처와 해당 자원의 수명도 호출자가 보장한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000047",
-        "line": 82,
+        "line": 80,
         "text": "Thread는 개별 스레드 수명의 기반 클래스이며, 애플리케이션 기본 실행에는 [Runtime의 재사용 워커 집합](parallel-runtime.md)을 사용한다. 강제 종료, 스레드 일시 정지, CPU affinity, detach는 제공하지 않는다. 실행/중단/재개 가능한 이벤트 흐름은 EventLoop와 조합한다. Thread 제어 블록을 재사용해도 새 OS 스레드 생성 비용은 있으므로 반복 작업은 Runtime에 제출한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000055",
-        "line": 98,
+        "line": 96,
         "text": "라이브러리는 -pthread를 소비자의 컴파일과 링크에 전파한다. 작업을 생성·join하는 테스트/예제 실행 파일은 PROXY_TO_PTHREAD=1, PTHREAD_POOL_SIZE=16, EXIT_RUNTIME=1, ALLOW_BLOCKING_ON_MAIN_THREAD=0으로 main을 워커에서 실행한다. 이 실행 정책과 풀 크기를 모든 SDK 소비자에 강제하지 않는다. BrowserLoop 예제와 브라우저 호스트 테스트는 메인 스레드에 남는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000059",
-        "line": 102,
+        "line": 100,
         "text": "브라우저 pthread는 SharedArrayBuffer와 적절한 cross-origin isolation 설정이 필요하다. 개발용 serve_wasm.py는 localhost에서 COOP/COEP 헤더를 제공한다. 배포 호스트의 설정, 사용 가능한 워커 수, 작업 시작 정책은 애플리케이션의 책임이다. 근거는 [Emscripten pthread 공식 문서](https://emscripten.org/docs/porting/pthreads.html)이다. WASI 백엔드는 포함하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -663,54 +664,24 @@
         "label": "제거 계약",
         "target": "cleanup.md",
         "kind": "relative",
-        "line": 64
+        "line": 62
       },
       {
         "block_id": "b000047",
         "label": "Runtime의 재사용 워커 집합",
         "target": "parallel-runtime.md",
         "kind": "relative",
-        "line": 82
+        "line": 80
       },
       {
         "block_id": "b000059",
         "label": "Emscripten pthread 공식 문서",
         "target": "https://emscripten.org/docs/porting/pthreads.html",
         "kind": "external",
-        "line": 102
+        "line": 100
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000025",
-        "columns": [
-          "상태",
-          "의미"
-        ],
-        "rows": [
-          [
-            "유휴",
-            "아직 시작한 실행이 없다."
-          ],
-          [
-            "running",
-            "작업이 실행 가능하거나 실행 중이다."
-          ],
-          [
-            "stop_requested",
-            "협력적 중단을 요청했다. 작업은 아직 반환하지 않았을 수 있다."
-          ],
-          [
-            "완료",
-            "작업과 캡처 정리가 정상 완료되었다."
-          ],
-          [
-            "가 실패했습니다.",
-            "작업이 예외로 끝났으며 예외를 보존하고 있다."
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

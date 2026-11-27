@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/loop-io.md",
-    "sha256": "3526f84e99a6afe0fee5170a84f2e9ddad1f47e46a5f8dc4817e175135f57dd5",
-    "bytes": 13996,
-    "line_count": 92,
+    "sha256": "6dc7009fcc33a16f9783b6f6a92c72f41151a3f1e69b5a92f2c6837a5eb2a23a",
+    "bytes": 14127,
+    "line_count": 90,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -315,63 +315,64 @@
     },
     {
       "id": "b000041",
-      "kind": "table",
       "start_line": 66,
-      "end_line": 72,
-      "raw": "| 플랫폼 | 이 변경의 채널 경로 |\n|---|---|\n| macOS/Linux | POSIX 파일·시리얼·문자 장치·FIFO, poll+wake pipe |\n| Android | 앱이 접근 가능한 POSIX 파일·tty·문자 장치·FIFO; USB Host 브리지 없음 |\n| iOS | 앱이 접근 가능한 POSIX 파일·문자 장치·FIFO; 시리얼 열기와 ExternalAccessory/CoreBluetooth 브리지 없음 |\n| Windows | 파일은 즉시 준비; 기존 파이프·COM의 반복 확인은 명시적 주기가 필요; open_device는 unsupported |\n| WASM | 가상 파일; open_serial/open_device는 unsupported |\n",
-      "columns": [
-        "플랫폼",
-        "이 변경의 채널 경로"
-      ],
-      "rows": [
-        [
-          "macOS/Linux",
-          "POSIX 파일·시리얼·문자 장치·FIFO, poll+wake pipe"
-        ],
-        [
-          "Android",
-          "앱이 접근 가능한 POSIX 파일·tty·문자 장치·FIFO; USB Host 브리지 없음"
-        ],
-        [
-          "iOS",
-          "앱이 접근 가능한 POSIX 파일·문자 장치·FIFO; 시리얼 열기와 ExternalAccessory/CoreBluetooth 브리지 없음"
-        ],
-        [
-          "Windows",
-          "파일은 즉시 준비; 기존 파이프·COM의 반복 확인은 명시적 주기가 필요; open_device는 unsupported"
-        ],
-        [
-          "WASM",
-          "가상 파일; open_serial/open_device는 unsupported"
-        ]
+      "end_line": 70,
+      "raw": "- 플랫폼: macOS/Linux; 이 변경의 채널 경로: POSIX 파일·시리얼·문자 장치·FIFO, poll+wake pipe\n- 플랫폼: Android; 이 변경의 채널 경로: 앱이 접근 가능한 POSIX 파일·tty·문자 장치·FIFO; USB Host 브리지 없음\n- 플랫폼: iOS; 이 변경의 채널 경로: 앱이 접근 가능한 POSIX 파일·문자 장치·FIFO; 시리얼 열기와 ExternalAccessory/CoreBluetooth 브리지 없음\n- 플랫폼: Windows; 이 변경의 채널 경로: 파일은 즉시 준비; 기존 파이프·COM의 반복 확인은 명시적 주기가 필요; open_device는 unsupported\n- 플랫폼: WASM; 이 변경의 채널 경로: 가상 파일; open_serial/open_device는 unsupported\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "플랫폼: macOS/Linux; 이 변경의 채널 경로: POSIX 파일·시리얼·문자 장치·FIFO, poll+wake pipe",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "플랫폼: Android; 이 변경의 채널 경로: 앱이 접근 가능한 POSIX 파일·tty·문자 장치·FIFO; USB Host 브리지 없음",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "플랫폼: iOS; 이 변경의 채널 경로: 앱이 접근 가능한 POSIX 파일·문자 장치·FIFO; 시리얼 열기와 ExternalAccessory/CoreBluetooth 브리지 없음",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "플랫폼: Windows; 이 변경의 채널 경로: 파일은 즉시 준비; 기존 파이프·COM의 반복 확인은 명시적 주기가 필요; open_device는 unsupported",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "플랫폼: WASM; 이 변경의 채널 경로: 가상 파일; open_serial/open_device는 unsupported",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000042",
+      "kind": "blank",
+      "start_line": 71,
+      "end_line": 71,
+      "raw": "\n"
+    },
+    {
+      "id": "b000043",
+      "kind": "paragraph",
+      "start_line": 72,
+      "end_line": 72,
+      "raw": "이 문서의 0.5.0 채널 기능은 열어 둔 채널의 준비 상태를 감지한다. USB/HID 장치 목록 열거·hotplug 서비스·Bluetooth·오디오·MIDI·소켓 연결 또는 장치별 ioctl API를 추가한 것은 아니다. OS 접근 권한과 드라이버 지원은 그대로 적용된다. 0.6.0에 추가한 Hardware·Protocols API는 0.12.0부터 독립 동위 모듈 iiDeviceMultimedia로 이동했다. Core는 그 모듈 없이 일반 채널 I/O를 제공하며, 장치 모듈 0.2 역시 Core 없이 동작한다. 두 모듈의 연결은 앱의 poll() 드라이버가 소유한다. 현재 장치 지원 범위는 [새 모듈 계약](../../iiDeviceMultimedia/docs/hardware.md)을 따른다.\n"
+    },
+    {
+      "id": "b000044",
       "kind": "blank",
       "start_line": 73,
       "end_line": 73,
       "raw": "\n"
     },
     {
-      "id": "b000043",
-      "kind": "paragraph",
-      "start_line": 74,
-      "end_line": 74,
-      "raw": "이 문서의 0.5.0 채널 기능은 열어 둔 채널의 준비 상태를 감지한다. USB/HID 장치 목록 열거·hotplug 서비스·Bluetooth·오디오·MIDI·소켓 연결 또는 장치별 ioctl API를 추가한 것은 아니다. OS 접근 권한과 드라이버 지원은 그대로 적용된다. 0.6.0에 추가한 Hardware·Protocols API는 0.12.0부터 독립 동위 모듈 iiDeviceMultimedia로 이동했다. Core는 그 모듈 없이 일반 채널 I/O를 제공하며, 장치 모듈 0.2 역시 Core 없이 동작한다. 두 모듈의 연결은 앱의 poll() 드라이버가 소유한다. 현재 장치 지원 범위는 [새 모듈 계약](../../iiDeviceMultimedia/docs/hardware.md)을 따른다.\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 75,
-      "end_line": 75,
-      "raw": "\n"
-    },
-    {
       "id": "b000045",
       "kind": "heading",
-      "start_line": 76,
-      "end_line": 76,
+      "start_line": 74,
+      "end_line": 74,
       "raw": "## 제거와 소유권\n",
       "level": 2,
       "title": "제거와 소유권"
@@ -379,57 +380,57 @@
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 77,
-      "end_line": 77,
+      "start_line": 75,
+      "end_line": 75,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 78,
-      "end_line": 78,
+      "start_line": 76,
+      "end_line": 76,
       "raw": "각 요청은 Channel·Buffer와 콜백 캡처의 소유 참조를 유지한다. 전송 완료 전에는 같은 Buffer를 다른 실행 영역에서 읽거나 수정하지 않는다. 완료를 다른 객체의 큐로 전달하였다면 해당 소비가 끝난 뒤 버퍼를 재사용한다.\n"
     },
     {
       "id": "b000048",
+      "kind": "blank",
+      "start_line": 77,
+      "end_line": 77,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "kind": "paragraph",
+      "start_line": 78,
+      "end_line": 78,
+      "raw": "대기 요청의 TaskToken::cancel은 완료 전달을 생략하고, 해당 네이티브 대기 구간의 핸들 잠금과 소유 참조까지 해제되는 것을 기다린다. 이후 요청의 Channel·Buffer·콜백을 파괴하고 슬롯을 반환한다. 콜백 함수는 빈 함수와 교환하여 이동 후 상태에 의존하지 않으며 캡처 소멸자의 재진입은 루프 잠금 밖에서 처리한다. 제거 중에는 같은 슬롯을 새 요청에 노출하지 않는다. request_stop과 루프 소멸도 대기 감시를 같은 경로로 정리한다. 이미 실행 중인 전송·완료는 선점하지 않으며 token.pending이 false가 되는 것은 슬롯 정리가 끝난 상태이다.\n"
+    },
+    {
+      "id": "b000050",
       "kind": "blank",
       "start_line": 79,
       "end_line": 79,
       "raw": "\n"
     },
     {
-      "id": "b000049",
+      "id": "b000051",
       "kind": "paragraph",
       "start_line": 80,
       "end_line": 80,
-      "raw": "대기 요청의 TaskToken::cancel은 완료 전달을 생략하고, 해당 네이티브 대기 구간의 핸들 잠금과 소유 참조까지 해제되는 것을 기다린다. 이후 요청의 Channel·Buffer·콜백을 파괴하고 슬롯을 반환한다. 콜백 함수는 빈 함수와 교환하여 이동 후 상태에 의존하지 않으며 캡처 소멸자의 재진입은 루프 잠금 밖에서 처리한다. 제거 중에는 같은 슬롯을 새 요청에 노출하지 않는다. request_stop과 루프 소멸도 대기 감시를 같은 경로로 정리한다. 이미 실행 중인 전송·완료는 선점하지 않으며 token.pending이 false가 되는 것은 슬롯 정리가 끝난 상태이다.\n"
+      "raw": "CancellationToken의 취소는 cancelled 결과를 전달하며, 콜백 없는 TaskToken 취소와 구분한다. 외부 Channel 별칭은 유지한다. 모든 별칭을 닫으려면 Channel::close를 호출한다. 네이티브 대기나 직접 전송이 핸들을 사용하는 순간의 close는 busy일 수 있으므로 등록 토큰을 먼저 취소한 뒤 닫는다. run을 사용하는 Thread는 루프를 소멸시키기 전에 종료·join한다. 이 규칙은 [객체 제거 계약](cleanup.md)을 따른다.\n"
     },
     {
-      "id": "b000050",
+      "id": "b000052",
       "kind": "blank",
       "start_line": 81,
       "end_line": 81,
       "raw": "\n"
     },
     {
-      "id": "b000051",
-      "kind": "paragraph",
-      "start_line": 82,
-      "end_line": 82,
-      "raw": "CancellationToken의 취소는 cancelled 결과를 전달하며, 콜백 없는 TaskToken 취소와 구분한다. 외부 Channel 별칭은 유지한다. 모든 별칭을 닫으려면 Channel::close를 호출한다. 네이티브 대기나 직접 전송이 핸들을 사용하는 순간의 close는 busy일 수 있으므로 등록 토큰을 먼저 취소한 뒤 닫는다. run을 사용하는 Thread는 루프를 소멸시키기 전에 종료·join한다. 이 규칙은 [객체 제거 계약](cleanup.md)을 따른다.\n"
-    },
-    {
-      "id": "b000052",
-      "kind": "blank",
-      "start_line": 83,
-      "end_line": 83,
-      "raw": "\n"
-    },
-    {
       "id": "b000053",
       "kind": "heading",
-      "start_line": 84,
-      "end_line": 84,
+      "start_line": 82,
+      "end_line": 82,
       "raw": "## 검증\n",
       "level": 2,
       "title": "검증"
@@ -437,43 +438,43 @@
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 85,
-      "end_line": 85,
+      "start_line": 83,
+      "end_line": 83,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 86,
-      "end_line": 86,
+      "start_line": 84,
+      "end_line": 84,
       "raw": "tests/loop_io.cpp는 파일·FIFO·PTY의 입력과 출력, typed QueryPort 전달, 준비 완료·EOF·빈 전송·기한·취소·종료·슬롯 재사용과 native wakeup을 검증한다. examples/loop_io.cpp는 실제 파일 입력을 루프에서 읽고 다른 채널로 방출한 뒤 저장된 바이트를 대조한다. 설치 소비자에서도 같은 LoopIO 계약을 실행한다. tests/reuse.cpp는 준비된 Buffer와 루프 슬롯의 반복 재사용을 측정한다.\n"
     },
     {
       "id": "b000056",
+      "kind": "blank",
+      "start_line": 85,
+      "end_line": 85,
+      "raw": "\n"
+    },
+    {
+      "id": "b000057",
+      "kind": "paragraph",
+      "start_line": 86,
+      "end_line": 86,
+      "raw": "플랫폼 근거: [poll](https://man7.org/linux/man-pages/man2/poll.2.html), [pipe](https://man7.org/linux/man-pages/man2/pipe.2.html), [Windows ClearCommError](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-clearcommerror), [Windows WaitForSingleObject](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject). 실제 실행·교차 빌드·물리 장치의 증거 범위는 [validation.md](validation.md)에 구분한다.\n"
+    },
+    {
+      "id": "b000058",
       "kind": "blank",
       "start_line": 87,
       "end_line": 87,
       "raw": "\n"
     },
     {
-      "id": "b000057",
-      "kind": "paragraph",
-      "start_line": 88,
-      "end_line": 88,
-      "raw": "플랫폼 근거: [poll](https://man7.org/linux/man-pages/man2/poll.2.html), [pipe](https://man7.org/linux/man-pages/man2/pipe.2.html), [Windows ClearCommError](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-clearcommerror), [Windows WaitForSingleObject](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject). 실제 실행·교차 빌드·물리 장치의 증거 범위는 [validation.md](validation.md)에 구분한다.\n"
-    },
-    {
-      "id": "b000058",
-      "kind": "blank",
-      "start_line": 89,
-      "end_line": 89,
-      "raw": "\n"
-    },
-    {
       "id": "b000059",
       "kind": "heading",
-      "start_line": 90,
-      "end_line": 90,
+      "start_line": 88,
+      "end_line": 88,
       "raw": "## 외부 GUI·이벤트 호스트 (0.16)\n",
       "level": 2,
       "title": "외부 GUI·이벤트 호스트 (0.16)"
@@ -481,15 +482,15 @@
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 91,
-      "end_line": 91,
+      "start_line": 89,
+      "end_line": 89,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 92,
-      "end_line": 92,
+      "start_line": 90,
+      "end_line": 90,
       "raw": "외부 루프에서 poll만 호출하고 긴 타이머로 잠들면 채널 준비를 통지받을 수 없다. HostLoop의 준비 대기 연결은 이 경계를 해결한다. 명시적인 I/O 감시가 처음 등록될 때 하나의 관리형 대기 스레드를 할당하며, 기존 폴러를 사용하고 완료는 소유 호스트의 poll에서 전달한다. 감시가 없으면 아직 스레드를 만들지 않으며, 이미 할당된 스레드는 미완료 I/O가 없을 때 조건 변수에서 잠들고 호스트 연결 종료 시 반환된다. POSIX 취소와 채널 점유 해제는 네이티브 대기를 직접 깨운다. 느린 동기 파일·드라이버 호출은 계속 AsyncIO·Runtime에 격리한다. [호스트 연결 계약](host-loop.md)을 따른다.\n"
     }
   ],
@@ -532,7 +533,7 @@
       "level": 2,
       "title": "제거와 소유권",
       "anchor": "제거와-소유권",
-      "start_line": 76
+      "start_line": 74
     },
     {
       "block_id": "b000053",
@@ -540,7 +541,7 @@
       "level": 2,
       "title": "검증",
       "anchor": "검증",
-      "start_line": 84
+      "start_line": 82
     },
     {
       "block_id": "b000059",
@@ -548,7 +549,7 @@
       "level": 2,
       "title": "외부 GUI·이벤트 호스트 (0.16)",
       "anchor": "외부-gui이벤트-호스트-016",
-      "start_line": 90
+      "start_line": 88
     }
   ],
   "indexes": {
@@ -604,14 +605,14 @@
       },
       {
         "block_id": "b000047",
-        "line": 78,
+        "line": 76,
         "text": "각 요청은 Channel·Buffer와 콜백 캡처의 소유 참조를 유지한다. 전송 완료 전에는 같은 Buffer를 다른 실행 영역에서 읽거나 수정하지 않는다. 완료를 다른 객체의 큐로 전달하였다면 해당 소비가 끝난 뒤 버퍼를 재사용한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000049",
-        "line": 80,
+        "line": 78,
         "text": "대기 요청의 TaskToken::cancel은 완료 전달을 생략하고, 해당 네이티브 대기 구간의 핸들 잠금과 소유 참조까지 해제되는 것을 기다린다. 이후 요청의 Channel·Buffer·콜백을 파괴하고 슬롯을 반환한다. 콜백 함수는 빈 함수와 교환하여 이동 후 상태에 의존하지 않으며 캡처 소멸자의 재진입은 루프 잠금 밖에서 처리한다. 제거 중에는 같은 슬롯을 새 요청에 노출하지 않는다. request_stop과 루프 소멸도 대기 감시를 같은 경로로 정리한다. 이미 실행 중인 전송·완료는 선점하지 않으며 token.pending이 false가 되는 것은 슬롯 정리가 끝난 상태이다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -624,89 +625,59 @@
         "label": "새 모듈 계약",
         "target": "../../iiDeviceMultimedia/docs/hardware.md",
         "kind": "relative",
-        "line": 74
+        "line": 72
       },
       {
         "block_id": "b000051",
         "label": "객체 제거 계약",
         "target": "cleanup.md",
         "kind": "relative",
-        "line": 82
+        "line": 80
       },
       {
         "block_id": "b000057",
         "label": "poll",
         "target": "https://man7.org/linux/man-pages/man2/poll.2.html",
         "kind": "external",
-        "line": 88
+        "line": 86
       },
       {
         "block_id": "b000057",
         "label": "pipe",
         "target": "https://man7.org/linux/man-pages/man2/pipe.2.html",
         "kind": "external",
-        "line": 88
+        "line": 86
       },
       {
         "block_id": "b000057",
         "label": "Windows ClearCommError",
         "target": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-clearcommerror",
         "kind": "external",
-        "line": 88
+        "line": 86
       },
       {
         "block_id": "b000057",
         "label": "Windows WaitForSingleObject",
         "target": "https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject",
         "kind": "external",
-        "line": 88
+        "line": 86
       },
       {
         "block_id": "b000057",
         "label": "validation.md",
         "target": "validation.md",
         "kind": "relative",
-        "line": 88
+        "line": 86
       },
       {
         "block_id": "b000061",
         "label": "호스트 연결 계약",
         "target": "host-loop.md",
         "kind": "relative",
-        "line": 92
+        "line": 90
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000041",
-        "columns": [
-          "플랫폼",
-          "이 변경의 채널 경로"
-        ],
-        "rows": [
-          [
-            "macOS/Linux",
-            "POSIX 파일·시리얼·문자 장치·FIFO, poll+wake pipe"
-          ],
-          [
-            "Android",
-            "앱이 접근 가능한 POSIX 파일·tty·문자 장치·FIFO; USB Host 브리지 없음"
-          ],
-          [
-            "iOS",
-            "앱이 접근 가능한 POSIX 파일·문자 장치·FIFO; 시리얼 열기와 ExternalAccessory/CoreBluetooth 브리지 없음"
-          ],
-          [
-            "Windows",
-            "파일은 즉시 준비; 기존 파이프·COM의 반복 확인은 명시적 주기가 필요; open_device는 unsupported"
-          ],
-          [
-            "WASM",
-            "가상 파일; open_serial/open_device는 unsupported"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

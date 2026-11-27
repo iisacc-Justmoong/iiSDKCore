@@ -139,14 +139,12 @@ work_failed는 실패가 기록된 정리 완료 결과이다. 소멸 전 다른
 
 ## 2026-10-25 검증
 
-| 범위 | 결과 |
-|---|---|
-| macOS arm64 Release 전체 빌드·CTest | 62/62 통과 |
-| 설치한 Core 0.20 패키지 소비자 | 23/23 통과 |
-| 기존 iiNetwork 0.6 패키지 + Core 0.20 소비자 | 31/31 통과 |
-| ASan/UBSan ComputeRouter·LoadBalancer·LoadRouting·Operation | 4/4 통과 |
-| TSan 같은 소유·라우팅 계약 | 4/4 통과, 경합 보고 없음 |
-| Windows x64·Linux arm64·WASM32 pthread 엄격 문법 검사 | 구현·기존 분산기·검사·예제 4종 × 3대상, 12/12 통과 |
+- 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 62/62 통과
+- 범위: 설치한 Core 0.20 패키지 소비자; 결과: 23/23 통과
+- 범위: 기존 iiNetwork 0.6 패키지 + Core 0.20 소비자; 결과: 31/31 통과
+- 범위: ASan/UBSan ComputeRouter·LoadBalancer·LoadRouting·Operation; 결과: 4/4 통과
+- 범위: TSan 같은 소유·라우팅 계약; 결과: 4/4 통과, 경합 보고 없음
+- 범위: Windows x64·Linux arm64·WASM32 pthread 엄격 문법 검사; 결과: 구현·기존 분산기·검사·예제 4종 × 3대상, 12/12 통과
 
 실제 Runtime에 넣은 외부 작업이 바쁜 동안 다른 풀을 선택하는지, 영역 이동·범위 변경
 전후의 예약이 원래 예산으로 반환되는지, 한도 축소의 overcommit 표시와 만료 관측 배제를

@@ -3,13 +3,19 @@
 #include <iiSDKCore/Runtime/FrameLoop.h>
 #include <iiSDKCore/Runtime/Stream.h>
 #include <iiSDKCore/Runtime/LiveStream.h>
+#include <iiSDKCore/Runtime/LoadBalancer.h>
 #include <iiSDKCore/Runtime/Runtime.h>
+#include <iiSDKCore/Runtime/TaskScope.h>
 #include <iiSDKCore/IO/AsyncIO.h>
 
 #include <atomic>
 #include <cstdlib>
 #include <iostream>
 #include <new>
+#include <string_view>
+#if defined(_WIN32)
+#include <malloc.h>
+#endif
 
 namespace { std::atomic<std::size_t> allocations{0},allocated_bytes{0}; }
 
@@ -25,8 +31,92 @@ void operator delete[](void* memory) noexcept { std::free(memory); }
 void operator delete(void* memory, std::size_t) noexcept { std::free(memory); }
 void operator delete[](void* memory, std::size_t) noexcept { std::free(memory); }
 
-int main() {
+// PMR can request over-aligned backing blocks. Include them in the count so
+// the test measures both ordinary ticket allocations and pool growth.
+void* operator new(std::size_t size,std::align_val_t alignment) {
+    ++allocations;
+    allocated_bytes.fetch_add(size,std::memory_order_relaxed);
+    const auto align=static_cast<std::size_t>(alignment);
+#if defined(_WIN32)
+    if (void* memory=_aligned_malloc(size ? size : 1,align)) return memory;
+#else
+    void* memory=nullptr;
+    if (posix_memalign(&memory,align,size ? size : 1)==0) return memory;
+#endif
+    throw std::bad_alloc();
+}
+void* operator new[](std::size_t size,std::align_val_t alignment) { return ::operator new(size,alignment); }
+void operator delete(void* memory,std::align_val_t) noexcept {
+#if defined(_WIN32)
+    _aligned_free(memory);
+#else
+    std::free(memory);
+#endif
+}
+void operator delete[](void* memory,std::align_val_t alignment) noexcept { ::operator delete(memory,alignment); }
+void operator delete(void* memory,std::size_t,std::align_val_t alignment) noexcept { ::operator delete(memory,alignment); }
+void operator delete[](void* memory,std::size_t,std::align_val_t alignment) noexcept { ::operator delete(memory,alignment); }
+
+namespace {
+using namespace ii::runtime;
+
+// A synchronous backend keeps the measurement focused on admission and
+// capture retirement. TaskScope's own allocations are the reference cost.
+struct InlineExecutor final {
+    Submission post(Task task,Priority) {
+        task();
+        return {};
+    }
+};
+
+int ticket_allocations() {
+    constexpr int repetitions=10000;
+    InlineExecutor executor;
+    TaskScope scope;
+    LoadBalancer balancer({.capacity=1});
+    if (!balancer.add_target(executor)) return 40;
+    auto warmed=balancer.acquire();
+    if (!warmed) return 21;
+    warmed->complete();
+    const auto balance_before=allocations.load();
+    for (int i=0;i<repetitions;++i) {
+        if (balancer.post({}).error!=SubmitError::invalid) return 22;
+        auto lease=balancer.acquire();
+        if (!lease) return 23;
+        lease->complete();
+    }
+    const auto balance_added=allocations.load()-balance_before;
+    std::cout << "load lease reuse: " << repetitions << " iterations, operator new calls=" << balance_added << '\n';
+    if (balance_added!=0 || balancer.stats().completed!=repetitions+1) return 24;
+    const auto pin=std::make_shared<int>(0);
+    const auto direct=[&] { return scope.post(executor,[pin]{ ++*pin; }); };
+    const auto submit=[&] { return balancer.post([]{}); };
+    if (!direct() || !submit()) return 41;
+    const auto initial=allocations.load();
+    for (int count=0;count<repetitions;++count)
+        if (!direct()) return 42;
+    const auto scope_allocations=allocations.load()-initial;
+    const auto submitted_before=allocations.load();
+    for (int count=0;count<repetitions;++count)
+        if (!submit()) return 43;
+    const auto submitted=allocations.load()-submitted_before;
+    auto lease=balancer.acquire();
+    if (!lease || !lease->post([]{})) return 44;
+    if (balancer.post([]{}).error!=SubmitError::full) return 45;
+    const auto lease_before=allocations.load();
+    for (int count=0;count<repetitions;++count)
+        if (!lease->post([]{}) || balancer.post([]{}).error!=SubmitError::full) return 46;
+    const auto delivered=allocations.load()-lease_before;
+    lease->complete();
+    std::cout << "ticket allocations per " << repetitions << " operations: scope="
+              << scope_allocations << ", submit=" << submitted << ", leased delivery=" << delivered << '\n';
+    return scope_allocations>0 && submitted==scope_allocations && delivered==scope_allocations ? 0 : 47;
+}
+}
+
+int main(int argc,char** argv) {
     using namespace ii::runtime;
+    if (argc==2 && std::string_view(argv[1])=="tickets") return ticket_allocations();
     const auto sparse_before=allocated_bytes.load();
     {
         EventLoop sparse(65536);
@@ -111,5 +201,7 @@ int main() {
     for (int i=1;i<=10000;++i) frames.step(epoch+std::chrono::milliseconds(i));
     const auto frame_added=allocations.load()-frame_before;
     std::cout << "frame reuse: 10000 frames, operator new calls=" << frame_added << '\n';
-    return frame_added==0 && frame_calls==10001 ? 0 : 19;
+    if (frame_added!=0 || frame_calls!=10001) return 19;
+
+    return ticket_allocations();
 }

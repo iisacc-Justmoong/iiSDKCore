@@ -63,12 +63,10 @@ auto redesigned = port.send(PropertyDefine{{"audio", "output"}, {
 
 기본 정책은 public, queryable, non-designable, read-only이다. 루트도 같은 정책을 가지며 생성자의 `root_policy`로 설정한다.
 
-| 정책 | 의미 |
-|---|---|
-| `visibility=private_member` | 외부 포트에서 해당 노드와 모든 자손의 접근을 막는다. |
-| `queryable` | 외부의 값 선택·쓰기·메서드 호출 경로를 허용한다. 경로의 모든 조상이 허용해야 한다. |
-| `writable` | queryable 경로의 해당 값에 `PropertyWrite`를 허용한다. fixed 정책에서는 타입을 유지하고 dynamic 정책에서는 타입 변경도 허용한다. |
-| `designable` | 외부의 메타데이터 조회와 구조 편집 경로를 허용한다. 경로의 모든 조상이 허용해야 한다. |
+- 정책: `visibility=private_member`; 의미: 외부 포트에서 해당 노드와 모든 자손의 접근을 막는다.
+- 정책: `queryable`; 의미: 외부의 값 선택·쓰기·메서드 호출 경로를 허용한다. 경로의 모든 조상이 허용해야 한다.
+- 정책: `writable`; 의미: queryable 경로의 해당 값에 `PropertyWrite`를 허용한다. fixed 정책에서는 타입을 유지하고 dynamic 정책에서는 타입 변경도 허용한다.
+- 정책: `designable`; 의미: 외부의 메타데이터 조회와 구조 편집 경로를 허용한다. 경로의 모든 조상이 허용해야 한다.
 
 queryable과 designable은 독립적이다. 디자인 도구에 구조만 공개하거나, 앱에는 값 조회만 허용할 수 있다. designable 노드에는 정의를 바꾸는 권한이 있으므로 writable=false여도 명시적인 **스키마 교체**로 값을 바꿀 수 있다. 쓰기와 재설계를 모두 막으려면 writable/designable을 모두 false로 둔다.
 

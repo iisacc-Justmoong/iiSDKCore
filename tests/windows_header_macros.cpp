@@ -2,6 +2,14 @@
 #include <chrono>
 #include <cmath>
 #include <limits>
+#if defined(__GLIBCXX__)
+// MinGW's libstdc++ defines NOMINMAX and assumes it in its declarations.
+// Load its affected headers before injecting macros to exercise SDK code.
+#include <deque>
+#include <filesystem>
+#include <functional>
+#include <stop_token>
+#endif
 #include <windows.h>
 
 // Build configurations may define NOMINMAX globally. Force the SDK macros on
@@ -21,6 +29,7 @@
 #include <iiSDKCore/Core/Text/Number.h>
 #include <iiSDKCore/Core/Time/Deadline.h>
 #include <iiSDKCore/Core/Time/Time.h>
+#include <iiSDKCore/Runtime/ChunkQueue.h>
 #include <iiSDKCore/Runtime/Concurrent.h>
 #include <iiSDKCore/Runtime/LiveStream.h>
 #include <iiSDKCore/Runtime/QueryStream.h>

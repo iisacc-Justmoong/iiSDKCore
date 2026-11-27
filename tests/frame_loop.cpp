@@ -387,6 +387,21 @@ void event_integration_and_native_driver() {
 #endif
 }
 
+void lifecycle_changes_during_ticks() {
+  EventLoop events;
+  FrameLoop frames(events);
+  unsigned later = 0;
+  take(frames.add([&](const auto &) { events.suspend(); }, {.phase = FramePhase::begin}));
+  take(frames.add([&](const auto &) { ++later; }, {.phase = FramePhase::begin}));
+  take(frames.add([&](const auto &) { ++later; }, {.phase = FramePhase::present}));
+  check(frames.step(origin).callbacks == 1 && later == 0,
+        "a tick that suspends the loop prevents the remaining callbacks");
+  check(!frames.step(origin + 1ms).advanced, "suspended frames do not advance");
+  events.resume();
+  check(frames.step(origin + 2ms).callbacks == 1 && later == 0,
+        "resuming restores frame admission and lifecycle checks");
+}
+
 void validation() {
   EventLoop events;
   for (const auto &options : {FrameLoopOptions{.capacity = 0},
@@ -418,6 +433,7 @@ int main() {
     guards_and_frame_boundary();
     capture_retirement_and_options_snapshot();
     event_integration_and_native_driver();
+    lifecycle_changes_during_ticks();
     validation();
     std::cout << "frame loop contracts passed\n";
   } catch (const std::exception &error) {

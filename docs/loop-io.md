@@ -63,13 +63,11 @@ open_serial은 기존 raw 8N1 시리얼 설정을 사용한다. USB 시리얼도
 
 일반 파일은 항상 준비된 것으로 처리한다. 저장장치 페이지 로드·파일시스템 지연과 O_NONBLOCK를 무시하는 장치 드라이버 호출은 루프를 지연시킬 수 있다. 기존 AsyncIO는 느린 동기 파일/드라이버 작업을 별도 Runtime 워커에 격리하는 경로로 유지한다. 예산은 이미 시작한 OS 호출이나 사용자 콜백을 선점하지 않으며 Windows 시리얼 쓰기는 기존 드라이버 타임아웃 계약을 유지한다.
 
-| 플랫폼 | 이 변경의 채널 경로 |
-|---|---|
-| macOS/Linux | POSIX 파일·시리얼·문자 장치·FIFO, poll+wake pipe |
-| Android | 앱이 접근 가능한 POSIX 파일·tty·문자 장치·FIFO; USB Host 브리지 없음 |
-| iOS | 앱이 접근 가능한 POSIX 파일·문자 장치·FIFO; 시리얼 열기와 ExternalAccessory/CoreBluetooth 브리지 없음 |
-| Windows | 파일은 즉시 준비; 기존 파이프·COM의 반복 확인은 명시적 주기가 필요; open_device는 unsupported |
-| WASM | 가상 파일; open_serial/open_device는 unsupported |
+- 플랫폼: macOS/Linux; 이 변경의 채널 경로: POSIX 파일·시리얼·문자 장치·FIFO, poll+wake pipe
+- 플랫폼: Android; 이 변경의 채널 경로: 앱이 접근 가능한 POSIX 파일·tty·문자 장치·FIFO; USB Host 브리지 없음
+- 플랫폼: iOS; 이 변경의 채널 경로: 앱이 접근 가능한 POSIX 파일·문자 장치·FIFO; 시리얼 열기와 ExternalAccessory/CoreBluetooth 브리지 없음
+- 플랫폼: Windows; 이 변경의 채널 경로: 파일은 즉시 준비; 기존 파이프·COM의 반복 확인은 명시적 주기가 필요; open_device는 unsupported
+- 플랫폼: WASM; 이 변경의 채널 경로: 가상 파일; open_serial/open_device는 unsupported
 
 이 문서의 0.5.0 채널 기능은 열어 둔 채널의 준비 상태를 감지한다. USB/HID 장치 목록 열거·hotplug 서비스·Bluetooth·오디오·MIDI·소켓 연결 또는 장치별 ioctl API를 추가한 것은 아니다. OS 접근 권한과 드라이버 지원은 그대로 적용된다. 0.6.0에 추가한 Hardware·Protocols API는 0.12.0부터 독립 동위 모듈 iiDeviceMultimedia로 이동했다. Core는 그 모듈 없이 일반 채널 I/O를 제공하며, 장치 모듈 0.2 역시 Core 없이 동작한다. 두 모듈의 연결은 앱의 poll() 드라이버가 소유한다. 현재 장치 지원 범위는 [새 모듈 계약](../../iiDeviceMultimedia/docs/hardware.md)을 따른다.
 

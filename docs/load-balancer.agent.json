@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/load-balancer.md",
-    "sha256": "15f4ae5443979b132af06444139f0c71350cdc74e594dbdf5d769fde83ee19be",
-    "bytes": 13484,
-    "line_count": 174,
+    "sha256": "d7a31ee31dd5180d18261ed675bbd0f83a025fffc1bea1e3eeb50e99843a6514",
+    "bytes": 13567,
+    "line_count": 172,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -474,67 +474,69 @@
     },
     {
       "id": "b000059",
-      "kind": "table",
       "start_line": 155,
-      "end_line": 162,
-      "raw": "| 검증 범위 | 결과 |\n|---|---|\n| macOS arm64 Release 전체 빌드·CTest | 45/45 통과 |\n| 임시 설치 패키지의 Qt 검색 비활성 소비자 | 21/21 통과 |\n| 기본 `~/.local/SDK/iiSDKCore` 설치본 소비자 | 21/21 통과 |\n| Debug ThreadSanitizer 로드 밸런서 계약 | 1/1 통과, 데이터 경합 보고 없음 |\n| WASM pthread 빌드·Node 실행 | 계약과 예제 2/2 통과 |\n| 변경한 구현의 C++23 엄격 경고 검사 | `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과 |\n",
-      "columns": [
-        "검증 범위",
-        "결과"
-      ],
-      "rows": [
-        [
-          "macOS arm64 Release 전체 빌드·CTest",
-          "45/45 통과"
-        ],
-        [
-          "임시 설치 패키지의 Qt 검색 비활성 소비자",
-          "21/21 통과"
-        ],
-        [
-          "기본 `~/.local/SDK/iiSDKCore` 설치본 소비자",
-          "21/21 통과"
-        ],
-        [
-          "Debug ThreadSanitizer 로드 밸런서 계약",
-          "1/1 통과, 데이터 경합 보고 없음"
-        ],
-        [
-          "WASM pthread 빌드·Node 실행",
-          "계약과 예제 2/2 통과"
-        ],
-        [
-          "변경한 구현의 C++23 엄격 경고 검사",
-          "`-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과"
-        ]
+      "end_line": 160,
+      "raw": "- 검증 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 45/45 통과\n- 검증 범위: 임시 설치 패키지의 Qt 검색 비활성 소비자; 결과: 21/21 통과\n- 검증 범위: 기본 `~/.local/SDK/iiSDKCore` 설치본 소비자; 결과: 21/21 통과\n- 검증 범위: Debug ThreadSanitizer 로드 밸런서 계약; 결과: 1/1 통과, 데이터 경합 보고 없음\n- 검증 범위: WASM pthread 빌드·Node 실행; 결과: 계약과 예제 2/2 통과\n- 검증 범위: 변경한 구현의 C++23 엄격 경고 검사; 결과: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "검증 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 45/45 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "검증 범위: 임시 설치 패키지의 Qt 검색 비활성 소비자; 결과: 21/21 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "검증 범위: 기본 `~/.local/SDK/iiSDKCore` 설치본 소비자; 결과: 21/21 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "검증 범위: Debug ThreadSanitizer 로드 밸런서 계약; 결과: 1/1 통과, 데이터 경합 보고 없음",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "검증 범위: WASM pthread 빌드·Node 실행; 결과: 계약과 예제 2/2 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "검증 범위: 변경한 구현의 C++23 엄격 경고 검사; 결과: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 163,
-      "end_line": 163,
+      "start_line": 161,
+      "end_line": 161,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 164,
-      "end_line": 168,
+      "start_line": 162,
+      "end_line": 166,
       "raw": "기본 설치본 예제에서 `native load balancing complete: jobs=12 sum=650`을 확인했다.\ndyld 기록으로 실제 기본 SDK 라이브러리를 불러왔는지 확인했고, 빌드·임시 설치·기본\n설치의 라이브러리와 공개 헤더 SHA-256도 대조했다. macOS 동적 의존성은 libc++와\nlibSystem이다. Windows·Linux·모바일 실기기와 실제 브라우저 실행은 이 기록의 검증\n범위에 포함하지 않는다. WASM의 실행 증거는 Node pthread 호스트이다.\n"
     },
     {
       "id": "b000062",
       "kind": "blank",
-      "start_line": 169,
-      "end_line": 169,
+      "start_line": 167,
+      "end_line": 167,
       "raw": "\n"
     },
     {
       "id": "b000063",
       "kind": "paragraph",
-      "start_line": 170,
-      "end_line": 174,
+      "start_line": 168,
+      "end_line": 172,
       "raw": "이번 로컬 검증의 XML, 빌드 로그, 설치 전 라이브러리 백업, 의존성·dyld 기록과\n`summary.json`은 `build/load-balancer-20261021/`에 있다. 재현은 저장소 루트에서\n`cmake -S . -B build`, `cmake --build build`, `ctest --test-dir build --output-on-failure`를\n사용한다. 설치 후 `tests/consumer`를 별도 `build/` 경로에 구성하고 `iiSDKCore_DIR`을\n검증할 설치본의 `lib/cmake/iiSDKCore`로 지정한다.\n"
     }
   ],
@@ -705,7 +707,7 @@
       },
       {
         "block_id": "b000061",
-        "line": 168,
+        "line": 166,
         "text": "범위에 포함하지 않는다. WASM의 실행 증거는 Node pthread 호스트이다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -749,41 +751,7 @@
         "line": 47
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000059",
-        "columns": [
-          "검증 범위",
-          "결과"
-        ],
-        "rows": [
-          [
-            "macOS arm64 Release 전체 빌드·CTest",
-            "45/45 통과"
-          ],
-          [
-            "임시 설치 패키지의 Qt 검색 비활성 소비자",
-            "21/21 통과"
-          ],
-          [
-            "기본 `~/.local/SDK/iiSDKCore` 설치본 소비자",
-            "21/21 통과"
-          ],
-          [
-            "Debug ThreadSanitizer 로드 밸런서 계약",
-            "1/1 통과, 데이터 경합 보고 없음"
-          ],
-          [
-            "WASM pthread 빌드·Node 실행",
-            "계약과 예제 2/2 통과"
-          ],
-          [
-            "변경한 구현의 C++23 엄격 경고 검사",
-            "`-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

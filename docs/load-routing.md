@@ -19,12 +19,10 @@ include·링크·검색하지 않는다. 세 유형은 같은 bounded 대상 표
 한 실행기를 여러 그룹에 등록하면 예약량은 등록별로 독립적이다. 공유 실행기 자체의
 실제 큐 한도는 여전히 해당 실행기가 강제한다.
 
-| 정책 | 선택 기준 |
-|---|---|
-| `round_robin` | 접수 가능한 대상을 그룹 내 순서대로 선택 |
-| `least_loaded` | 기존 `(현재 units + 요청 units) / capacity` 최소화 |
-| `least_outstanding` | 현재 접수 후 미완료인 **논리 요청 수** 최소화, 동률 순환 |
-| `flow_hash` | 명시한 64비트 affinity 키에 대해 capacity 가중 rendezvous 선택 |
+- 정책: `round_robin`; 선택 기준: 접수 가능한 대상을 그룹 내 순서대로 선택
+- 정책: `least_loaded`; 선택 기준: 기존 `(현재 units + 요청 units) / capacity` 최소화
+- 정책: `least_outstanding`; 선택 기준: 현재 접수 후 미완료인 **논리 요청 수** 최소화, 동률 순환
+- 정책: `flow_hash`; 선택 기준: 명시한 64비트 affinity 키에 대해 capacity 가중 rendezvous 선택
 
 기본 일반 LoadBalancer 정책은 이전과 같은 `least_loaded`이다. `LoadRequest.policy`로
 요청별 정책을 명시할 수 있다. 모든 정책에 건강·드레이닝·기능·신고 메모리·용량 제한을
@@ -125,14 +123,12 @@ cancel_pending은 모든 대상의 stop 요청과 대기 콜백 취소를 먼저
 
 ### 2026-10-25 검증 기록
 
-| 범위 | 결과 |
-|---|---|
-| macOS arm64 Release 전체 빌드·CTest | 60/60 통과 |
-| 작업 공간 설치 패키지 소비자 | 22/22 통과 |
-| ASan/UBSan 기존 계산 분산·새 라우팅 | 2/2 통과 |
-| TSan 기존 계산 분산·새 라우팅 | 2/2 통과, 경합 보고 없음 |
-| 변경 구현의 C++23 엄격 경고 | `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과 |
-| Windows x64·Linux arm64·WASM32 pthread 변경 구현 문법 검사 | 3개 구현 × 3개 대상, 9/9 통과 |
+- 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 60/60 통과
+- 범위: 작업 공간 설치 패키지 소비자; 결과: 22/22 통과
+- 범위: ASan/UBSan 기존 계산 분산·새 라우팅; 결과: 2/2 통과
+- 범위: TSan 기존 계산 분산·새 라우팅; 결과: 2/2 통과, 경합 보고 없음
+- 범위: 변경 구현의 C++23 엄격 경고; 결과: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과
+- 범위: Windows x64·Linux arm64·WASM32 pthread 변경 구현 문법 검사; 결과: 3개 구현 × 3개 대상, 9/9 통과
 
 512 tick의 결정적 서비스 비교에서 round_robin은 최대 점유 65·남은 요청 64·완료 448,
 least_outstanding은 최대 점유 2·남은 요청 1·완료 511이었다. 요청은 같은 입력률로

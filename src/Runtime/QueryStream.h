@@ -73,7 +73,7 @@ private:
         const QuerySubscriptionOptions options;
         // Indirection keeps arbitrary Output moves/destructors outside mutex.
         // The ring bounds live queued items; each projected item owns one node.
-        std::vector<std::unique_ptr<Event>> slots;
+        std::vector<std::unique_ptr<Event>> entries;
         std::size_t head = 0, count = 0;
         std::uint64_t ticket = 0;
         bool scheduled = false;
@@ -89,7 +89,7 @@ private:
         Subscriber(Query query, Handler receiver, Post executor, QuerySubscriptionOptions bounds,
                    std::shared_ptr<RegistryEpoch> epoch)
             : selection(std::make_shared<const Query>(std::move(query))), options(bounds),
-              slots(bounds.capacity), handler(std::move(receiver)), dispatch(std::move(executor)),
+              entries(bounds.capacity), handler(std::move(receiver)), dispatch(std::move(executor)),
               registry(std::move(epoch)),
               lifetime([this] { cleanup(); }),
               queries([this](const Query& query) { return replace(query); }) {
@@ -105,7 +105,7 @@ private:
                 if (statistics.revision == (std::numeric_limits<std::uint64_t>::max)())
                     return std::unexpected(QueryStreamError{QueryStreamErrorCode::exhausted});
                 selection.swap(next);
-                slots.swap(previous);
+                entries.swap(previous);
                 statistics.discarded += count;
                 statistics.pending = count = head = 0;
                 revision = ++statistics.revision;
@@ -136,7 +136,7 @@ private:
                 std::exception_ptr old_failure;
                 {
                     std::lock_guard lock(mutex);
-                    old_slots.swap(slots); old_query.swap(selection);
+                    old_slots.swap(entries); old_query.swap(selection);
                     old_handler.swap(handler); old_dispatch.swap(dispatch); std::swap(old_failure, failure);
                     statistics.discarded += count;
                     statistics.pending = count = head = 0;
@@ -206,8 +206,8 @@ private:
             {
                 std::lock_guard lock(state->mutex);
                 if (state->statistics.closed || !state->count) break;
-                next.swap(state->slots[state->head]);
-                state->head = (state->head + 1) % state->slots.size();
+                next.swap(state->entries[state->head]);
+                state->head = (state->head + 1) % state->entries.size();
                 state->statistics.pending = --state->count;
             }
             try { state->handler(std::move(*next)); }
@@ -400,15 +400,15 @@ private:
                             ++target->statistics.filtered; ++report.filtered; return;
                         }
                         ++target->statistics.matched;
-                        if (target->count == target->slots.size()) {
+                        if (target->count == target->entries.size()) {
                             if (target->options.overflow == OverflowPolicy::reject) {
                                 ++target->statistics.rejected; ++report.rejected; return;
                             }
-                            retired.swap(target->slots[target->head]);
-                            target->head = (target->head + 1) % target->slots.size();
+                            retired.swap(target->entries[target->head]);
+                            target->head = (target->head + 1) % target->entries.size();
                             --target->count; ++target->statistics.dropped;
                         }
-                        target->slots[(target->head + target->count) % target->slots.size()].swap(packet);
+                        target->entries[(target->head + target->count) % target->entries.size()].swap(packet);
                         target->statistics.pending = ++target->count;
                         ++target->statistics.enqueued; ++report.enqueued;
                         target->statistics.high_watermark = (std::max)(target->count, target->statistics.high_watermark);

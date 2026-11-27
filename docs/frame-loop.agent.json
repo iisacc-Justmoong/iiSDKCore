@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/frame-loop.md",
-    "sha256": "a09ebbe3533880d57b1d9cf13ab93511fb6116126ccc92a9ad7dfc2fe23e2fae",
-    "bytes": 13028,
-    "line_count": 199,
+    "sha256": "bf80c962502b203f29d0f48ba5159fc560f2619a642f015f1d2823c2701ee7fc",
+    "bytes": 13396,
+    "line_count": 195,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -128,94 +128,89 @@
     },
     {
       "id": "b000015",
-      "kind": "table",
       "start_line": 39,
-      "end_line": 50,
-      "raw": "| Stage | Frequency | Consumer responsibility |\n| --- | --- | --- |\n| `begin` | Once per frame | Apply frame-local state/start measurements |\n| `input` | Once per frame | Consume input collected by the host |\n| `before_fixed` | Per fixed step | Prepare simulation inputs |\n| `fixed_update` | Per fixed step | Perform a constant-duration update |\n| `after_fixed` | Per fixed step | Consume its results |\n| `update` | Once per frame | App/game variable-time work |\n| `late_update` | Once per frame | Follow-up work after updates |\n| `prepare_present` | Once per frame | Prepare display data |\n| `present` | Once per frame | Call consumer presentation |\n| `end` | Once per frame | Finalize the frame |\n",
-      "columns": [
-        "Stage",
-        "Frequency",
-        "Consumer responsibility"
-      ],
-      "rows": [
-        [
-          "`begin`",
-          "Once per frame",
-          "Apply frame-local state/start measurements"
-        ],
-        [
-          "`input`",
-          "Once per frame",
-          "Consume input collected by the host"
-        ],
-        [
-          "`before_fixed`",
-          "Per fixed step",
-          "Prepare simulation inputs"
-        ],
-        [
-          "`fixed_update`",
-          "Per fixed step",
-          "Perform a constant-duration update"
-        ],
-        [
-          "`after_fixed`",
-          "Per fixed step",
-          "Consume its results"
-        ],
-        [
-          "`update`",
-          "Once per frame",
-          "App/game variable-time work"
-        ],
-        [
-          "`late_update`",
-          "Once per frame",
-          "Follow-up work after updates"
-        ],
-        [
-          "`prepare_present`",
-          "Once per frame",
-          "Prepare display data"
-        ],
-        [
-          "`present`",
-          "Once per frame",
-          "Call consumer presentation"
-        ],
-        [
-          "`end`",
-          "Once per frame",
-          "Finalize the frame"
-        ]
+      "end_line": 48,
+      "raw": "- Stage: `begin`; Frequency: Once per frame; Consumer responsibility: Apply frame-local state/start measurements\n- Stage: `input`; Frequency: Once per frame; Consumer responsibility: Consume input collected by the host\n- Stage: `before_fixed`; Frequency: Per fixed step; Consumer responsibility: Prepare simulation inputs\n- Stage: `fixed_update`; Frequency: Per fixed step; Consumer responsibility: Perform a constant-duration update\n- Stage: `after_fixed`; Frequency: Per fixed step; Consumer responsibility: Consume its results\n- Stage: `update`; Frequency: Once per frame; Consumer responsibility: App/game variable-time work\n- Stage: `late_update`; Frequency: Once per frame; Consumer responsibility: Follow-up work after updates\n- Stage: `prepare_present`; Frequency: Once per frame; Consumer responsibility: Prepare display data\n- Stage: `present`; Frequency: Once per frame; Consumer responsibility: Call consumer presentation\n- Stage: `end`; Frequency: Once per frame; Consumer responsibility: Finalize the frame\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Stage: `begin`; Frequency: Once per frame; Consumer responsibility: Apply frame-local state/start measurements",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Stage: `input`; Frequency: Once per frame; Consumer responsibility: Consume input collected by the host",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Stage: `before_fixed`; Frequency: Per fixed step; Consumer responsibility: Prepare simulation inputs",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Stage: `fixed_update`; Frequency: Per fixed step; Consumer responsibility: Perform a constant-duration update",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Stage: `after_fixed`; Frequency: Per fixed step; Consumer responsibility: Consume its results",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Stage: `update`; Frequency: Once per frame; Consumer responsibility: App/game variable-time work",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Stage: `late_update`; Frequency: Once per frame; Consumer responsibility: Follow-up work after updates",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Stage: `prepare_present`; Frequency: Once per frame; Consumer responsibility: Prepare display data",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Stage: `present`; Frequency: Once per frame; Consumer responsibility: Call consumer presentation",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Stage: `end`; Frequency: Once per frame; Consumer responsibility: Finalize the frame",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 51,
-      "end_line": 51,
+      "start_line": 49,
+      "end_line": 49,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 52,
-      "end_line": 60,
+      "start_line": 50,
+      "end_line": 58,
       "raw": "Fixed stages form a complete triplet per step and can run zero or several times\nbetween input and update. `present` neither submits GPU work nor guarantees pixels\non screen. `add_dependency(dependent, prerequisite)` reuses `DependencyGraph`.\nCycles and prerequisites in later phases are rejected. Fixed-stage ordering\napplies per step. Edges order eligible deliveries; they do not demand execution\nof disabled, interval-limited or paused ticks. Independent callbacks follow the\ngraph's deterministic topological order. Express an edge when order matters.\nThere is no automatic barrier for async jobs; post completed results through\nEventLoop/QueryPort before consuming them in a frame.\n"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 59,
+      "end_line": 59,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "heading",
-      "start_line": 62,
-      "end_line": 62,
+      "start_line": 60,
+      "end_line": 60,
       "raw": "## Time\n",
       "level": 2,
       "title": "Time"
@@ -223,85 +218,85 @@
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 64,
-      "end_line": 68,
+      "start_line": 62,
+      "end_line": 66,
       "raw": "`step(timestamp)` accepts monotonic steady-clock timestamps for deterministic\ntests/offline consumers. The first frame establishes the clock with zero delta.\nEarlier timestamps throw `invalid_argument` without advancing state.\n`reset_clock(timestamp)` rebases after host discontinuities, clearing fractional\nbacklog while preserving elapsed time and counters.\n"
     },
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 69,
-      "end_line": 69,
+      "start_line": 67,
+      "end_line": 67,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 70,
-      "end_line": 79,
+      "start_line": 68,
+      "end_line": 77,
       "raw": "Raw host delta accumulates into `unscaled_elapsed`. Pause/time scale then apply,\nand scaled delta is capped by `max_delta` (default 250 ms). The fixed accumulator\nruns at most `max_fixed_steps` (default four), discarding excess whole steps and\ncarrying only the fractional remainder. Each fixed triplet receives\n`delta == fixed_step`. `interpolation` is remainder/fixed step, in [0, 1).\n`elapsed` is accepted scaled frame time; `fixed_elapsed` advances only by executed\nfixed steps. They intentionally diverge under overload. `fixed_tick` counts steps;\n`frame` counts attempted frames. In fixed callbacks `unscaled_delta` still means\nthe host frame's raw delta. Fractional scaling rounds down to integral clock ticks.\nTime arithmetic saturates instead of overflowing.\n"
     },
     {
       "id": "b000024",
       "kind": "blank",
-      "start_line": 80,
-      "end_line": 80,
+      "start_line": 78,
+      "end_line": 78,
       "raw": "\n"
     },
     {
       "id": "b000025",
       "kind": "paragraph",
-      "start_line": 81,
-      "end_line": 87,
+      "start_line": 79,
+      "end_line": 85,
       "raw": "Default `TickClock::scaled` callbacks stop while paused or at zero scale. Fixed\nstages require this clock. `TickClock::unscaled` callbacks run with raw real time\nduring pause, for menus, UI, input and presentation. `set_paused()` and finite\nnonnegative `set_time_scale()` apply next frame, including when called from input.\nThey do not suspend event work, timers, queries or I/O. EventLoop suspension stops\nevent and frame dispatch; on resume the next delta includes the host gap. Call\n`reset_clock()` when that gap must be excluded; simulation clamping still applies.\n"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 88,
-      "end_line": 88,
+      "start_line": 86,
+      "end_line": 86,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "paragraph",
-      "start_line": 89,
-      "end_line": 94,
+      "start_line": 87,
+      "end_line": 92,
       "raw": "A tick `interval` is minimum time on its chosen clock (fixed elapsed time for\nfixed stages). First eligible delivery is immediate, including zero-delta first\nframes. Later deliveries receive accumulated time since last execution; missed\nintervals coalesce into one call. Reenabling preserves last-delivery time. Use\ninterval zero for constant-step integration; positive fixed-tick intervals can\ndeliver multiple steps' accumulated delta.\n"
     },
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 95,
-      "end_line": 95,
+      "start_line": 93,
+      "end_line": 93,
       "raw": "\n"
     },
     {
       "id": "b000029",
       "kind": "paragraph",
-      "start_line": 96,
-      "end_line": 100,
+      "start_line": 94,
+      "end_line": 98,
       "raw": "Reports/stats expose callbacks/steps, dropped steps, clamped scaled time, failures\nand actual frame work. `frame_budget` (default 16 ms) measures overruns without\npreempting callbacks or skipping presentation. `PumpBudget` separately bounds event\ndispatch in `poll()`. Neither promises hard real-time behavior. Move long blocking\nwork to Runtime/AsyncIO.\n"
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 101,
-      "end_line": 101,
+      "start_line": 99,
+      "end_line": 99,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "heading",
-      "start_line": 102,
-      "end_line": 102,
+      "start_line": 100,
+      "end_line": 100,
       "raw": "## Frame cadence and timer deadlines\n",
       "level": 2,
       "title": "Frame cadence and timer deadlines"
@@ -309,126 +304,121 @@
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 103,
-      "end_line": 103,
+      "start_line": 101,
+      "end_line": 101,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 104,
-      "end_line": 108,
+      "start_line": 102,
+      "end_line": 106,
       "raw": "An app and a game use the same `Application::frame_loop()`. Register an\n`update` tick with `interval == 0` for one delivery per eligible host frame.\nSelect `TickClock::unscaled` when UI or input must continue during simulation\npause. The display host supplies timestamps to `step`; do not also start\n`FrameLoop::run()` or a second periodic frame timer on that loop.\n"
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 109,
-      "end_line": 109,
+      "start_line": 107,
+      "end_line": 107,
       "raw": "\n"
     },
     {
       "id": "b000035",
-      "kind": "table",
-      "start_line": 110,
-      "end_line": 115,
-      "raw": "| Work | Contract | Time source |\n| --- | --- | --- |\n| UI animation or variable game update | One eligible callback per host frame | Display host timestamps, through `FrameLoop::step` |\n| Physics or deterministic simulation step | Zero or several constant-duration updates per host frame | `FrameLoopOptions::fixed_step`, bounded catch-up |\n| Debounce, autosave, timeout or periodic service work | Deadline-based dispatch independent of display frames | `EventLoop::at`, `after` or `every` |\n| Frame-bound throttled work | At most one callback per host frame, after the minimum interval | `TickOptions::interval` on its selected clock |\n",
-      "columns": [
-        "Work",
-        "Contract",
-        "Time source"
-      ],
-      "rows": [
-        [
-          "UI animation or variable game update",
-          "One eligible callback per host frame",
-          "Display host timestamps, through `FrameLoop::step`"
-        ],
-        [
-          "Physics or deterministic simulation step",
-          "Zero or several constant-duration updates per host frame",
-          "`FrameLoopOptions::fixed_step`, bounded catch-up"
-        ],
-        [
-          "Debounce, autosave, timeout or periodic service work",
-          "Deadline-based dispatch independent of display frames",
-          "`EventLoop::at`, `after` or `every`"
-        ],
-        [
-          "Frame-bound throttled work",
-          "At most one callback per host frame, after the minimum interval",
-          "`TickOptions::interval` on its selected clock"
-        ]
+      "start_line": 108,
+      "end_line": 111,
+      "raw": "- Work: UI animation or variable game update; Contract: One eligible callback per host frame; Time source: Display host timestamps, through `FrameLoop::step`\n- Work: Physics or deterministic simulation step; Contract: Zero or several constant-duration updates per host frame; Time source: `FrameLoopOptions::fixed_step`, bounded catch-up\n- Work: Debounce, autosave, timeout or periodic service work; Contract: Deadline-based dispatch independent of display frames; Time source: `EventLoop::at`, `after` or `every`\n- Work: Frame-bound throttled work; Contract: At most one callback per host frame, after the minimum interval; Time source: `TickOptions::interval` on its selected clock\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Work: UI animation or variable game update; Contract: One eligible callback per host frame; Time source: Display host timestamps, through `FrameLoop::step`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Work: Physics or deterministic simulation step; Contract: Zero or several constant-duration updates per host frame; Time source: `FrameLoopOptions::fixed_step`, bounded catch-up",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Work: Debounce, autosave, timeout or periodic service work; Contract: Deadline-based dispatch independent of display frames; Time source: `EventLoop::at`, `after` or `every`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Work: Frame-bound throttled work; Contract: At most one callback per host frame, after the minimum interval; Time source: `TickOptions::interval` on its selected clock",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 116,
-      "end_line": 116,
+      "start_line": 112,
+      "end_line": 112,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 117,
-      "end_line": 124,
+      "start_line": 113,
+      "end_line": 120,
       "raw": "A 16 ms timer nominally requests 62.5 callbacks per second, not 60. A timer\nset to approximately 16.67 ms still does not synchronize with the display.\nWhen a host changes from 60 to 120 or 144 Hz, interval-zero frame callbacks\nfollow the supplied frame cadence without changing a timer interval. Their\n`delta` reflects the elapsed host time; game motion must use it rather than\nassume a fixed amount of motion per frame. A 10 ms fixed simulation step\ncontinues to request 100 simulation steps per elapsed second, subject to\npause, time scale, clamping and the configured catch-up limit.\n"
     },
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 125,
-      "end_line": 125,
+      "start_line": 121,
+      "end_line": 121,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 126,
-      "end_line": 131,
+      "start_line": 122,
+      "end_line": 127,
       "raw": "Positive tick intervals are minimum delays quantized to host frames, not exact\nfrequency guarantees. A late host frame coalesces missed variable-tick intervals\ninto one delivery. Fixed-step catch-up has its separate bounded policy. For an\nevent-driven static app, omit the display frame source until continuous updates\nare needed; iiGUI can also avoid GPU submissions when frame callbacks leave the\nscene unchanged.\n"
     },
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 132,
-      "end_line": 132,
+      "start_line": 128,
+      "end_line": 128,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "paragraph",
-      "start_line": 133,
-      "end_line": 136,
+      "start_line": 129,
+      "end_line": 132,
       "raw": "Count display callbacks, scene renders, GPU submissions/presentations and actual\nphysical scanout separately. A successful `present` phase or a timer count alone\ndoes not establish visible FPS. Scheduling, occlusion, system load and the\nrenderer can reduce delivery or presentation frequency.\n"
     },
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 137,
-      "end_line": 137,
+      "start_line": 133,
+      "end_line": 133,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 138,
-      "end_line": 144,
+      "start_line": 134,
+      "end_line": 140,
       "raw": "`tests/frame_loop.cpp::host_cadence_and_display_changes` feeds deterministic\n60, 120 and 144 Hz timestamps, then switches those cadences on one loop. It checks\none variable update per host frame, an unchanged 100 Hz fixed simulation,\nframe-bound throttling without bursts and zero reserved EventLoop timer slots.\nThis proves the Core scheduling contract; it is not a measurement of a 120/144 Hz\nmonitor. Native display delivery and unchanged-scene presentation coalescing are\nverified separately by iiGUI's frame-host tests.\n"
     },
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 145,
-      "end_line": 145,
+      "start_line": 141,
+      "end_line": 141,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "heading",
-      "start_line": 146,
-      "end_line": 146,
+      "start_line": 142,
+      "end_line": 142,
       "raw": "## Ownership and mutation\n",
       "level": 2,
       "title": "Ownership and mutation"
@@ -436,57 +426,57 @@
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 147,
-      "end_line": 147,
+      "start_line": 143,
+      "end_line": 143,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 148,
-      "end_line": 154,
+      "start_line": 144,
+      "end_line": 150,
       "raw": "FrameLoop is constructed/used on one host thread; registration, controls, stats\nand drivers check affinity and throw `logic_error` elsewhere. Other threads post\ncontrols/results through EventLoop or use its thread-safe `request_stop()`.\nSlots and the frame schedule are preallocated. Graph edits/arbitrary captures may\nallocate; stable warmed-up frames do not. `tests/reuse.cpp` measures ordinary\noperator-new calls over 10,000 frames, not whole-application allocation freedom.\nTokens identify graph owner/slot/generation; foreign/stale tokens are rejected.\n"
     },
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 155,
-      "end_line": 155,
+      "start_line": 151,
+      "end_line": 151,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 156,
-      "end_line": 160,
+      "start_line": 152,
+      "end_line": 156,
       "raw": "Order and options are fixed for each frame. Additions, dependency/enable changes and clock\ncontrols apply next frame. Removal immediately suppresses deliveries not started;\nself removal retires after return. Captures are destroyed before returning slot\ncapacity. Capture destructors may adjust other registrations but cannot advance\nor destroy the loop. Throwing ticks retire before their exception propagates.\n"
     },
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 161,
-      "end_line": 161,
+      "start_line": 157,
+      "end_line": 157,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 162,
-      "end_line": 174,
+      "start_line": 158,
+      "end_line": 170,
       "raw": "프레임 실행 계획은 등록·삭제·의존성·활성 상태가 바뀐 경우에만 다음 프레임 경계에서\n갱신한다. 의존 관계가 그대로인 활성 상태 변경은 위상 순서를 다시 계산하지 않는다.\n각 단계는 그 단계의 활성 항목만 방문하며, 시뮬레이션과 표시를 위한 실제 프레임\n콜백은 기존 주기대로 실행한다. 통계의 계획 갱신 횟수와 단계별 후보 방문 횟수는\n실제로 수행한 관리 작업을 나타낸다.\nReferenced consumer state must outlive its callbacks; remove those registrations\non the host thread before destroying that state.\nRemaining fixed backlog is discarded; other registrations survive, without\nreplaying failed frames or rolling back consumer effects. `end` can be skipped on\nfailure/suspend/stop and is not an exception finalizer. Stats still finalize.\nStopping EventLoop suppresses subsequent frame callbacks. Destroy FrameLoop after\nstopping its driver to release captures. It does not stop the external EventLoop\nor remove other owners' work. Self/concurrent destruction during dispatch is invalid.\n"
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 175,
-      "end_line": 175,
+      "start_line": 171,
+      "end_line": 171,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "heading",
-      "start_line": 176,
-      "end_line": 176,
+      "start_line": 172,
+      "end_line": 172,
       "raw": "## Drivers\n",
       "level": 2,
       "title": "Drivers"
@@ -494,15 +484,15 @@
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 177,
-      "end_line": 177,
+      "start_line": 173,
+      "end_line": 173,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "list",
-      "start_line": 178,
-      "end_line": 188,
+      "start_line": 174,
+      "end_line": 184,
       "raw": "- Native `frames.run()` reserves one periodic EventLoop slot and uses existing\n  waiting/wakeup scheduling without busy spinning. Failed reservation is an error;\n  the timer retires on return/exception. Stop via `events.request_stop()`.\n- Existing UIKit, Android or desktop GUI frame callbacks call `frames.poll()`\n  after collecting input. Event/I/O work executes before the frame. It never\n  sleeps or creates another platform main loop.\n- Inside EventLoop dispatch, use `frames.step(timestamp)` for frame-only work,\n  avoiding recursive event polling.\n- Emscripten `BrowserLoop browser(frames)` uses requestAnimationFrame. Exceptions\n  are stored for `rethrow_if_failed()` and never cross the browser C boundary.\n  All three objects outlive the browser callback. Hidden-tab throttling applies.\n",
       "items": [
         {
@@ -530,29 +520,29 @@
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 189,
-      "end_line": 189,
+      "start_line": 185,
+      "end_line": 185,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "paragraph",
-      "start_line": 190,
-      "end_line": 195,
+      "start_line": 186,
+      "end_line": 191,
       "raw": "The five OS targets use compiled native C++. WASM is a separate WebAssembly target\nexecuted by its host, not native-machine-code proof for those OSes. No common VM\nis required for native builds. Compile/link, Node, browser and device execution\nare different evidence. `examples/frame_loop.cpp` composes real-time UI, fixed\nsimulation, interpolation and stop. `tests/frame_loop.cpp` covers these contracts\nand runs against both source and installed packages.\n"
     },
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 196,
-      "end_line": 196,
+      "start_line": 192,
+      "end_line": 192,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "heading",
-      "start_line": 197,
-      "end_line": 197,
+      "start_line": 193,
+      "end_line": 193,
       "raw": "## External-host binding (0.16)\n",
       "level": 2,
       "title": "External-host binding (0.16)"
@@ -560,15 +550,15 @@
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 198,
-      "end_line": 198,
+      "start_line": 194,
+      "end_line": 194,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 199,
-      "end_line": 199,
+      "start_line": 195,
+      "end_line": 195,
       "raw": "HostLoop pins EventLoop dispatch to the external owner and forwards direct Core submissions/cancellation to its native wake gate. For iiGUI, borrow Host::event_loop on the open UI owner, construct FrameLoop there, and drive step from UiExecutor timers or the host frame callback. Never invoke FrameLoop::poll inside existing dispatch or start another run driver. Keep Host alive until FrameLoop is destroyed; remove/destroy frame captures after run returns, not from inside their own tick. Window/GPU presentation remains in iiGUI. See [host-loop.md](host-loop.md).\n"
     }
   ],
@@ -603,7 +593,7 @@
       "level": 2,
       "title": "Time",
       "anchor": "time",
-      "start_line": 62
+      "start_line": 60
     },
     {
       "block_id": "b000031",
@@ -611,7 +601,7 @@
       "level": 2,
       "title": "Frame cadence and timer deadlines",
       "anchor": "frame-cadence-and-timer-deadlines",
-      "start_line": 102
+      "start_line": 100
     },
     {
       "block_id": "b000045",
@@ -619,7 +609,7 @@
       "level": 2,
       "title": "Ownership and mutation",
       "anchor": "ownership-and-mutation",
-      "start_line": 146
+      "start_line": 142
     },
     {
       "block_id": "b000053",
@@ -627,7 +617,7 @@
       "level": 2,
       "title": "Drivers",
       "anchor": "drivers",
-      "start_line": 176
+      "start_line": 172
     },
     {
       "block_id": "b000059",
@@ -635,7 +625,7 @@
       "level": 2,
       "title": "External-host binding (0.16)",
       "anchor": "external-host-binding-016",
-      "start_line": 197
+      "start_line": 193
     }
   ],
   "indexes": {
@@ -649,91 +639,91 @@
       },
       {
         "block_id": "b000017",
-        "line": 56,
+        "line": 54,
         "text": "applies per step. Edges order eligible deliveries; they do not demand execution",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000025",
-        "line": 85,
+        "line": 83,
         "text": "They do not suspend event work, timers, queries or I/O. EventLoop suspension stops",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000025",
-        "line": 87,
+        "line": 85,
         "text": "`reset_clock()` when that gap must be excluded; simulation clamping still applies.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000033",
-        "line": 106,
+        "line": 104,
         "text": "Select `TickClock::unscaled` when UI or input must continue during simulation",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000033",
-        "line": 107,
+        "line": 105,
         "text": "pause. The display host supplies timestamps to `step`; do not also start",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000037",
-        "line": 121,
+        "line": 117,
         "text": "`delta` reflects the elapsed host time; game motion must use it rather than",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000047",
-        "line": 152,
+        "line": 148,
         "text": "allocate; stable warmed-up frames do not. `tests/reuse.cpp` measures ordinary",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000051",
-        "line": 163,
+        "line": 159,
         "text": "갱신한다. 의존 관계가 그대로인 활성 상태 변경은 위상 순서를 다시 계산하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000051",
-        "line": 167,
+        "line": 163,
         "text": "Referenced consumer state must outlive its callbacks; remove those registrations",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000055",
-        "line": 182,
+        "line": 178,
         "text": "after collecting input. Event/I/O work executes before the frame. It never",
         "basis": "lexical_match",
         "context": "list"
       },
       {
         "block_id": "b000055",
-        "line": 187,
+        "line": 183,
         "text": "are stored for `rethrow_if_failed()` and never cross the browser C boundary.",
         "basis": "lexical_match",
         "context": "list"
       },
       {
         "block_id": "b000057",
-        "line": 192,
+        "line": 188,
         "text": "is required for native builds. Compile/link, Node, browser and device execution",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000061",
-        "line": 199,
+        "line": 195,
         "text": "HostLoop pins EventLoop dispatch to the external owner and forwards direct Core submissions/cancellation to its native wake gate. For iiGUI, borrow Host::event_loop on the open UI owner, construct FrameLoop there, and drive step from UiExecutor timers or the host frame callback. Never invoke FrameLoop::poll inside existing dispatch or start another run driver. Keep Host alive until FrameLoop is destroyed; remove/destroy frame captures after run returns, not from inside their own tick. Window/GPU presentation remains in iiGUI. See [host-loop.md](host-loop.md).",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -774,101 +764,10 @@
         "label": "host-loop.md",
         "target": "host-loop.md",
         "kind": "relative",
-        "line": 199
+        "line": 195
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000015",
-        "columns": [
-          "Stage",
-          "Frequency",
-          "Consumer responsibility"
-        ],
-        "rows": [
-          [
-            "`begin`",
-            "Once per frame",
-            "Apply frame-local state/start measurements"
-          ],
-          [
-            "`input`",
-            "Once per frame",
-            "Consume input collected by the host"
-          ],
-          [
-            "`before_fixed`",
-            "Per fixed step",
-            "Prepare simulation inputs"
-          ],
-          [
-            "`fixed_update`",
-            "Per fixed step",
-            "Perform a constant-duration update"
-          ],
-          [
-            "`after_fixed`",
-            "Per fixed step",
-            "Consume its results"
-          ],
-          [
-            "`update`",
-            "Once per frame",
-            "App/game variable-time work"
-          ],
-          [
-            "`late_update`",
-            "Once per frame",
-            "Follow-up work after updates"
-          ],
-          [
-            "`prepare_present`",
-            "Once per frame",
-            "Prepare display data"
-          ],
-          [
-            "`present`",
-            "Once per frame",
-            "Call consumer presentation"
-          ],
-          [
-            "`end`",
-            "Once per frame",
-            "Finalize the frame"
-          ]
-        ]
-      },
-      {
-        "block_id": "b000035",
-        "columns": [
-          "Work",
-          "Contract",
-          "Time source"
-        ],
-        "rows": [
-          [
-            "UI animation or variable game update",
-            "One eligible callback per host frame",
-            "Display host timestamps, through `FrameLoop::step`"
-          ],
-          [
-            "Physics or deterministic simulation step",
-            "Zero or several constant-duration updates per host frame",
-            "`FrameLoopOptions::fixed_step`, bounded catch-up"
-          ],
-          [
-            "Debounce, autosave, timeout or periodic service work",
-            "Deadline-based dispatch independent of display frames",
-            "`EventLoop::at`, `after` or `every`"
-          ],
-          [
-            "Frame-bound throttled work",
-            "At most one callback per host frame, after the minimum interval",
-            "`TickOptions::interval` on its selected clock"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

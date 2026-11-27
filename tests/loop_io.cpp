@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include <thread>
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
 #endif
@@ -182,6 +183,44 @@ void unrelated_work_does_not_reprobe_every_watch() {
           "a deadline reached during dispatch is delivered in the same pump");
     check(bool(channel.close()),"close idle FIFO fixture");
 }
+void cancel_and_reuse_during_probes() {
+    if (!Thread::supported()) return;
+    Fixture fixture;
+    check(::mkfifo(fixture.path.c_str(),0600)==0,"create concurrent probe FIFO");
+    auto idle=open_device(fixture.path,{.access=Access::read_write}).value();
+    EventLoop loop(65);
+    std::atomic<unsigned> unexpected=0, completed=0;
+    const auto unready=[&](Result<void>){++unexpected;};
+    for (int i=0;i<64;++i)
+        check(bool(loop.watch(idle,Interest::readable,unready)),"hold a slot for an idle probe");
+    std::jthread driver([&](std::stop_token stop) {
+        while (!stop.stop_requested()) {
+            loop.poll(generous);
+            std::this_thread::yield();
+        }
+    });
+    for (unsigned round=1;round<=32;++round) {
+        const auto old=loop.watch(idle,Interest::readable,unready);
+        check(bool(old),"admit watch while probes are running");
+        const auto observed=loop.stats().io_candidates;
+        const auto until=Clock::now()+3s;
+        while (loop.stats().io_candidates==observed && Clock::now()<until) std::this_thread::yield();
+        check(loop.stats().io_candidates>observed,"driver started another snapshot");
+        check(old.token.cancel() && !old.token.pending(),"cancel releases the probed generation");
+        const auto replacement=loop.watch(Channel{},Interest::readable,[&](Result<void> ready) {
+            if (!ready && ready.error().code==ErrorCode::closed) ++completed;
+            else ++unexpected;
+        });
+        check(replacement && !old.token.cancel(),"reuse cannot be affected by the old generation");
+        check(replacement.token.wait() && completed==round && unexpected==0,
+              "the replacement observes its own channel exactly once");
+    }
+    driver.request_stop();
+    driver.join();
+    loop.request_stop();
+    check(bool(idle.close()) && loop.stats().pending==0,"probe batches retain no channels after stop");
+}
+
 void fifo_contracts() {
     Fixture fixture;
     check(::mkfifo(fixture.path.c_str(),0600)==0, "create FIFO fixture");
@@ -344,6 +383,7 @@ int main() {
         file_contracts();
 #if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
         unrelated_work_does_not_reprobe_every_watch();
+        cancel_and_reuse_during_probes();
         fifo_contracts();
 #else
         check(!open_device("device") && open_device("device").error().code==ErrorCode::unsupported,

@@ -13,14 +13,12 @@ iiSDKCore는 앱과 게임이 공유하는 C++23 값·수명·실행·오류 계
 <a id="packages-and-responsibility"></a>
 ## 패키지와 책임
 
-| 소비 목적 | CMake 컴포넌트 / 타깃 | 의존성 |
-| --- | --- | --- |
-| 공통 데이터·실행 계약 | `Contracts` / `iiSDKCore::Contracts` | C++23 헤더 |
-| 값·CBOR·공유 값 유틸리티 | `Values` / `iiSDKCore::Values` | Contracts; Runtime·OS 서비스 없음 |
-| 네이티브 getter의 동기 읽기 수집 | `Observation` / `iiSDKCore::Observation` | Contracts와 C++ 표준 실행부; 작업자 Runtime·Threads·GUI 없음 |
-| 기존 런타임을 사용하는 앱·게임 | `Runtime` / `iiSDKCore::Runtime` | Contracts, Observation, 플랫폼 스레드와 네이티브 런타임 |
-| 기존 기본 소비자 | 컴포넌트 생략 / `iiSDKCore::iiSDKCore` | 같은 Runtime; Values도 공개 |
-| 파일 생성·원자적 저장·표시 | 별도 `iiFileProviderCoreIO` / `iiFileProvider::CoreIO` | Core Runtime + iiFileProvider Native |
+- 소비 목적: 공통 데이터·실행 계약; CMake 컴포넌트 / 타깃: `Contracts` / `iiSDKCore::Contracts`; 의존성: C++23 헤더
+- 소비 목적: 값·CBOR·공유 값 유틸리티; CMake 컴포넌트 / 타깃: `Values` / `iiSDKCore::Values`; 의존성: Contracts; Runtime·OS 서비스 없음
+- 소비 목적: 네이티브 getter의 동기 읽기 수집; CMake 컴포넌트 / 타깃: `Observation` / `iiSDKCore::Observation`; 의존성: Contracts와 C++ 표준 실행부; 작업자 Runtime·Threads·GUI 없음
+- 소비 목적: 기존 런타임을 사용하는 앱·게임; CMake 컴포넌트 / 타깃: `Runtime` / `iiSDKCore::Runtime`; 의존성: Contracts, Observation, 플랫폼 스레드와 네이티브 런타임
+- 소비 목적: 기존 기본 소비자; CMake 컴포넌트 / 타깃: 컴포넌트 생략 / `iiSDKCore::iiSDKCore`; 의존성: 같은 Runtime; Values도 공개
+- 소비 목적: 파일 생성·원자적 저장·표시; CMake 컴포넌트 / 타깃: 별도 `iiFileProviderCoreIO` / `iiFileProvider::CoreIO`; 의존성: Core Runtime + iiFileProvider Native
 
 헤더 전용 컴포넌트 조합은 Runtime·Threads·기능 SDK를 가져오지 않으며 패키지 버전의
 호환 여부도 바이너리 포인터 크기로 제한하지 않는다. Runtime과 Observation 등 바이너리

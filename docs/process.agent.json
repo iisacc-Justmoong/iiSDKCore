@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/process.md",
-    "sha256": "903ea39726d2a3b101d46061bca403ed17dd0e5ccce2a7a3591d1e45e360c9e3",
-    "bytes": 15083,
-    "line_count": 226,
+    "sha256": "7022f3e156d872f364272571edac12d1c7afcfe242f3aa9b7693ebf7f715d94c",
+    "bytes": 15216,
+    "line_count": 224,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -317,95 +317,97 @@
     },
     {
       "id": "b000041",
-      "kind": "table",
       "start_line": 166,
-      "end_line": 173,
-      "raw": "| Target | Compiled implementation |\n|---|---|\n| macOS 10.15+ | posix_spawn, child cwd file action, CLOEXEC_DEFAULT, process group, waitid/waitpid |\n| Linux | POSIX spawn when libc exposes child cwd and closefrom file actions (for example glibc 2.34+); otherwise capabilities are false |\n| Windows | CreateProcessW, Unicode environment/cwd, named byte pipes, exact handle whitelist, owned Job Object |\n| Android | Same native POSIX path when NDK API level exposes cwd actions and CLOEXEC_DEFAULT (API 34+); lower configured API reports unsupported |\n| iOS | Process launch and process pipes report unsupported; no interpreter bridge |\n| WASM | Process launch and process pipes report unsupported, including under Node; no host child_process bridge |\n",
-      "columns": [
-        "Target",
-        "Compiled implementation"
-      ],
-      "rows": [
-        [
-          "macOS 10.15+",
-          "posix_spawn, child cwd file action, CLOEXEC_DEFAULT, process group, waitid/waitpid"
-        ],
-        [
-          "Linux",
-          "POSIX spawn when libc exposes child cwd and closefrom file actions (for example glibc 2.34+); otherwise capabilities are false"
-        ],
-        [
-          "Windows",
-          "CreateProcessW, Unicode environment/cwd, named byte pipes, exact handle whitelist, owned Job Object"
-        ],
-        [
-          "Android",
-          "Same native POSIX path when NDK API level exposes cwd actions and CLOEXEC_DEFAULT (API 34+); lower configured API reports unsupported"
-        ],
-        [
-          "iOS",
-          "Process launch and process pipes report unsupported; no interpreter bridge"
-        ],
-        [
-          "WASM",
-          "Process launch and process pipes report unsupported, including under Node; no host child_process bridge"
-        ]
+      "end_line": 171,
+      "raw": "- Target: macOS 10.15+; Compiled implementation: posix_spawn, child cwd file action, CLOEXEC_DEFAULT, process group, waitid/waitpid\n- Target: Linux; Compiled implementation: POSIX spawn when libc exposes child cwd and closefrom file actions (for example glibc 2.34+); otherwise capabilities are false\n- Target: Windows; Compiled implementation: CreateProcessW, Unicode environment/cwd, named byte pipes, exact handle whitelist, owned Job Object\n- Target: Android; Compiled implementation: Same native POSIX path when NDK API level exposes cwd actions and CLOEXEC_DEFAULT (API 34+); lower configured API reports unsupported\n- Target: iOS; Compiled implementation: Process launch and process pipes report unsupported; no interpreter bridge\n- Target: WASM; Compiled implementation: Process launch and process pipes report unsupported, including under Node; no host child_process bridge\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Target: macOS 10.15+; Compiled implementation: posix_spawn, child cwd file action, CLOEXEC_DEFAULT, process group, waitid/waitpid",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Target: Linux; Compiled implementation: POSIX spawn when libc exposes child cwd and closefrom file actions (for example glibc 2.34+); otherwise capabilities are false",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Target: Windows; Compiled implementation: CreateProcessW, Unicode environment/cwd, named byte pipes, exact handle whitelist, owned Job Object",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Target: Android; Compiled implementation: Same native POSIX path when NDK API level exposes cwd actions and CLOEXEC_DEFAULT (API 34+); lower configured API reports unsupported",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Target: iOS; Compiled implementation: Process launch and process pipes report unsupported; no interpreter bridge",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Target: WASM; Compiled implementation: Process launch and process pipes report unsupported, including under Node; no host child_process bridge",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 174,
-      "end_line": 174,
+      "start_line": 172,
+      "end_line": 172,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 175,
-      "end_line": 178,
+      "start_line": 173,
+      "end_line": 176,
       "raw": "Capability is a compiled OS-API contract, not proof that a sandbox/permission\npolicy permits a particular executable. Cross-compilation is distinct from\nexecution. Actual local, sanitizer and installed-consumer results are recorded\nin [validation](validation.md).\n"
     },
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 179,
-      "end_line": 179,
+      "start_line": 177,
+      "end_line": 177,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "paragraph",
-      "start_line": 180,
-      "end_line": 184,
+      "start_line": 178,
+      "end_line": 182,
       "raw": "Implementation references: [Microsoft redirected child I/O](https://learn.microsoft.com/en-us/windows/win32/procthread/creating-a-child-process-with-redirected-input-and-output),\n[Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects),\n[pipe wait modes](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-type-read-and-wait-modes),\nand the target SDK's spawn.h/unistd.h/wait.h declarations. The build checks\nactual POSIX extension availability instead of substituting a shell runtime.\n"
     },
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 185,
-      "end_line": 185,
+      "start_line": 183,
+      "end_line": 183,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 186,
-      "end_line": 187,
+      "start_line": 184,
+      "end_line": 185,
       "raw": "The communicate input view remains borrowed for the complete call. An\nasynchronously submitted caller must capture owning input bytes for that lifetime.\n"
     },
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 188,
-      "end_line": 188,
+      "start_line": 186,
+      "end_line": 186,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "heading",
-      "start_line": 189,
-      "end_line": 189,
+      "start_line": 187,
+      "end_line": 187,
       "raw": "## 빠른 자식 종료와 출력 감시 취소\n",
       "level": 2,
       "title": "빠른 자식 종료와 출력 감시 취소"
@@ -413,29 +415,29 @@
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 190,
-      "end_line": 190,
+      "start_line": 188,
+      "end_line": 188,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 191,
-      "end_line": 191,
+      "start_line": 189,
+      "end_line": 189,
       "raw": "출력을 관측한 콜백이 취소를 요청하는 동안 자식이 먼저 종료할 수 있다. Darwin에서는 `waitid`가 실행 중을 반환한 직후 그룹이 좀비만 남은 상태가 되어 `killpg`가 `EPERM`을 반환할 수 있다. 이 경우 재사용되지 않은 소유 PID를 유지한 채 모든 그룹 구성원이 종료되었음을 확인해야 한다. 초기 관측이 실행 중이었다는 이유만으로 이 확인을 생략하지 않는다. 살아 있는 구성원, 열거 실패, 다른 권한 오류는 계속 오류로 반환한다. `tests/process.cpp`는 즉시 종료 자식의 첫 출력에서 취소하는 사례를 64회 검증한다.\n"
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 192,
-      "end_line": 192,
+      "start_line": 190,
+      "end_line": 190,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "heading",
-      "start_line": 193,
-      "end_line": 193,
+      "start_line": 191,
+      "end_line": 191,
       "raw": "## Owned native signal delivery\n",
       "level": 2,
       "title": "Owned native signal delivery"
@@ -443,57 +445,57 @@
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 194,
-      "end_line": 194,
+      "start_line": 192,
+      "end_line": 192,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 195,
-      "end_line": 202,
+      "start_line": 193,
+      "end_line": 200,
       "raw": "`Process::send_signal(number, SignalTarget::child)` sends a positive native POSIX\nsignal to the owned direct child; `SignalTarget::group` targets its original\nowned process group. The call checks that the child has not already been reaped\nwhile holding the same control lock as cancellation. The host must not reap the\nchild independently. A successful return means the OS accepted the signal; it\ndoes not mean the child handled it or exited. Observe `poll`, `wait_for`, or\n`communicate` separately. A group signal reaches members still in that group;\nprocesses that moved to another group are outside that particular signal target.\n"
     },
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 203,
-      "end_line": 203,
+      "start_line": 201,
+      "end_line": 201,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "paragraph",
-      "start_line": 204,
-      "end_line": 209,
+      "start_line": 202,
+      "end_line": 207,
       "raw": "`ComputeRouter::route_process` returns a `RoutedProcess` whose `send_signal`\nuses the live owned child rather than its diagnostic PID. Before launch or\nafter the child ceases to be live it reports an error. Arbitrary POSIX signals\nare unsupported on Windows and on targets without native process launch. The\nexisting Windows `cancel()` still terminates the owned Job Object tree; Windows\nconsole control events do not provide a general equivalent to POSIX signals.\n"
     },
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 210,
-      "end_line": 210,
+      "start_line": 208,
+      "end_line": 208,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "paragraph",
-      "start_line": 211,
-      "end_line": 221,
+      "start_line": 209,
+      "end_line": 219,
       "raw": "The C bridge `<iiSDKCore/Process/ProcessC.h>` and Python\n`Library.start_process(arguments)` expose the same owned-child signal,\nwait and tree cancellation boundary. This narrow bridge closes stdin and\ndiscards stdout and stderr; applications requiring pipes, cwd, environment or\nstreaming use the full C++ `Process` API. Python `send_signal(number,\ngroup=True)` selects the owned group. `wait(seconds)` returns `None` on timeout\nor a stable exit record; a concurrent signal is allowed while another thread\nwaits. `close()` cancels the owned tree, wakes concurrent waiters and only then\nreleases the owner. The diagnostic `id` is not a capability to signal any\nunowned process. An older native library without this bridge reports\n`unsupported` rather than opening an arbitrary PID.\n"
     },
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 222,
-      "end_line": 222,
+      "start_line": 220,
+      "end_line": 220,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 223,
-      "end_line": 226,
+      "start_line": 221,
+      "end_line": 224,
       "raw": "A stopped child remains owned and signalable. On macOS, `waitid` can return a\nstopped-child notification even when only exits were requested, so Core checks\n`si_code` before declaring an exit or reaping. Cancellation of a stopped child\nstill sends the termination signal and waits for the owned tree to retire.\n"
     }
   ],
@@ -544,7 +546,7 @@
       "level": 2,
       "title": "빠른 자식 종료와 출력 감시 취소",
       "anchor": "빠른-자식-종료와-출력-감시-취소",
-      "start_line": 189
+      "start_line": 187
     },
     {
       "block_id": "b000053",
@@ -552,7 +554,7 @@
       "level": 2,
       "title": "Owned native signal delivery",
       "anchor": "owned-native-signal-delivery",
-      "start_line": 193
+      "start_line": 191
     }
   ],
   "indexes": {
@@ -657,28 +659,28 @@
       },
       {
         "block_id": "b000047",
-        "line": 187,
+        "line": 185,
         "text": "asynchronously submitted caller must capture owning input bytes for that lifetime.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000051",
-        "line": 191,
+        "line": 189,
         "text": "출력을 관측한 콜백이 취소를 요청하는 동안 자식이 먼저 종료할 수 있다. Darwin에서는 `waitid`가 실행 중을 반환한 직후 그룹이 좀비만 남은 상태가 되어 `killpg`가 `EPERM`을 반환할 수 있다. 이 경우 재사용되지 않은 소유 PID를 유지한 채 모든 그룹 구성원이 종료되었음을 확인해야 한다. 초기 관측이 실행 중이었다는 이유만으로 이 확인을 생략하지 않는다. 살아 있는 구성원, 열거 실패, 다른 권한 오류는 계속 오류로 반환한다. `tests/process.cpp`는 즉시 종료 자식의 첫 출력에서 취소하는 사례를 64회 검증한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000055",
-        "line": 198,
+        "line": 196,
         "text": "while holding the same control lock as cancellation. The host must not reap the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000057",
-        "line": 209,
+        "line": 207,
         "text": "console control events do not provide a general equivalent to POSIX signals.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -691,65 +693,31 @@
         "label": "validation",
         "target": "validation.md",
         "kind": "relative",
-        "line": 178
+        "line": 176
       },
       {
         "block_id": "b000045",
         "label": "Microsoft redirected child I/O",
         "target": "https://learn.microsoft.com/en-us/windows/win32/procthread/creating-a-child-process-with-redirected-input-and-output",
         "kind": "external",
-        "line": 180
+        "line": 178
       },
       {
         "block_id": "b000045",
         "label": "Job Objects",
         "target": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
         "kind": "external",
-        "line": 181
+        "line": 179
       },
       {
         "block_id": "b000045",
         "label": "pipe wait modes",
         "target": "https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-type-read-and-wait-modes",
         "kind": "external",
-        "line": 182
+        "line": 180
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000041",
-        "columns": [
-          "Target",
-          "Compiled implementation"
-        ],
-        "rows": [
-          [
-            "macOS 10.15+",
-            "posix_spawn, child cwd file action, CLOEXEC_DEFAULT, process group, waitid/waitpid"
-          ],
-          [
-            "Linux",
-            "POSIX spawn when libc exposes child cwd and closefrom file actions (for example glibc 2.34+); otherwise capabilities are false"
-          ],
-          [
-            "Windows",
-            "CreateProcessW, Unicode environment/cwd, named byte pipes, exact handle whitelist, owned Job Object"
-          ],
-          [
-            "Android",
-            "Same native POSIX path when NDK API level exposes cwd actions and CLOEXEC_DEFAULT (API 34+); lower configured API reports unsupported"
-          ],
-          [
-            "iOS",
-            "Process launch and process pipes report unsupported; no interpreter bridge"
-          ],
-          [
-            "WASM",
-            "Process launch and process pipes report unsupported, including under Node; no host child_process bridge"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "codex-lossless-projection",

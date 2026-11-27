@@ -6,14 +6,12 @@ This follows the copy-on-write requirement described by [Qt's implicit sharing d
 
 ## Operations
 
-| Operation | Contract |
-| --- | --- |
-| Copy constructor | Share the current block, copy revision, create an independent mutation boundary; zero T copies |
-| Copy assignment | Share the source block, retire the destination's old block, advance destination revision; zero T copies |
-| `snapshot()` | Retain immutable const T and its revision; ownership lasts beyond source changes/destruction |
-| `modify(edit)` | Short serialized callback with automatic separation; shared data is copied once before editing |
-| `update(edit)` | Existing optimistic transaction: private copy, callback outside lock, explicit busy conflict if the source changed |
-| Destruction | Release this owner's block; T is destroyed at the last strong owner |
+- Operation: Copy constructor; Contract: Share the current block, copy revision, create an independent mutation boundary; zero T copies
+- Operation: Copy assignment; Contract: Share the source block, retire the destination's old block, advance destination revision; zero T copies
+- Operation: `snapshot()`; Contract: Retain immutable const T and its revision; ownership lasts beyond source changes/destruction
+- Operation: `modify(edit)`; Contract: Short serialized callback with automatic separation; shared data is copied once before editing
+- Operation: `update(edit)`; Contract: Existing optimistic transaction: private copy, callback outside lock, explicit busy conflict if the source changed
+- Operation: Destruction; Contract: Release this owner's block; T is destroyed at the last strong owner
 
 ```cpp
 #include <iiSDKCore/Core/Memory/SharedValue.h>

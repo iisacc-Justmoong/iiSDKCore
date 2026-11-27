@@ -157,12 +157,10 @@ In the Windows multi-config generator, add `--config Release` for build/install 
 
 ## Platform and scope
 
-|Target|Execution mode|
-|---|---|
-| macOS / Windows / Linux |A native C++ executable or library. A standalone `run()` or the host's `poll()`|
-| iOS |Native static library. UIKit host calls `poll()`, independent worker threads are `run()` possible|
-| Android |NDK library. Activity/ NativeActivity host calls `poll()` or `run()` from worker thread|
-| WASM |Default pthread ON. Application worker uses Runtime/Thread and browser main thread uses BrowserLoop / `poll()`|
+- Target: macOS / Windows / Linux; Execution mode: A native C++ executable or library. A standalone `run()` or the host's `poll()`
+- Target: iOS; Execution mode: Native static library. UIKit host calls `poll()`, independent worker threads are `run()` possible
+- Target: Android; Execution mode: NDK library. Activity/ NativeActivity host calls `poll()` or `run()` from worker thread
+- Target: WASM; Execution mode: Default pthread ON. Application worker uses Runtime/Thread and browser main thread uses BrowserLoop / `poll()`
 
 Linux Core has no X11/Wayland, libudev, D-Bus or ALSA package dependency. Native device/media backends and their platform requirements are in [iiDeviceMultimedia](../iiDeviceMultimedia/docs/hardware.md). Actual platform execution and build evidence are recorded separately in [validation](docs/validation.md).
 

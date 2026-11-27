@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/modern-core.md",
-    "sha256": "1cb8ab9b5187621b27847afcb8c789799fa8a50e4ce74cda07f691a26bef6952",
-    "bytes": 14259,
-    "line_count": 81,
+    "sha256": "6b5ba1bbd3ee777edc0941379060aee290a404ffcc42d03c771396e1325a6b00",
+    "bytes": 14638,
+    "line_count": 77,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -84,79 +84,74 @@
     },
     {
       "id": "b000009",
-      "kind": "table",
       "start_line": 9,
-      "end_line": 17,
-      "raw": "| Reference family | iiSDKCore contract | Boundary |\n| --- | --- | --- |\n| Animation | `Animation/Timeline.h`: typed keyframes, caller-provided interpolation, easing, overlapping and sequential tracks, pauses. `Runtime/Animation.h`: timed playback, pause/resume, seek, finite/infinite iterations, alternate direction and completion. | No GUI property reflection, widget or rendering dependency. Parallel tracks share animation time; they do not imply simultaneous CPU execution. |\n| Threading | Existing Thread, Runtime, SerialQueue, TaskGroup; `Core/Task/Parallel.h` adds owned-input asynchronous transforms, ordered results, futures, cancellation and exception reporting. | Persistent workers and bounded admission. Use standard mutex/shared_mutex, condition_variable, atomic, semaphore, latch, barrier and thread_local directly. No detached thread per task. |\n| Containers | Standard vector/array/deque/list/map/unordered_map/set/unordered_set/stack/queue, span and ranges; PMR containers with standard memory resources when a fixed budget is needed. Existing Stream and LiveStream add bounded concurrent and timed queues. | No iiVector/iiMap clone. Iterator/reference invalidation follows the chosen standard container. A PMR resource must outlive its containers. |\n| Plugins | `Plugin/Plugin.h`: versioned C-layout entry table, per-instance native calls, async Runtime submission, static registration, clean close. | Trusted in-process code, not a sandbox. Host and plugin must share the target C ABI, layout/alignment and calling convention. |\n| Shared data | `Core/Memory/SharedValue.h`: cheap copy sharing immutable data, retained const snapshots, private edit copy, optimistic commit, revision and conflict detection. | 0.10 adds automatic separation through modify, with unique private noexcept reuse; see [implicit-sharing.md](implicit-sharing.md). No escaping mutable iterator access. T must own its mutable contents; copying T does not deep-clone shared mutable pointees. |\n| I/O | Existing Channel/AsyncIO, loop readiness/transfers, File/PathRoot, BinaryCursor, reusable buffers and hardware protocol modules; the separate iiFileProvider CoreIO adapter owns atomic file replacement and temporary retirement. Standard filesystem supplies directory traversal, metadata and space; standard streams/from_chars supply text primitives. | Filesystem watcher, process/IPC supervisor, URL parser, settings schema and resource archive are not implemented by this change. No network/TLS/HTTP claim. |\n| Events | Existing EventLoop timers/IO plus typed query delivery; `Core/Event/Receiver.h` adds filtering and an accepted/rejected reply in the receiver's SerialQueue. `Core/Event/Event.h` now depends only on Core/Time. | Notifications remain queries. No global bus, QObject hierarchy or GUI event catalog. |\n",
-      "columns": [
-        "Reference family",
-        "iiSDKCore contract",
-        "Boundary"
-      ],
-      "rows": [
-        [
-          "Animation",
-          "`Animation/Timeline.h`: typed keyframes, caller-provided interpolation, easing, overlapping and sequential tracks, pauses. `Runtime/Animation.h`: timed playback, pause/resume, seek, finite/infinite iterations, alternate direction and completion.",
-          "No GUI property reflection, widget or rendering dependency. Parallel tracks share animation time; they do not imply simultaneous CPU execution."
-        ],
-        [
-          "Threading",
-          "Existing Thread, Runtime, SerialQueue, TaskGroup; `Core/Task/Parallel.h` adds owned-input asynchronous transforms, ordered results, futures, cancellation and exception reporting.",
-          "Persistent workers and bounded admission. Use standard mutex/shared_mutex, condition_variable, atomic, semaphore, latch, barrier and thread_local directly. No detached thread per task."
-        ],
-        [
-          "Containers",
-          "Standard vector/array/deque/list/map/unordered_map/set/unordered_set/stack/queue, span and ranges; PMR containers with standard memory resources when a fixed budget is needed. Existing Stream and LiveStream add bounded concurrent and timed queues.",
-          "No iiVector/iiMap clone. Iterator/reference invalidation follows the chosen standard container. A PMR resource must outlive its containers."
-        ],
-        [
-          "Plugins",
-          "`Plugin/Plugin.h`: versioned C-layout entry table, per-instance native calls, async Runtime submission, static registration, clean close.",
-          "Trusted in-process code, not a sandbox. Host and plugin must share the target C ABI, layout/alignment and calling convention."
-        ],
-        [
-          "Shared data",
-          "`Core/Memory/SharedValue.h`: cheap copy sharing immutable data, retained const snapshots, private edit copy, optimistic commit, revision and conflict detection.",
-          "0.10 adds automatic separation through modify, with unique private noexcept reuse; see [implicit-sharing.md](implicit-sharing.md). No escaping mutable iterator access. T must own its mutable contents; copying T does not deep-clone shared mutable pointees."
-        ],
-        [
-          "I/O",
-          "Existing Channel/AsyncIO, loop readiness/transfers, File/PathRoot, BinaryCursor, reusable buffers and hardware protocol modules; the separate iiFileProvider CoreIO adapter owns atomic file replacement and temporary retirement. Standard filesystem supplies directory traversal, metadata and space; standard streams/from_chars supply text primitives.",
-          "Filesystem watcher, process/IPC supervisor, URL parser, settings schema and resource archive are not implemented by this change. No network/TLS/HTTP claim."
-        ],
-        [
-          "Events",
-          "Existing EventLoop timers/IO plus typed query delivery; `Core/Event/Receiver.h` adds filtering and an accepted/rejected reply in the receiver's SerialQueue. `Core/Event/Event.h` now depends only on Core/Time.",
-          "Notifications remain queries. No global bus, QObject hierarchy or GUI event catalog."
-        ]
+      "end_line": 15,
+      "raw": "- Reference family: Animation; iiSDKCore contract: `Animation/Timeline.h`: typed keyframes, caller-provided interpolation, easing, overlapping and sequential tracks, pauses. `Runtime/Animation.h`: timed playback, pause/resume, seek, finite/infinite iterations, alternate direction and completion.; Boundary: No GUI property reflection, widget or rendering dependency. Parallel tracks share animation time; they do not imply simultaneous CPU execution.\n- Reference family: Threading; iiSDKCore contract: Existing Thread, Runtime, SerialQueue, TaskGroup; `Core/Task/Parallel.h` adds owned-input asynchronous transforms, ordered results, futures, cancellation and exception reporting.; Boundary: Persistent workers and bounded admission. Use standard mutex/shared_mutex, condition_variable, atomic, semaphore, latch, barrier and thread_local directly. No detached thread per task.\n- Reference family: Containers; iiSDKCore contract: Standard vector/array/deque/list/map/unordered_map/set/unordered_set/stack/queue, span and ranges; PMR containers with standard memory resources when a fixed budget is needed. Existing Stream and LiveStream add bounded concurrent and timed queues.; Boundary: No iiVector/iiMap clone. Iterator/reference invalidation follows the chosen standard container. A PMR resource must outlive its containers.\n- Reference family: Plugins; iiSDKCore contract: `Plugin/Plugin.h`: versioned C-layout entry table, per-instance native calls, async Runtime submission, static registration, clean close.; Boundary: Trusted in-process code, not a sandbox. Host and plugin must share the target C ABI, layout/alignment and calling convention.\n- Reference family: Shared data; iiSDKCore contract: `Core/Memory/SharedValue.h`: cheap copy sharing immutable data, retained const snapshots, private edit copy, optimistic commit, revision and conflict detection.; Boundary: 0.10 adds automatic separation through modify, with unique private noexcept reuse; see [implicit-sharing.md](implicit-sharing.md). No escaping mutable iterator access. T must own its mutable contents; copying T does not deep-clone shared mutable pointees.\n- Reference family: I/O; iiSDKCore contract: Existing Channel/AsyncIO, loop readiness/transfers, File/PathRoot, BinaryCursor, reusable buffers and hardware protocol modules; the separate iiFileProvider CoreIO adapter owns atomic file replacement and temporary retirement. Standard filesystem supplies directory traversal, metadata and space; standard streams/from_chars supply text primitives.; Boundary: Filesystem watcher, process/IPC supervisor, URL parser, settings schema and resource archive are not implemented by this change. No network/TLS/HTTP claim.\n- Reference family: Events; iiSDKCore contract: Existing EventLoop timers/IO plus typed query delivery; `Core/Event/Receiver.h` adds filtering and an accepted/rejected reply in the receiver's SerialQueue. `Core/Event/Event.h` now depends only on Core/Time.; Boundary: Notifications remain queries. No global bus, QObject hierarchy or GUI event catalog.\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Reference family: Animation; iiSDKCore contract: `Animation/Timeline.h`: typed keyframes, caller-provided interpolation, easing, overlapping and sequential tracks, pauses. `Runtime/Animation.h`: timed playback, pause/resume, seek, finite/infinite iterations, alternate direction and completion.; Boundary: No GUI property reflection, widget or rendering dependency. Parallel tracks share animation time; they do not imply simultaneous CPU execution.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Reference family: Threading; iiSDKCore contract: Existing Thread, Runtime, SerialQueue, TaskGroup; `Core/Task/Parallel.h` adds owned-input asynchronous transforms, ordered results, futures, cancellation and exception reporting.; Boundary: Persistent workers and bounded admission. Use standard mutex/shared_mutex, condition_variable, atomic, semaphore, latch, barrier and thread_local directly. No detached thread per task.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Reference family: Containers; iiSDKCore contract: Standard vector/array/deque/list/map/unordered_map/set/unordered_set/stack/queue, span and ranges; PMR containers with standard memory resources when a fixed budget is needed. Existing Stream and LiveStream add bounded concurrent and timed queues.; Boundary: No iiVector/iiMap clone. Iterator/reference invalidation follows the chosen standard container. A PMR resource must outlive its containers.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Reference family: Plugins; iiSDKCore contract: `Plugin/Plugin.h`: versioned C-layout entry table, per-instance native calls, async Runtime submission, static registration, clean close.; Boundary: Trusted in-process code, not a sandbox. Host and plugin must share the target C ABI, layout/alignment and calling convention.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Reference family: Shared data; iiSDKCore contract: `Core/Memory/SharedValue.h`: cheap copy sharing immutable data, retained const snapshots, private edit copy, optimistic commit, revision and conflict detection.; Boundary: 0.10 adds automatic separation through modify, with unique private noexcept reuse; see [implicit-sharing.md](implicit-sharing.md). No escaping mutable iterator access. T must own its mutable contents; copying T does not deep-clone shared mutable pointees.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Reference family: I/O; iiSDKCore contract: Existing Channel/AsyncIO, loop readiness/transfers, File/PathRoot, BinaryCursor, reusable buffers and hardware protocol modules; the separate iiFileProvider CoreIO adapter owns atomic file replacement and temporary retirement. Standard filesystem supplies directory traversal, metadata and space; standard streams/from_chars supply text primitives.; Boundary: Filesystem watcher, process/IPC supervisor, URL parser, settings schema and resource archive are not implemented by this change. No network/TLS/HTTP claim.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Reference family: Events; iiSDKCore contract: Existing EventLoop timers/IO plus typed query delivery; `Core/Event/Receiver.h` adds filtering and an accepted/rejected reply in the receiver's SerialQueue. `Core/Event/Event.h` now depends only on Core/Time.; Boundary: Notifications remain queries. No global bus, QObject hierarchy or GUI event catalog.",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000010",
+      "kind": "blank",
+      "start_line": 16,
+      "end_line": 16,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 17,
+      "end_line": 17,
+      "raw": "References checked on 2026-10-06: [Animation](https://doc.qt.io/qt-6/animation.html), [Threading](https://doc.qt.io/qt-6/thread.html), [Containers](https://doc.qt.io/qt-6/containers.html), [Plugins](https://doc.qt.io/qt-6/plugins.html), [Shared classes](https://doc.qt.io/qt-6/shared.html), [I/O](https://doc.qt.io/qt-6/io.html), [Events](https://doc.qt.io/qt-6/events.html). These are source references for requirements, not copied implementations.\n"
+    },
+    {
+      "id": "b000012",
       "kind": "blank",
       "start_line": 18,
       "end_line": 18,
       "raw": "\n"
     },
     {
-      "id": "b000011",
-      "kind": "paragraph",
-      "start_line": 19,
-      "end_line": 19,
-      "raw": "References checked on 2026-10-06: [Animation](https://doc.qt.io/qt-6/animation.html), [Threading](https://doc.qt.io/qt-6/thread.html), [Containers](https://doc.qt.io/qt-6/containers.html), [Plugins](https://doc.qt.io/qt-6/plugins.html), [Shared classes](https://doc.qt.io/qt-6/shared.html), [I/O](https://doc.qt.io/qt-6/io.html), [Events](https://doc.qt.io/qt-6/events.html). These are source references for requirements, not copied implementations.\n"
-    },
-    {
-      "id": "b000012",
-      "kind": "blank",
-      "start_line": 20,
-      "end_line": 20,
-      "raw": "\n"
-    },
-    {
       "id": "b000013",
       "kind": "heading",
-      "start_line": 21,
-      "end_line": 21,
+      "start_line": 19,
+      "end_line": 19,
       "raw": "## Animation\n",
       "level": 2,
       "title": "Animation"
@@ -164,43 +159,43 @@
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 22,
-      "end_line": 22,
+      "start_line": 20,
+      "end_line": 20,
       "raw": "\n"
     },
     {
       "id": "b000015",
       "kind": "paragraph",
-      "start_line": 23,
-      "end_line": 23,
+      "start_line": 21,
+      "end_line": 21,
       "raw": "A Timeline is a prepared value. Add all tracks before playback. `append` starts after the current total duration, `parallel` takes an explicit start, and `pause` extends the duration. Zero-duration tracks sample their endpoint. Sampling executes callbacks in insertion order; shared target state therefore has deterministic ordering. Callbacks choose a typed setter or notification query explicitly. Keyframe times must be nonnegative and strictly increasing. The left key chooses easing for the next segment; outside the key range sampling clamps to endpoints. Floating values default to std::lerp; other types require an interpolator.\n"
     },
     {
       "id": "b000016",
+      "kind": "blank",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "\n"
+    },
+    {
+      "id": "b000017",
+      "kind": "paragraph",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "Playback owns one-shot scheduled work registered with TaskScope::at. It samples actual monotonic elapsed time and schedules the next phase-aligned frame; it skips missed frames rather than bursting. Frame callbacks are serialized with controls. A generation suppresses obsolete callbacks across pause/resume. Status observation is allowed inside a callback; recursive play/pause/seek reports busy, and close reports self_join. Close blocks admission, cancels pending frames, waits for active callbacks and destroys all track/completion captures before returning loop capacity. A loop must outlive playback. Callback failures set failed and retain the exception. Replaying completed/failed animation begins at zero. Seek uses total elapsed playback time, not normalized single-cycle time. Infinite zero-duration playback completes once.\n"
+    },
+    {
+      "id": "b000018",
       "kind": "blank",
       "start_line": 24,
       "end_line": 24,
       "raw": "\n"
     },
     {
-      "id": "b000017",
-      "kind": "paragraph",
-      "start_line": 25,
-      "end_line": 25,
-      "raw": "Playback owns one-shot scheduled work registered with TaskScope::at. It samples actual monotonic elapsed time and schedules the next phase-aligned frame; it skips missed frames rather than bursting. Frame callbacks are serialized with controls. A generation suppresses obsolete callbacks across pause/resume. Status observation is allowed inside a callback; recursive play/pause/seek reports busy, and close reports self_join. Close blocks admission, cancels pending frames, waits for active callbacks and destroys all track/completion captures before returning loop capacity. A loop must outlive playback. Callback failures set failed and retain the exception. Replaying completed/failed animation begins at zero. Seek uses total elapsed playback time, not normalized single-cycle time. Infinite zero-duration playback completes once.\n"
-    },
-    {
-      "id": "b000018",
-      "kind": "blank",
-      "start_line": 26,
-      "end_line": 26,
-      "raw": "\n"
-    },
-    {
       "id": "b000019",
       "kind": "fenced_code",
-      "start_line": 27,
-      "end_line": 36,
+      "start_line": 25,
+      "end_line": 34,
       "raw": "```cpp\nanimation::Timeline timeline;\nanimation::Keyframes<double> gain({{0ms, 0.0}, {200ms, 1.0}});\ntimeline.append(200ms, [gain, &target](double p) {\n    target = gain.sample(std::chrono::duration_cast<core::Clock::duration>(200ms * p));\n});\nruntime::Animation playback(loop, std::move(timeline));\nauto started = playback.play();\n// Drive loop with poll/run; close playback before removing target or loop.\n```\n",
       "language": "cpp",
       "code": "animation::Timeline timeline;\nanimation::Keyframes<double> gain({{0ms, 0.0}, {200ms, 1.0}});\ntimeline.append(200ms, [gain, &target](double p) {\n    target = gain.sample(std::chrono::duration_cast<core::Clock::duration>(200ms * p));\n});\nruntime::Animation playback(loop, std::move(timeline));\nauto started = playback.play();\n// Drive loop with poll/run; close playback before removing target or loop.\n",
@@ -209,15 +204,15 @@
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 37,
-      "end_line": 37,
+      "start_line": 35,
+      "end_line": 35,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "heading",
-      "start_line": 38,
-      "end_line": 38,
+      "start_line": 36,
+      "end_line": 36,
       "raw": "## Parallel work and containers\n",
       "level": 2,
       "title": "Parallel work and containers"
@@ -225,115 +220,117 @@
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 39,
-      "end_line": 39,
+      "start_line": 37,
+      "end_line": 37,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 40,
-      "end_line": 40,
+      "start_line": 38,
+      "end_line": 38,
       "raw": "`parallel_transform(runtime, owned_vector, mapper, grain)` returns a standard shared_future of Result<vector<Out>>. Input ownership is retained by submitted tasks; output order equals input order. The mapper receives const input references, and each chunk owns a mapper copy. Shared/reference captures must be synchronized by the caller. The number of chunk tokens is capped by Runtime capacity by increasing effective grain. Capacity shared with unrelated work may still reject a batch after partial submission; its future settles with an error, queued chunks are discarded, and running chunks see cooperative cancellation. Cancel discards queued chunks and requests running chunks to stop between elements. An arbitrary mapper cannot be preempted.\n"
     },
     {
       "id": "b000024",
+      "kind": "blank",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "A discarded callable settles its ticket; cancellation and shutdown never leave an admitted batch's future unresolved. Submission failure, mapper exceptions and result construction exceptions are retained in Result. Reading a future's ready result does not promise that its worker slot has already retired; wait_idle/join is the executor removal boundary. Do not block a worker waiting on dependent work submitted to the same exhausted pool. Destroying a ParallelResult does not cancel work; submitted work owns its data independently, matching the explicit ownership contract of standard futures.\n"
+    },
+    {
+      "id": "b000026",
       "kind": "blank",
       "start_line": 41,
       "end_line": 41,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000027",
       "kind": "paragraph",
       "start_line": 42,
       "end_line": 42,
-      "raw": "A discarded callable settles its ticket; cancellation and shutdown never leave an admitted batch's future unresolved. Submission failure, mapper exceptions and result construction exceptions are retained in Result. Reading a future's ready result does not promise that its worker slot has already retired; wait_idle/join is the executor removal boundary. Do not block a worker waiting on dependent work submitted to the same exhausted pool. Destroying a ParallelResult does not cancel work; submitted work owns its data independently, matching the explicit ownership contract of standard futures.\n"
+      "raw": "Use standard containers without opaque compatibility adapters:\n"
     },
     {
-      "id": "b000026",
+      "id": "b000028",
       "kind": "blank",
       "start_line": 43,
       "end_line": 43,
       "raw": "\n"
     },
     {
-      "id": "b000027",
-      "kind": "paragraph",
-      "start_line": 44,
-      "end_line": 44,
-      "raw": "Use standard containers without opaque compatibility adapters:\n"
-    },
-    {
-      "id": "b000028",
-      "kind": "blank",
-      "start_line": 45,
-      "end_line": 45,
-      "raw": "\n"
-    },
-    {
       "id": "b000029",
-      "kind": "table",
-      "start_line": 46,
-      "end_line": 53,
-      "raw": "| Qt container role | Standard choice |\n| --- | --- |\n| Contiguous list/array | std::vector / std::array / std::span |\n| Ordered keys | std::map / std::set |\n| Hashed keys | std::unordered_map / std::unordered_set |\n| Stack/FIFO/priority | std::stack / std::queue / std::priority_queue |\n| Iteration/projection | std::ranges / std::views |\n| Prepared bounded memory | std::pmr containers + monotonic_buffer_resource + null_memory_resource |\n",
-      "columns": [
-        "Qt container role",
-        "Standard choice"
-      ],
-      "rows": [
-        [
-          "Contiguous list/array",
-          "std::vector / std::array / std::span"
-        ],
-        [
-          "Ordered keys",
-          "std::map / std::set"
-        ],
-        [
-          "Hashed keys",
-          "std::unordered_map / std::unordered_set"
-        ],
-        [
-          "Stack/FIFO/priority",
-          "std::stack / std::queue / std::priority_queue"
-        ],
-        [
-          "Iteration/projection",
-          "std::ranges / std::views"
-        ],
-        [
-          "Prepared bounded memory",
-          "std::pmr containers + monotonic_buffer_resource + null_memory_resource"
-        ]
+      "start_line": 44,
+      "end_line": 49,
+      "raw": "- Qt container role: Contiguous list/array; Standard choice: std::vector / std::array / std::span\n- Qt container role: Ordered keys; Standard choice: std::map / std::set\n- Qt container role: Hashed keys; Standard choice: std::unordered_map / std::unordered_set\n- Qt container role: Stack/FIFO/priority; Standard choice: std::stack / std::queue / std::priority_queue\n- Qt container role: Iteration/projection; Standard choice: std::ranges / std::views\n- Qt container role: Prepared bounded memory; Standard choice: std::pmr containers + monotonic_buffer_resource + null_memory_resource\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Qt container role: Contiguous list/array; Standard choice: std::vector / std::array / std::span",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Qt container role: Ordered keys; Standard choice: std::map / std::set",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Qt container role: Hashed keys; Standard choice: std::unordered_map / std::unordered_set",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Qt container role: Stack/FIFO/priority; Standard choice: std::stack / std::queue / std::priority_queue",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Qt container role: Iteration/projection; Standard choice: std::ranges / std::views",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Qt container role: Prepared bounded memory; Standard choice: std::pmr containers + monotonic_buffer_resource + null_memory_resource",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 54,
-      "end_line": 54,
+      "start_line": 50,
+      "end_line": 50,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 55,
-      "end_line": 55,
+      "start_line": 51,
+      "end_line": 51,
       "raw": "The PMR regression destroys containers before releasing the arena, repeats reuse 1,000 times, and verifies budget exhaustion raises bad_alloc instead of silently allocating from the heap. An arena is not inherently concurrent. Give independent jobs independent arenas or synchronize resource use. C++23 flat containers are optional only when the target standard library advertises support; public API does not require them. C++26 senders/receivers are not presented as C++23 standard features.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 56,
-      "end_line": 56,
+      "start_line": 52,
+      "end_line": 52,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "heading",
-      "start_line": 57,
-      "end_line": 57,
+      "start_line": 53,
+      "end_line": 53,
       "raw": "## Shared values\n",
       "level": 2,
       "title": "Shared values"
@@ -341,29 +338,29 @@
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 58,
-      "end_line": 58,
+      "start_line": 54,
+      "end_line": 54,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 55,
+      "end_line": 55,
       "raw": "Copying a SharedValue creates an independent commit boundary sharing the current immutable allocation. A snapshot owns const T and remains valid after the source changes or disappears. Updating copies T, runs the edit outside the mutex, then commits only if identity and revision still match. Conflict returns busy; no automatic retry repeats side effects. A throwing edit returns failed without committing. Old and rejected allocations retire outside the instance mutex. Assigning another SharedValue advances the destination revision, invalidating edits based on the previous state. Revision exhaustion is explicit. Destruction releases owned allocations; an external snapshot retains its explicit shared ownership.\n"
     },
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 60,
-      "end_line": 60,
+      "start_line": 56,
+      "end_line": 56,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "heading",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 57,
+      "end_line": 57,
       "raw": "## Plugins\n",
       "level": 2,
       "title": "Plugins"
@@ -371,57 +368,57 @@
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 62,
-      "end_line": 62,
+      "start_line": 58,
+      "end_line": 58,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 63,
-      "end_line": 63,
+      "start_line": 59,
+      "end_line": 59,
       "raw": "A plugin exports `extern \"C\" const ii::plugin::Descriptor* ii_sdk_plugin_v1() noexcept`. The function table uses version/size, an identifier with explicit length, create/destroy and a byte-span invoke function. Define the ABI calling convention consistently (default target C convention, cdecl on 32-bit Windows). Create must return a nonnull owned context. Only the plugin destroys that context. No standard container/string/exception/allocator ownership crosses the table. The table uses fixed-width lengths; a response length beyond capacity is rejected. Input/output requests are bounded to 16 MiB each. Nonzero plugin status becomes a failed Result with the numeric status.\n"
     },
     {
       "id": "b000040",
+      "kind": "blank",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "paragraph",
+      "start_line": 61,
+      "end_line": 61,
+      "raw": "Native load requires an absolute path without embedded NUL. POSIX uses [dlopen](https://pubs.opengroup.org/onlinepubs/9799919799/functions/dlopen.html) with RTLD_NOW/RTLD_LOCAL; Windows uses [LoadLibraryExW](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryexw) with DLL directory and default safe search directories. OS APIs remain private. iOS and WASM use attach(entry) and return unsupported for load. Android supports native loading subject to its linker namespace and application packaging. ABI validation cannot make arbitrary native code safe. A plugin must stop and join its own background activity in destroy and must not retain borrowed buffers.\n"
+    },
+    {
+      "id": "b000042",
+      "kind": "blank",
+      "start_line": 62,
+      "end_line": 62,
+      "raw": "\n"
+    },
+    {
+      "id": "b000043",
+      "kind": "paragraph",
+      "start_line": 63,
+      "end_line": 63,
+      "raw": "Calls on one instance are serialized. `post` runs on existing Runtime workers, and completion participates in the same lifetime barrier. Close rejects new calls, cancels queued calls, waits for active calls/completions, invokes destroy and then releases the module. Recursive invocation returns busy. Closing/destroying from an own callback is invalid and returns self_join for close; foreign Runtime workers may receive would_block when removal would wait. Perform removal from a host/owner domain. Native fixtures verify ABI rejection and the actual destroy-then-unload marker order. An OS may retain a module for independent references; the loader releases only its own reference.\n"
+    },
+    {
+      "id": "b000044",
       "kind": "blank",
       "start_line": 64,
       "end_line": 64,
       "raw": "\n"
     },
     {
-      "id": "b000041",
-      "kind": "paragraph",
-      "start_line": 65,
-      "end_line": 65,
-      "raw": "Native load requires an absolute path without embedded NUL. POSIX uses [dlopen](https://pubs.opengroup.org/onlinepubs/9799919799/functions/dlopen.html) with RTLD_NOW/RTLD_LOCAL; Windows uses [LoadLibraryExW](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryexw) with DLL directory and default safe search directories. OS APIs remain private. iOS and WASM use attach(entry) and return unsupported for load. Android supports native loading subject to its linker namespace and application packaging. ABI validation cannot make arbitrary native code safe. A plugin must stop and join its own background activity in destroy and must not retain borrowed buffers.\n"
-    },
-    {
-      "id": "b000042",
-      "kind": "blank",
-      "start_line": 66,
-      "end_line": 66,
-      "raw": "\n"
-    },
-    {
-      "id": "b000043",
-      "kind": "paragraph",
-      "start_line": 67,
-      "end_line": 67,
-      "raw": "Calls on one instance are serialized. `post` runs on existing Runtime workers, and completion participates in the same lifetime barrier. Close rejects new calls, cancels queued calls, waits for active calls/completions, invokes destroy and then releases the module. Recursive invocation returns busy. Closing/destroying from an own callback is invalid and returns self_join for close; foreign Runtime workers may receive would_block when removal would wait. Perform removal from a host/owner domain. Native fixtures verify ABI rejection and the actual destroy-then-unload marker order. An OS may retain a module for independent references; the loader releases only its own reference.\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 68,
-      "end_line": 68,
-      "raw": "\n"
-    },
-    {
       "id": "b000045",
       "kind": "heading",
-      "start_line": 69,
-      "end_line": 69,
+      "start_line": 65,
+      "end_line": 65,
       "raw": "## Atomic file and events\n",
       "level": 2,
       "title": "Atomic file and events"
@@ -429,43 +426,43 @@
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 70,
-      "end_line": 70,
+      "start_line": 66,
+      "end_line": 66,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 71,
-      "end_line": 71,
+      "start_line": 67,
+      "end_line": 67,
       "raw": "`iiFileProvider::core::AtomicFile` (moved outside Core in 0.13) exclusively creates a temporary in the target directory. Writes loop across short transfers. Commit flushes and closes, then replaces the target name atomically (MoveFileExW on Windows, filesystem rename on POSIX/WASM). There is no direct-write fallback. Cancel/destruction closes the handle and removes the temporary. A rename failure attempts temporary cleanup and preserves the original target. Cancel reports cleanup failure so the owner can retry; destructor is best effort when filesystem errors prohibit removal. It does not guarantee directory metadata survival after power loss, preserve the old file's permissions, or provide a symlink/security sandbox. Commit can block on filesystem work: isolate it with Runtime/SerialQueue when used in latency-sensitive applications. Persistent files are user data, not resources to erase when an object is removed.\n"
     },
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 72,
-      "end_line": 72,
+      "start_line": 68,
+      "end_line": 68,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 73,
-      "end_line": 73,
+      "start_line": 69,
+      "end_line": 69,
       "raw": "EventReceiver<T> composes QueryPort<Event<T>,bool>. Filters run before the handler, in the same serial domain; false produces an explicit rejected reply. A thrown filter/handler produces the existing handler_failed reply. Sequence and monotonic timestamp are payload metadata, not a global ordering across producers or queues. Cancellation suppresses handler/completion. Close destroys filter/handler captures and queued event payloads through the existing query removal barrier. Timer/device readiness stays in EventLoop; GUI focus/paint/window events belong to higher modules.\n"
     },
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 74,
-      "end_line": 74,
+      "start_line": 70,
+      "end_line": 70,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "heading",
-      "start_line": 75,
-      "end_line": 75,
+      "start_line": 71,
+      "end_line": 71,
       "raw": "## Evidence\n",
       "level": 2,
       "title": "Evidence"
@@ -473,29 +470,29 @@
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 76,
-      "end_line": 76,
+      "start_line": 72,
+      "end_line": 72,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "paragraph",
-      "start_line": 77,
-      "end_line": 77,
+      "start_line": 73,
+      "end_line": 73,
       "raw": "`tests/modern.cpp` and `tests/plugins.cpp` are consumer contracts; `tests/plugin_fixture.cpp` is a separately compiled native plugin. The mandatory architecture gate includes MODULE libraries as well as the runtime and tests. Public headers compile independently. Current build/runtime evidence and platform limits are recorded in [validation](validation.md). Cross-compilation is not platform execution, hardware operation, hard real-time or third-party plugin compatibility proof.\n"
     },
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 78,
-      "end_line": 78,
+      "start_line": 74,
+      "end_line": 74,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "heading",
-      "start_line": 79,
-      "end_line": 79,
+      "start_line": 75,
+      "end_line": 75,
       "raw": "## Implicit sharing extension (0.10.0)\n",
       "level": 2,
       "title": "Implicit sharing extension (0.10.0)"
@@ -503,15 +500,15 @@
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 80,
-      "end_line": 80,
+      "start_line": 76,
+      "end_line": 76,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "paragraph",
-      "start_line": 81,
-      "end_line": 81,
+      "start_line": 77,
+      "end_line": 77,
       "raw": "`SharedValue::modify` provides serialized implicit separation and private noexcept reuse while `update` retains optimistic transaction semantics. Snapshot publication also protects weak aliases. DynamicValue, typed queries and the optional serialization codec compose with the sharing value; the current complete contract is [implicit-sharing.md](implicit-sharing.md).\n"
     }
   ],
@@ -538,7 +535,7 @@
       "level": 2,
       "title": "Animation",
       "anchor": "animation",
-      "start_line": 21
+      "start_line": 19
     },
     {
       "block_id": "b000021",
@@ -546,7 +543,7 @@
       "level": 2,
       "title": "Parallel work and containers",
       "anchor": "parallel-work-and-containers",
-      "start_line": 38
+      "start_line": 36
     },
     {
       "block_id": "b000033",
@@ -554,7 +551,7 @@
       "level": 2,
       "title": "Shared values",
       "anchor": "shared-values",
-      "start_line": 57
+      "start_line": 53
     },
     {
       "block_id": "b000037",
@@ -562,7 +559,7 @@
       "level": 2,
       "title": "Plugins",
       "anchor": "plugins",
-      "start_line": 61
+      "start_line": 57
     },
     {
       "block_id": "b000045",
@@ -570,7 +567,7 @@
       "level": 2,
       "title": "Atomic file and events",
       "anchor": "atomic-file-and-events",
-      "start_line": 69
+      "start_line": 65
     },
     {
       "block_id": "b000051",
@@ -578,7 +575,7 @@
       "level": 2,
       "title": "Evidence",
       "anchor": "evidence",
-      "start_line": 75
+      "start_line": 71
     },
     {
       "block_id": "b000055",
@@ -586,7 +583,7 @@
       "level": 2,
       "title": "Implicit sharing extension (0.10.0)",
       "anchor": "implicit-sharing-extension-0100",
-      "start_line": 79
+      "start_line": 75
     }
   ],
   "indexes": {
@@ -600,70 +597,70 @@
       },
       {
         "block_id": "b000009",
-        "line": 11,
-        "text": "| Animation | `Animation/Timeline.h`: typed keyframes, caller-provided interpolation, easing, overlapping and sequential tracks, pauses. `Runtime/Animation.h`: timed playback, pause/resume, seek, finite/infinite iterations, alternate direction and completion. | No GUI property reflection, widget or rendering dependency. Parallel tracks share animation time; they do not imply simultaneous CPU execution. |",
+        "line": 9,
+        "text": "- Reference family: Animation; iiSDKCore contract: `Animation/Timeline.h`: typed keyframes, caller-provided interpolation, easing, overlapping and sequential tracks, pauses. `Runtime/Animation.h`: timed playback, pause/resume, seek, finite/infinite iterations, alternate direction and completion.; Boundary: No GUI property reflection, widget or rendering dependency. Parallel tracks share animation time; they do not imply simultaneous CPU execution.",
         "basis": "lexical_match",
-        "context": "table"
+        "context": "list"
+      },
+      {
+        "block_id": "b000009",
+        "line": 11,
+        "text": "- Reference family: Containers; iiSDKCore contract: Standard vector/array/deque/list/map/unordered_map/set/unordered_set/stack/queue, span and ranges; PMR containers with standard memory resources when a fixed budget is needed. Existing Stream and LiveStream add bounded concurrent and timed queues.; Boundary: No iiVector/iiMap clone. Iterator/reference invalidation follows the chosen standard container. A PMR resource must outlive its containers.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000009",
+        "line": 12,
+        "text": "- Reference family: Plugins; iiSDKCore contract: `Plugin/Plugin.h`: versioned C-layout entry table, per-instance native calls, async Runtime submission, static registration, clean close.; Boundary: Trusted in-process code, not a sandbox. Host and plugin must share the target C ABI, layout/alignment and calling convention.",
+        "basis": "lexical_match",
+        "context": "list"
       },
       {
         "block_id": "b000009",
         "line": 13,
-        "text": "| Containers | Standard vector/array/deque/list/map/unordered_map/set/unordered_set/stack/queue, span and ranges; PMR containers with standard memory resources when a fixed budget is needed. Existing Stream and LiveStream add bounded concurrent and timed queues. | No iiVector/iiMap clone. Iterator/reference invalidation follows the chosen standard container. A PMR resource must outlive its containers. |",
+        "text": "- Reference family: Shared data; iiSDKCore contract: `Core/Memory/SharedValue.h`: cheap copy sharing immutable data, retained const snapshots, private edit copy, optimistic commit, revision and conflict detection.; Boundary: 0.10 adds automatic separation through modify, with unique private noexcept reuse; see [implicit-sharing.md](implicit-sharing.md). No escaping mutable iterator access. T must own its mutable contents; copying T does not deep-clone shared mutable pointees.",
         "basis": "lexical_match",
-        "context": "table"
-      },
-      {
-        "block_id": "b000009",
-        "line": 14,
-        "text": "| Plugins | `Plugin/Plugin.h`: versioned C-layout entry table, per-instance native calls, async Runtime submission, static registration, clean close. | Trusted in-process code, not a sandbox. Host and plugin must share the target C ABI, layout/alignment and calling convention. |",
-        "basis": "lexical_match",
-        "context": "table"
-      },
-      {
-        "block_id": "b000009",
-        "line": 15,
-        "text": "| Shared data | `Core/Memory/SharedValue.h`: cheap copy sharing immutable data, retained const snapshots, private edit copy, optimistic commit, revision and conflict detection. | 0.10 adds automatic separation through modify, with unique private noexcept reuse; see [implicit-sharing.md](implicit-sharing.md). No escaping mutable iterator access. T must own its mutable contents; copying T does not deep-clone shared mutable pointees. |",
-        "basis": "lexical_match",
-        "context": "table"
+        "context": "list"
       },
       {
         "block_id": "b000015",
-        "line": 23,
+        "line": 21,
         "text": "A Timeline is a prepared value. Add all tracks before playback. `append` starts after the current total duration, `parallel` takes an explicit start, and `pause` extends the duration. Zero-duration tracks sample their endpoint. Sampling executes callbacks in insertion order; shared target state therefore has deterministic ordering. Callbacks choose a typed setter or notification query explicitly. Keyframe times must be nonnegative and strictly increasing. The left key chooses easing for the next segment; outside the key range sampling clamps to endpoints. Floating values default to std::lerp; other types require an interpolator.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000017",
-        "line": 25,
+        "line": 23,
         "text": "Playback owns one-shot scheduled work registered with TaskScope::at. It samples actual monotonic elapsed time and schedules the next phase-aligned frame; it skips missed frames rather than bursting. Frame callbacks are serialized with controls. A generation suppresses obsolete callbacks across pause/resume. Status observation is allowed inside a callback; recursive play/pause/seek reports busy, and close reports self_join. Close blocks admission, cancels pending frames, waits for active callbacks and destroys all track/completion captures before returning loop capacity. A loop must outlive playback. Callback failures set failed and retain the exception. Replaying completed/failed animation begins at zero. Seek uses total elapsed playback time, not normalized single-cycle time. Infinite zero-duration playback completes once.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000023",
-        "line": 40,
+        "line": 38,
         "text": "`parallel_transform(runtime, owned_vector, mapper, grain)` returns a standard shared_future of Result<vector<Out>>. Input ownership is retained by submitted tasks; output order equals input order. The mapper receives const input references, and each chunk owns a mapper copy. Shared/reference captures must be synchronized by the caller. The number of chunk tokens is capped by Runtime capacity by increasing effective grain. Capacity shared with unrelated work may still reject a batch after partial submission; its future settles with an error, queued chunks are discarded, and running chunks see cooperative cancellation. Cancel discards queued chunks and requests running chunks to stop between elements. An arbitrary mapper cannot be preempted.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000025",
-        "line": 42,
+        "line": 40,
         "text": "A discarded callable settles its ticket; cancellation and shutdown never leave an admitted batch's future unresolved. Submission failure, mapper exceptions and result construction exceptions are retained in Result. Reading a future's ready result does not promise that its worker slot has already retired; wait_idle/join is the executor removal boundary. Do not block a worker waiting on dependent work submitted to the same exhausted pool. Destroying a ParallelResult does not cancel work; submitted work owns its data independently, matching the explicit ownership contract of standard futures.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000039",
-        "line": 63,
+        "line": 59,
         "text": "A plugin exports `extern \"C\" const ii::plugin::Descriptor* ii_sdk_plugin_v1() noexcept`. The function table uses version/size, an identifier with explicit length, create/destroy and a byte-span invoke function. Define the ABI calling convention consistently (default target C convention, cdecl on 32-bit Windows). Create must return a nonnull owned context. Only the plugin destroys that context. No standard container/string/exception/allocator ownership crosses the table. The table uses fixed-width lengths; a response length beyond capacity is rejected. Input/output requests are bounded to 16 MiB each. Nonzero plugin status becomes a failed Result with the numeric status.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000041",
-        "line": 65,
+        "line": 61,
         "text": "Native load requires an absolute path without embedded NUL. POSIX uses [dlopen](https://pubs.opengroup.org/onlinepubs/9799919799/functions/dlopen.html) with RTLD_NOW/RTLD_LOCAL; Windows uses [LoadLibraryExW](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryexw) with DLL directory and default safe search directories. OS APIs remain private. iOS and WASM use attach(entry) and return unsupported for load. Android supports native loading subject to its linker namespace and application packaging. ABI validation cannot make arbitrary native code safe. A plugin must stop and join its own background activity in destroy and must not retain borrowed buffers.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -683,166 +680,87 @@
         "label": "implicit-sharing.md",
         "target": "implicit-sharing.md",
         "kind": "relative",
-        "line": 15
+        "line": 13
       },
       {
         "block_id": "b000011",
         "label": "Animation",
         "target": "https://doc.qt.io/qt-6/animation.html",
         "kind": "external",
-        "line": 19
+        "line": 17
       },
       {
         "block_id": "b000011",
         "label": "Threading",
         "target": "https://doc.qt.io/qt-6/thread.html",
         "kind": "external",
-        "line": 19
+        "line": 17
       },
       {
         "block_id": "b000011",
         "label": "Containers",
         "target": "https://doc.qt.io/qt-6/containers.html",
         "kind": "external",
-        "line": 19
+        "line": 17
       },
       {
         "block_id": "b000011",
         "label": "Plugins",
         "target": "https://doc.qt.io/qt-6/plugins.html",
         "kind": "external",
-        "line": 19
+        "line": 17
       },
       {
         "block_id": "b000011",
         "label": "Shared classes",
         "target": "https://doc.qt.io/qt-6/shared.html",
         "kind": "external",
-        "line": 19
+        "line": 17
       },
       {
         "block_id": "b000011",
         "label": "I/O",
         "target": "https://doc.qt.io/qt-6/io.html",
         "kind": "external",
-        "line": 19
+        "line": 17
       },
       {
         "block_id": "b000011",
         "label": "Events",
         "target": "https://doc.qt.io/qt-6/events.html",
         "kind": "external",
-        "line": 19
+        "line": 17
       },
       {
         "block_id": "b000041",
         "label": "dlopen",
         "target": "https://pubs.opengroup.org/onlinepubs/9799919799/functions/dlopen.html",
         "kind": "external",
-        "line": 65
+        "line": 61
       },
       {
         "block_id": "b000041",
         "label": "LoadLibraryExW",
         "target": "https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryexw",
         "kind": "external",
-        "line": 65
+        "line": 61
       },
       {
         "block_id": "b000053",
         "label": "validation",
         "target": "validation.md",
         "kind": "relative",
-        "line": 77
+        "line": 73
       },
       {
         "block_id": "b000057",
         "label": "implicit-sharing.md",
         "target": "implicit-sharing.md",
         "kind": "relative",
-        "line": 81
+        "line": 77
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000009",
-        "columns": [
-          "Reference family",
-          "iiSDKCore contract",
-          "Boundary"
-        ],
-        "rows": [
-          [
-            "Animation",
-            "`Animation/Timeline.h`: typed keyframes, caller-provided interpolation, easing, overlapping and sequential tracks, pauses. `Runtime/Animation.h`: timed playback, pause/resume, seek, finite/infinite iterations, alternate direction and completion.",
-            "No GUI property reflection, widget or rendering dependency. Parallel tracks share animation time; they do not imply simultaneous CPU execution."
-          ],
-          [
-            "Threading",
-            "Existing Thread, Runtime, SerialQueue, TaskGroup; `Core/Task/Parallel.h` adds owned-input asynchronous transforms, ordered results, futures, cancellation and exception reporting.",
-            "Persistent workers and bounded admission. Use standard mutex/shared_mutex, condition_variable, atomic, semaphore, latch, barrier and thread_local directly. No detached thread per task."
-          ],
-          [
-            "Containers",
-            "Standard vector/array/deque/list/map/unordered_map/set/unordered_set/stack/queue, span and ranges; PMR containers with standard memory resources when a fixed budget is needed. Existing Stream and LiveStream add bounded concurrent and timed queues.",
-            "No iiVector/iiMap clone. Iterator/reference invalidation follows the chosen standard container. A PMR resource must outlive its containers."
-          ],
-          [
-            "Plugins",
-            "`Plugin/Plugin.h`: versioned C-layout entry table, per-instance native calls, async Runtime submission, static registration, clean close.",
-            "Trusted in-process code, not a sandbox. Host and plugin must share the target C ABI, layout/alignment and calling convention."
-          ],
-          [
-            "Shared data",
-            "`Core/Memory/SharedValue.h`: cheap copy sharing immutable data, retained const snapshots, private edit copy, optimistic commit, revision and conflict detection.",
-            "0.10 adds automatic separation through modify, with unique private noexcept reuse; see [implicit-sharing.md](implicit-sharing.md). No escaping mutable iterator access. T must own its mutable contents; copying T does not deep-clone shared mutable pointees."
-          ],
-          [
-            "I/O",
-            "Existing Channel/AsyncIO, loop readiness/transfers, File/PathRoot, BinaryCursor, reusable buffers and hardware protocol modules; the separate iiFileProvider CoreIO adapter owns atomic file replacement and temporary retirement. Standard filesystem supplies directory traversal, metadata and space; standard streams/from_chars supply text primitives.",
-            "Filesystem watcher, process/IPC supervisor, URL parser, settings schema and resource archive are not implemented by this change. No network/TLS/HTTP claim."
-          ],
-          [
-            "Events",
-            "Existing EventLoop timers/IO plus typed query delivery; `Core/Event/Receiver.h` adds filtering and an accepted/rejected reply in the receiver's SerialQueue. `Core/Event/Event.h` now depends only on Core/Time.",
-            "Notifications remain queries. No global bus, QObject hierarchy or GUI event catalog."
-          ]
-        ]
-      },
-      {
-        "block_id": "b000029",
-        "columns": [
-          "Qt container role",
-          "Standard choice"
-        ],
-        "rows": [
-          [
-            "Contiguous list/array",
-            "std::vector / std::array / std::span"
-          ],
-          [
-            "Ordered keys",
-            "std::map / std::set"
-          ],
-          [
-            "Hashed keys",
-            "std::unordered_map / std::unordered_set"
-          ],
-          [
-            "Stack/FIFO/priority",
-            "std::stack / std::queue / std::priority_queue"
-          ],
-          [
-            "Iteration/projection",
-            "std::ranges / std::views"
-          ],
-          [
-            "Prepared bounded memory",
-            "std::pmr containers + monotonic_buffer_resource + null_memory_resource"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

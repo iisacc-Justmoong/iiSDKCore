@@ -40,16 +40,14 @@ published. Snapshot storage is caller-owned and retained independently of the
 owner/executor. Executors bound admission and work capacity; callers bound the
 number of retained handles/results. No process-wide operation registry exists.
 
-| Situation | Result |
-|---|---|
-| Executor refuses admission | `rejected`, original `admission()` error; work never starts |
-| Work returns value | `succeeded`, owned value |
-| Work returns error / throws | `failed`, original Error / exception_ptr |
-| Explicit cancellation before execution | `cancelled`, captures retired, no work invoked |
-| Deadline expired before execution | `timed_out`, no work invoked |
-| Owner closes/removes pending work | `owner_removed`, captures retired before close returns |
-| Executor removes pending work | `executor_stopped`, result retained |
-| Running work returns interrupted checkpoint | `owner_removed`, `timed_out` or `cancelled` |
+- Situation: Executor refuses admission; Result: `rejected`, original `admission()` error; work never starts
+- Situation: Work returns value; Result: `succeeded`, owned value
+- Situation: Work returns error / throws; Result: `failed`, original Error / exception_ptr
+- Situation: Explicit cancellation before execution; Result: `cancelled`, captures retired, no work invoked
+- Situation: Deadline expired before execution; Result: `timed_out`, no work invoked
+- Situation: Owner closes/removes pending work; Result: `owner_removed`, captures retired before close returns
+- Situation: Executor removes pending work; Result: `executor_stopped`, result retained
+- Situation: Running work returns interrupted checkpoint; Result: `owner_removed`, `timed_out` or `cancelled`
 
 `cancel()` requests stop, tries native executor queue cancellation and returns
 whether it made a new request. Running C++ callbacks are not preempted. Checkpoints

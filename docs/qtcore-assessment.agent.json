@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/qtcore-assessment.md",
-    "sha256": "a82d9a9e67c5cb6ba1a878b166f629078e470deefe77f5b15a7a94bf6c9e959d",
-    "bytes": 6598,
-    "line_count": 41,
+    "sha256": "061ac8564da3223295b80cf7766255692e03d8e9e8f61dcdc1eca33d7783bdd7",
+    "bytes": 7029,
+    "line_count": 39,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -43,7 +43,7 @@
       "kind": "paragraph",
       "start_line": 3,
       "end_line": 3,
-      "raw": "Current 0.17 update: immutable indexed resource packs, aligned native mappings and the external Builder resource compiler are implemented; see [resources](resources.md). The comparison table below retains its historical version/evidence scope. Native codecs and GUI rendering remain in upper modules.\n"
+      "raw": "Current 0.17 update: immutable indexed resource packs, aligned native mappings and the external Builder resource compiler are implemented; see [resources](resources.md). The comparison list below retains its historical version/evidence scope. Native codecs and GUI rendering remain in upper modules.\n"
     },
     {
       "id": "b000004",
@@ -85,7 +85,7 @@
       "kind": "paragraph",
       "start_line": 14,
       "end_line": 14,
-      "raw": "Current boundary update: Core 0.12.0 moves all Hardware/Protocols device and media code, native backends and their dependencies to [iiDeviceMultimedia](../../iiDeviceMultimedia/README.md). Device 0.2 and Core are independent peers composed by applications through host polling. The table below remains a historical 0.6.0 snapshot.\n"
+      "raw": "Current boundary update: Core 0.12.0 moves all Hardware/Protocols device and media code, native backends and their dependencies to [iiDeviceMultimedia](../../iiDeviceMultimedia/README.md). Device 0.2 and Core are independent peers composed by applications through host polling. The list below remains a historical 0.6.0 snapshot.\n"
     },
     {
       "id": "b000010",
@@ -140,93 +140,79 @@
     },
     {
       "id": "b000017",
-      "kind": "table",
       "start_line": 22,
-      "end_line": 31,
-      "raw": "| Area | Qt reference | iiSDKCore implementation and evidence | Assessment |\n|---|---|---|---|\n| Scheduling and event dispatch | Event system, threading | EventLoop post/timer/periodic scheduling, priority, bounded capacity, cancellation identities, pump budgets, native Channel readiness | Functional and tested. A callback/native call can exceed the cooperative budget; no hard realtime claim. |\n| Object communication and properties | Signals/slots, meta-object and property systems | Typed QueryPort, ObjectProperties, selected-field responses, member trees and DynamicValue | Tested in-process contracts. Runtime type metadata is not a stable plugin/wire ABI or a QML engine. |\n| Ownership and removal | QObject ownership and destruction | TaskScope, explicit close, SerialQueue/QueryPort teardown, Scene subtree retirement, Hardware endpoint quiescence | Strong explicit lifecycle contracts and reuse tests. Owners must respect callback/worker close restrictions. OS pairing state and allocator RSS are separate ownership domains. |\n| Threads and parallel work | Threading classes | Owned Thread, Runtime workers and per-object SerialQueue | Cancellation, join, ordering and exception behavior tested. Shutdown is cooperative. |\n| I/O and device families | Core I/O; additional device/media modules | Channel/AsyncIO plus native USB/HID, BLE, PCM and MIDI | macOS native execution is proven for inventory, audio queue setup and virtual MIDI. Linux/Windows are cross-build evidence; Android/WASM device bridges remain absent. |\n| General application utilities | Resources, serialization, IPC and plugins | PathRoot, File, BinaryCursor, Deadline, diagnostics, dependency graph and service references | Useful bounded building blocks. No corresponding complete resource compiler, JSON/CBOR framework, plugin ABI, localization or IPC framework is delivered by this source tree. |\n| Application and game hosting | Host/application event system | Standalone run or externally pumped poll; Scene, HostSession and Timeline foundations | Shared runtime use is viable. Windowing, rendering, UI, physics and asset pipelines require upper modules and are not established by these tests. |\n| Packaging and platform proof | Framework module packaging | CMake package 0.6.0, 33 matching installed headers, installed consumer 6/6; native/sanitizer 24/24 and WASM 22/22 | Reproducible local proof exists. Remote CI execution, broad physical hardware and shipped product integration remain unverified. |\n",
-      "columns": [
-        "Area",
-        "Qt reference",
-        "iiSDKCore implementation and evidence",
-        "Assessment"
-      ],
-      "rows": [
-        [
-          "Scheduling and event dispatch",
-          "Event system, threading",
-          "EventLoop post/timer/periodic scheduling, priority, bounded capacity, cancellation identities, pump budgets, native Channel readiness",
-          "Functional and tested. A callback/native call can exceed the cooperative budget; no hard realtime claim."
-        ],
-        [
-          "Object communication and properties",
-          "Signals/slots, meta-object and property systems",
-          "Typed QueryPort, ObjectProperties, selected-field responses, member trees and DynamicValue",
-          "Tested in-process contracts. Runtime type metadata is not a stable plugin/wire ABI or a QML engine."
-        ],
-        [
-          "Ownership and removal",
-          "QObject ownership and destruction",
-          "TaskScope, explicit close, SerialQueue/QueryPort teardown, Scene subtree retirement, Hardware endpoint quiescence",
-          "Strong explicit lifecycle contracts and reuse tests. Owners must respect callback/worker close restrictions. OS pairing state and allocator RSS are separate ownership domains."
-        ],
-        [
-          "Threads and parallel work",
-          "Threading classes",
-          "Owned Thread, Runtime workers and per-object SerialQueue",
-          "Cancellation, join, ordering and exception behavior tested. Shutdown is cooperative."
-        ],
-        [
-          "I/O and device families",
-          "Core I/O; additional device/media modules",
-          "Channel/AsyncIO plus native USB/HID, BLE, PCM and MIDI",
-          "macOS native execution is proven for inventory, audio queue setup and virtual MIDI. Linux/Windows are cross-build evidence; Android/WASM device bridges remain absent."
-        ],
-        [
-          "General application utilities",
-          "Resources, serialization, IPC and plugins",
-          "PathRoot, File, BinaryCursor, Deadline, diagnostics, dependency graph and service references",
-          "Useful bounded building blocks. No corresponding complete resource compiler, JSON/CBOR framework, plugin ABI, localization or IPC framework is delivered by this source tree."
-        ],
-        [
-          "Application and game hosting",
-          "Host/application event system",
-          "Standalone run or externally pumped poll; Scene, HostSession and Timeline foundations",
-          "Shared runtime use is viable. Windowing, rendering, UI, physics and asset pipelines require upper modules and are not established by these tests."
-        ],
-        [
-          "Packaging and platform proof",
-          "Framework module packaging",
-          "CMake package 0.6.0, 33 matching installed headers, installed consumer 6/6; native/sanitizer 24/24 and WASM 22/22",
-          "Reproducible local proof exists. Remote CI execution, broad physical hardware and shipped product integration remain unverified."
-        ]
+      "end_line": 29,
+      "raw": "- Area: Scheduling and event dispatch; Qt reference: Event system, threading; iiSDKCore implementation and evidence: EventLoop post/timer/periodic scheduling, priority, bounded capacity, cancellation identities, pump budgets, native Channel readiness; Assessment: Functional and tested. A callback/native call can exceed the cooperative budget; no hard realtime claim.\n- Area: Object communication and properties; Qt reference: Signals/slots, meta-object and property systems; iiSDKCore implementation and evidence: Typed QueryPort, ObjectProperties, selected-field responses, member trees and DynamicValue; Assessment: Tested in-process contracts. Runtime type metadata is not a stable plugin/wire ABI or a QML engine.\n- Area: Ownership and removal; Qt reference: QObject ownership and destruction; iiSDKCore implementation and evidence: TaskScope, explicit close, SerialQueue/QueryPort teardown, Scene subtree retirement, Hardware endpoint quiescence; Assessment: Strong explicit lifecycle contracts and reuse tests. Owners must respect callback/worker close restrictions. OS pairing state and allocator RSS are separate ownership domains.\n- Area: Threads and parallel work; Qt reference: Threading classes; iiSDKCore implementation and evidence: Owned Thread, Runtime workers and per-object SerialQueue; Assessment: Cancellation, join, ordering and exception behavior tested. Shutdown is cooperative.\n- Area: I/O and device families; Qt reference: Core I/O; additional device/media modules; iiSDKCore implementation and evidence: Channel/AsyncIO plus native USB/HID, BLE, PCM and MIDI; Assessment: macOS native execution is proven for inventory, audio queue setup and virtual MIDI. Linux/Windows are cross-build evidence; Android/WASM device bridges remain absent.\n- Area: General application utilities; Qt reference: Resources, serialization, IPC and plugins; iiSDKCore implementation and evidence: PathRoot, File, BinaryCursor, Deadline, diagnostics, dependency graph and service references; Assessment: Useful bounded building blocks. No corresponding complete resource compiler, JSON/CBOR framework, plugin ABI, localization or IPC framework is delivered by this source tree.\n- Area: Application and game hosting; Qt reference: Host/application event system; iiSDKCore implementation and evidence: Standalone run or externally pumped poll; Scene, HostSession and Timeline foundations; Assessment: Shared runtime use is viable. Windowing, rendering, UI, physics and asset pipelines require upper modules and are not established by these tests.\n- Area: Packaging and platform proof; Qt reference: Framework module packaging; iiSDKCore implementation and evidence: CMake package 0.6.0, 33 matching installed headers, installed consumer 6/6; native/sanitizer 24/24 and WASM 22/22; Assessment: Reproducible local proof exists. Remote CI execution, broad physical hardware and shipped product integration remain unverified.\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Area: Scheduling and event dispatch; Qt reference: Event system, threading; iiSDKCore implementation and evidence: EventLoop post/timer/periodic scheduling, priority, bounded capacity, cancellation identities, pump budgets, native Channel readiness; Assessment: Functional and tested. A callback/native call can exceed the cooperative budget; no hard realtime claim.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Area: Object communication and properties; Qt reference: Signals/slots, meta-object and property systems; iiSDKCore implementation and evidence: Typed QueryPort, ObjectProperties, selected-field responses, member trees and DynamicValue; Assessment: Tested in-process contracts. Runtime type metadata is not a stable plugin/wire ABI or a QML engine.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Area: Ownership and removal; Qt reference: QObject ownership and destruction; iiSDKCore implementation and evidence: TaskScope, explicit close, SerialQueue/QueryPort teardown, Scene subtree retirement, Hardware endpoint quiescence; Assessment: Strong explicit lifecycle contracts and reuse tests. Owners must respect callback/worker close restrictions. OS pairing state and allocator RSS are separate ownership domains.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Area: Threads and parallel work; Qt reference: Threading classes; iiSDKCore implementation and evidence: Owned Thread, Runtime workers and per-object SerialQueue; Assessment: Cancellation, join, ordering and exception behavior tested. Shutdown is cooperative.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Area: I/O and device families; Qt reference: Core I/O; additional device/media modules; iiSDKCore implementation and evidence: Channel/AsyncIO plus native USB/HID, BLE, PCM and MIDI; Assessment: macOS native execution is proven for inventory, audio queue setup and virtual MIDI. Linux/Windows are cross-build evidence; Android/WASM device bridges remain absent.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Area: General application utilities; Qt reference: Resources, serialization, IPC and plugins; iiSDKCore implementation and evidence: PathRoot, File, BinaryCursor, Deadline, diagnostics, dependency graph and service references; Assessment: Useful bounded building blocks. No corresponding complete resource compiler, JSON/CBOR framework, plugin ABI, localization or IPC framework is delivered by this source tree.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Area: Application and game hosting; Qt reference: Host/application event system; iiSDKCore implementation and evidence: Standalone run or externally pumped poll; Scene, HostSession and Timeline foundations; Assessment: Shared runtime use is viable. Windowing, rendering, UI, physics and asset pipelines require upper modules and are not established by these tests.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Area: Packaging and platform proof; Qt reference: Framework module packaging; iiSDKCore implementation and evidence: CMake package 0.6.0, 33 matching installed headers, installed consumer 6/6; native/sanitizer 24/24 and WASM 22/22; Assessment: Reproducible local proof exists. Remote CI execution, broad physical hardware and shipped product integration remain unverified.",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000018",
+      "kind": "blank",
+      "start_line": 30,
+      "end_line": 30,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "The Qt references establish the comparison categories, not comparative speed, memory use or reliability. No paired Qt benchmark or endurance run was performed. A numerical completeness percentage would mix unrelated scope and evidence levels and is not justified.\n"
+    },
+    {
+      "id": "b000020",
       "kind": "blank",
       "start_line": 32,
       "end_line": 32,
       "raw": "\n"
     },
     {
-      "id": "b000019",
-      "kind": "paragraph",
-      "start_line": 33,
-      "end_line": 33,
-      "raw": "The Qt references establish the comparison categories, not comparative speed, memory use or reliability. No paired Qt benchmark or endurance run was performed. A numerical completeness percentage would mix unrelated scope and evidence levels and is not justified.\n"
-    },
-    {
-      "id": "b000020",
-      "kind": "blank",
-      "start_line": 34,
-      "end_line": 34,
-      "raw": "\n"
-    },
-    {
       "id": "b000021",
       "kind": "heading",
-      "start_line": 35,
-      "end_line": 35,
+      "start_line": 33,
+      "end_line": 33,
       "raw": "## Use decision\n",
       "level": 2,
       "title": "Use decision"
@@ -234,43 +220,43 @@
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 36,
-      "end_line": 36,
+      "start_line": 34,
+      "end_line": 34,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 37,
-      "end_line": 37,
+      "start_line": 35,
+      "end_line": 35,
       "raw": "Use iiSDKCore now for new Qt-free runtime logic that fits its documented queue, query, threading, file/serial and supported device contracts. Keep platform service requirements explicit, including BlueZ/ALSA, Windows COM lifetime, Apple usage descriptions and the distinction between Windows MIDI 1.0 and optional MIDI 2.0.\n"
     },
     {
       "id": "b000024",
+      "kind": "blank",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 37,
+      "end_line": 37,
+      "raw": "Treat full cross-platform product adoption as requiring native execution on Linux/Windows/iOS, an Android device host bridge, physical USB/HID/BLE/audio/MIDI regression coverage and long-running teardown/load tests. Integrate an actual application and a game host before asserting fleet-wide replacement. Do not add unrelated Qt features solely to match a catalog; implement a missing facility when a real consumer requires it.\n"
+    },
+    {
+      "id": "b000026",
       "kind": "blank",
       "start_line": 38,
       "end_line": 38,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000027",
       "kind": "paragraph",
       "start_line": 39,
       "end_line": 39,
-      "raw": "Treat full cross-platform product adoption as requiring native execution on Linux/Windows/iOS, an Android device host bridge, physical USB/HID/BLE/audio/MIDI regression coverage and long-running teardown/load tests. Integrate an actual application and a game host before asserting fleet-wide replacement. Do not add unrelated Qt features solely to match a catalog; implement a missing facility when a real consumer requires it.\n"
-    },
-    {
-      "id": "b000026",
-      "kind": "blank",
-      "start_line": 40,
-      "end_line": 40,
-      "raw": "\n"
-    },
-    {
-      "id": "b000027",
-      "kind": "paragraph",
-      "start_line": 41,
-      "end_line": 41,
       "raw": "Detailed hardware limits and cleanup rules are in [hardware.md](hardware.md). Exact build/runtime results and unverified remainder are in [validation.md](validation.md).\n"
     }
   ],
@@ -297,21 +283,21 @@
       "level": 2,
       "title": "Use decision",
       "anchor": "use-decision",
-      "start_line": 35
+      "start_line": 33
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
         "block_id": "b000017",
-        "line": 26,
-        "text": "| Ownership and removal | QObject ownership and destruction | TaskScope, explicit close, SerialQueue/QueryPort teardown, Scene subtree retirement, Hardware endpoint quiescence | Strong explicit lifecycle contracts and reuse tests. Owners must respect callback/worker close restrictions. OS pairing state and allocator RSS are separate ownership domains. |",
+        "line": 24,
+        "text": "- Area: Ownership and removal; Qt reference: QObject ownership and destruction; iiSDKCore implementation and evidence: TaskScope, explicit close, SerialQueue/QueryPort teardown, Scene subtree retirement, Hardware endpoint quiescence; Assessment: Strong explicit lifecycle contracts and reuse tests. Owners must respect callback/worker close restrictions. OS pairing state and allocator RSS are separate ownership domains.",
         "basis": "lexical_match",
-        "context": "table"
+        "context": "list"
       },
       {
         "block_id": "b000025",
-        "line": 39,
+        "line": 37,
         "text": "Treat full cross-platform product adoption as requiring native execution on Linux/Windows/iOS, an Android device host bridge, physical USB/HID/BLE/audio/MIDI regression coverage and long-running teardown/load tests. Integrate an actual application and a game host before asserting fleet-wide replacement. Do not add unrelated Qt features solely to match a catalog; implement a missing facility when a real consumer requires it.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -394,77 +380,17 @@
         "label": "hardware.md",
         "target": "hardware.md",
         "kind": "relative",
-        "line": 41
+        "line": 39
       },
       {
         "block_id": "b000027",
         "label": "validation.md",
         "target": "validation.md",
         "kind": "relative",
-        "line": 41
+        "line": 39
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000017",
-        "columns": [
-          "Area",
-          "Qt reference",
-          "iiSDKCore implementation and evidence",
-          "Assessment"
-        ],
-        "rows": [
-          [
-            "Scheduling and event dispatch",
-            "Event system, threading",
-            "EventLoop post/timer/periodic scheduling, priority, bounded capacity, cancellation identities, pump budgets, native Channel readiness",
-            "Functional and tested. A callback/native call can exceed the cooperative budget; no hard realtime claim."
-          ],
-          [
-            "Object communication and properties",
-            "Signals/slots, meta-object and property systems",
-            "Typed QueryPort, ObjectProperties, selected-field responses, member trees and DynamicValue",
-            "Tested in-process contracts. Runtime type metadata is not a stable plugin/wire ABI or a QML engine."
-          ],
-          [
-            "Ownership and removal",
-            "QObject ownership and destruction",
-            "TaskScope, explicit close, SerialQueue/QueryPort teardown, Scene subtree retirement, Hardware endpoint quiescence",
-            "Strong explicit lifecycle contracts and reuse tests. Owners must respect callback/worker close restrictions. OS pairing state and allocator RSS are separate ownership domains."
-          ],
-          [
-            "Threads and parallel work",
-            "Threading classes",
-            "Owned Thread, Runtime workers and per-object SerialQueue",
-            "Cancellation, join, ordering and exception behavior tested. Shutdown is cooperative."
-          ],
-          [
-            "I/O and device families",
-            "Core I/O; additional device/media modules",
-            "Channel/AsyncIO plus native USB/HID, BLE, PCM and MIDI",
-            "macOS native execution is proven for inventory, audio queue setup and virtual MIDI. Linux/Windows are cross-build evidence; Android/WASM device bridges remain absent."
-          ],
-          [
-            "General application utilities",
-            "Resources, serialization, IPC and plugins",
-            "PathRoot, File, BinaryCursor, Deadline, diagnostics, dependency graph and service references",
-            "Useful bounded building blocks. No corresponding complete resource compiler, JSON/CBOR framework, plugin ABI, localization or IPC framework is delivered by this source tree."
-          ],
-          [
-            "Application and game hosting",
-            "Host/application event system",
-            "Standalone run or externally pumped poll; Scene, HostSession and Timeline foundations",
-            "Shared runtime use is viable. Windowing, rendering, UI, physics and asset pipelines require upper modules and are not established by these tests."
-          ],
-          [
-            "Packaging and platform proof",
-            "Framework module packaging",
-            "CMake package 0.6.0, 33 matching installed headers, installed consumer 6/6; native/sanitizer 24/24 and WASM 22/22",
-            "Reproducible local proof exists. Remote CI execution, broad physical hardware and shipped product integration remain unverified."
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

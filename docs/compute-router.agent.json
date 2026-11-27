@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/compute-router.md",
-    "sha256": "64dd08f341d9affaf9aef739f17db1e80b4931037b1c58d591f1b0a5d6d1d1eb",
-    "bytes": 13304,
-    "line_count": 168,
+    "sha256": "f3054442d2eba7c318df44fad9ded21a7c5e3bed4a6e9ebd757d7cb22a43f61b",
+    "bytes": 13352,
+    "line_count": 166,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -411,81 +411,83 @@
     },
     {
       "id": "b000051",
-      "kind": "table",
       "start_line": 142,
-      "end_line": 149,
-      "raw": "| 범위 | 결과 |\n|---|---|\n| macOS arm64 Release 전체 빌드·CTest | 62/62 통과 |\n| 설치한 Core 0.20 패키지 소비자 | 23/23 통과 |\n| 기존 iiNetwork 0.6 패키지 + Core 0.20 소비자 | 31/31 통과 |\n| ASan/UBSan ComputeRouter·LoadBalancer·LoadRouting·Operation | 4/4 통과 |\n| TSan 같은 소유·라우팅 계약 | 4/4 통과, 경합 보고 없음 |\n| Windows x64·Linux arm64·WASM32 pthread 엄격 문법 검사 | 구현·기존 분산기·검사·예제 4종 × 3대상, 12/12 통과 |\n",
-      "columns": [
-        "범위",
-        "결과"
-      ],
-      "rows": [
-        [
-          "macOS arm64 Release 전체 빌드·CTest",
-          "62/62 통과"
-        ],
-        [
-          "설치한 Core 0.20 패키지 소비자",
-          "23/23 통과"
-        ],
-        [
-          "기존 iiNetwork 0.6 패키지 + Core 0.20 소비자",
-          "31/31 통과"
-        ],
-        [
-          "ASan/UBSan ComputeRouter·LoadBalancer·LoadRouting·Operation",
-          "4/4 통과"
-        ],
-        [
-          "TSan 같은 소유·라우팅 계약",
-          "4/4 통과, 경합 보고 없음"
-        ],
-        [
-          "Windows x64·Linux arm64·WASM32 pthread 엄격 문법 검사",
-          "구현·기존 분산기·검사·예제 4종 × 3대상, 12/12 통과"
-        ]
+      "end_line": 147,
+      "raw": "- 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 62/62 통과\n- 범위: 설치한 Core 0.20 패키지 소비자; 결과: 23/23 통과\n- 범위: 기존 iiNetwork 0.6 패키지 + Core 0.20 소비자; 결과: 31/31 통과\n- 범위: ASan/UBSan ComputeRouter·LoadBalancer·LoadRouting·Operation; 결과: 4/4 통과\n- 범위: TSan 같은 소유·라우팅 계약; 결과: 4/4 통과, 경합 보고 없음\n- 범위: Windows x64·Linux arm64·WASM32 pthread 엄격 문법 검사; 결과: 구현·기존 분산기·검사·예제 4종 × 3대상, 12/12 통과\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "범위: macOS arm64 Release 전체 빌드·CTest; 결과: 62/62 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: 설치한 Core 0.20 패키지 소비자; 결과: 23/23 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: 기존 iiNetwork 0.6 패키지 + Core 0.20 소비자; 결과: 31/31 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: ASan/UBSan ComputeRouter·LoadBalancer·LoadRouting·Operation; 결과: 4/4 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: TSan 같은 소유·라우팅 계약; 결과: 4/4 통과, 경합 보고 없음",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: Windows x64·Linux arm64·WASM32 pthread 엄격 문법 검사; 결과: 구현·기존 분산기·검사·예제 4종 × 3대상, 12/12 통과",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 150,
-      "end_line": 150,
+      "start_line": 148,
+      "end_line": 148,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "paragraph",
-      "start_line": 151,
-      "end_line": 154,
+      "start_line": 149,
+      "end_line": 152,
       "raw": "실제 Runtime에 넣은 외부 작업이 바쁜 동안 다른 풀을 선택하는지, 영역 이동·범위 변경\n전후의 예약이 원래 예산으로 반환되는지, 한도 축소의 overcommit 표시와 만료 관측 배제를\n검사했다. 세 생산자의 900개 예약을 관측·대상 이동과 동시에 완료했다. 실제 자식의 출력,\nOperation 취소, 마감, 소유자 제거, spawn 실패의 결과와 최종 자원 반환도 확인했다.\n"
     },
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 155,
-      "end_line": 155,
+      "start_line": 153,
+      "end_line": 153,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 156,
-      "end_line": 160,
+      "start_line": 154,
+      "end_line": 158,
       "raw": "교차 검사는 -fsyntax-only이며 링크나 대상 기기 실행이 아니다. 설치 검증 패키지는\nbuild/compute-router-20261025/stage/iiSDKCore, XML·로그와 최종 verification.json은\nbuild/compute-router-20261025에 둔다. iiNetwork의 로컬 소켓 fixture는 macOS의 경로\n길이 제한을 넘지 않도록 해당 저장소 build/cr20/build에서 검증했다. Network 소스나\n프로토콜의 검사를 완화하지 않았다. 기본 설치본과 실행 중 앱은 교체하지 않았다.\n"
     },
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 161,
-      "end_line": 161,
+      "start_line": 159,
+      "end_line": 159,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "heading",
-      "start_line": 162,
-      "end_line": 162,
+      "start_line": 160,
+      "end_line": 160,
       "raw": "## 소유한 자식에 네이티브 신호 전달\n",
       "level": 2,
       "title": "소유한 자식에 네이티브 신호 전달"
@@ -493,15 +495,15 @@
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 163,
-      "end_line": 163,
+      "start_line": 161,
+      "end_line": 161,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "paragraph",
-      "start_line": 164,
-      "end_line": 168,
+      "start_line": 162,
+      "end_line": 166,
       "raw": "`RoutedProcess::send_signal`은 실행 중인 소유 자식에 `Process::send_signal`을 연결한다.\nPOSIX에서는 자식 또는 생성한 프로세스 그룹을 선택해 네이티브 신호 번호를 보낸다.\n성공은 OS의 신호 접수이며 종료 완료는 `operation()`의 결과로 따로 확인한다. 자식이 아직\n시작되지 않았거나 끝났으면 오류다. Windows의 임의 POSIX 신호 전달은 미지원이며 기존\n작업 취소는 소유 Job Object 트리를 종료한다. PID만 저장해 재사용하지 않는다.\n"
     }
   ],
@@ -560,7 +562,7 @@
       "level": 2,
       "title": "소유한 자식에 네이티브 신호 전달",
       "anchor": "소유한-자식에-네이티브-신호-전달",
-      "start_line": 162
+      "start_line": 160
     }
   ],
   "indexes": {
@@ -679,7 +681,7 @@
       },
       {
         "block_id": "b000059",
-        "line": 168,
+        "line": 166,
         "text": "작업 취소는 소유 Job Object 트리를 종료한다. PID만 저장해 재사용하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -687,41 +689,7 @@
     ],
     "commands": [],
     "links": [],
-    "tables": [
-      {
-        "block_id": "b000051",
-        "columns": [
-          "범위",
-          "결과"
-        ],
-        "rows": [
-          [
-            "macOS arm64 Release 전체 빌드·CTest",
-            "62/62 통과"
-          ],
-          [
-            "설치한 Core 0.20 패키지 소비자",
-            "23/23 통과"
-          ],
-          [
-            "기존 iiNetwork 0.6 패키지 + Core 0.20 소비자",
-            "31/31 통과"
-          ],
-          [
-            "ASan/UBSan ComputeRouter·LoadBalancer·LoadRouting·Operation",
-            "4/4 통과"
-          ],
-          [
-            "TSan 같은 소유·라우팅 계약",
-            "4/4 통과, 경합 보고 없음"
-          ],
-          [
-            "Windows x64·Linux arm64·WASM32 pthread 엄격 문법 검사",
-            "구현·기존 분산기·검사·예제 4종 × 3대상, 12/12 통과"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "codex-lossless-projection",

@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/io.md",
-    "sha256": "888b3894896add65ce6761154ce82fe9df88aa437f54ac66774d4347412286f9",
-    "bytes": 18304,
-    "line_count": 170,
+    "sha256": "19c447e87041ca56533b83bb399a8c7bc0bf66c5e3be00b563a37610c2b69a01",
+    "bytes": 18385,
+    "line_count": 168,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -578,83 +578,78 @@
     },
     {
       "id": "b000077",
-      "kind": "table",
       "start_line": 144,
-      "end_line": 150,
-      "raw": "| 플랫폼 | 파일 | 시리얼 |\n|---|---|---|\n| macOS/Linux | 네이티브 POSIX 일반 파일 | termios/poll, OS 접근 권한 필요 |\n| Windows | 네이티브 Win32 파일 | COM 장치·통신 설정 |\n| Android | 앱이 접근 가능한 NDK 파일 | 접근 가능한 POSIX tty만 해당. USB Host Java 브리지 없음 |\n| iOS | 앱이 접근 가능한 POSIX 파일 | unsupported. ExternalAccessory/CoreBluetooth 브리지 없음 |\n| WASM | Emscripten 가상 파일시스템 | unsupported. WebSerial/WebUSB 권한·브리지 없음 |\n",
-      "columns": [
-        "플랫폼",
-        "파일",
-        "시리얼"
-      ],
-      "rows": [
-        [
-          "macOS/Linux",
-          "네이티브 POSIX 일반 파일",
-          "termios/poll, OS 접근 권한 필요"
-        ],
-        [
-          "Windows",
-          "네이티브 Win32 파일",
-          "COM 장치·통신 설정"
-        ],
-        [
-          "Android",
-          "앱이 접근 가능한 NDK 파일",
-          "접근 가능한 POSIX tty만 해당. USB Host Java 브리지 없음"
-        ],
-        [
-          "iOS",
-          "앱이 접근 가능한 POSIX 파일",
-          "unsupported. ExternalAccessory/CoreBluetooth 브리지 없음"
-        ],
-        [
-          "WASM",
-          "Emscripten 가상 파일시스템",
-          "unsupported. WebSerial/WebUSB 권한·브리지 없음"
-        ]
+      "end_line": 148,
+      "raw": "- 플랫폼: macOS/Linux; 파일: 네이티브 POSIX 일반 파일; 시리얼: termios/poll, OS 접근 권한 필요\n- 플랫폼: Windows; 파일: 네이티브 Win32 파일; 시리얼: COM 장치·통신 설정\n- 플랫폼: Android; 파일: 앱이 접근 가능한 NDK 파일; 시리얼: 접근 가능한 POSIX tty만 해당. USB Host Java 브리지 없음\n- 플랫폼: iOS; 파일: 앱이 접근 가능한 POSIX 파일; 시리얼: unsupported. ExternalAccessory/CoreBluetooth 브리지 없음\n- 플랫폼: WASM; 파일: Emscripten 가상 파일시스템; 시리얼: unsupported. WebSerial/WebUSB 권한·브리지 없음\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "플랫폼: macOS/Linux; 파일: 네이티브 POSIX 일반 파일; 시리얼: termios/poll, OS 접근 권한 필요",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "플랫폼: Windows; 파일: 네이티브 Win32 파일; 시리얼: COM 장치·통신 설정",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "플랫폼: Android; 파일: 앱이 접근 가능한 NDK 파일; 시리얼: 접근 가능한 POSIX tty만 해당. USB Host Java 브리지 없음",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "플랫폼: iOS; 파일: 앱이 접근 가능한 POSIX 파일; 시리얼: unsupported. ExternalAccessory/CoreBluetooth 브리지 없음",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "플랫폼: WASM; 파일: Emscripten 가상 파일시스템; 시리얼: unsupported. WebSerial/WebUSB 권한·브리지 없음",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000078",
+      "kind": "blank",
+      "start_line": 149,
+      "end_line": 149,
+      "raw": "\n"
+    },
+    {
+      "id": "b000079",
+      "kind": "paragraph",
+      "start_line": 150,
+      "end_line": 150,
+      "raw": "platform_capabilities()는 컴파일된 백엔드 지원 범위이며 Channel::capabilities()는 해당 채널의 기능이다. WASM은 backend=wasm_virtual을 반환한다. 가상 파일 성공을 물리 저장장치 접근으로 간주하지 않는다. 영속 저장은 별도 호스트 마운트/동기화 구성이 필요하다. 브라우저 pthread 구성은 기존 COOP/COEP 계약을 따른다.\n"
+    },
+    {
+      "id": "b000080",
       "kind": "blank",
       "start_line": 151,
       "end_line": 151,
       "raw": "\n"
     },
     {
-      "id": "b000079",
+      "id": "b000081",
       "kind": "paragraph",
       "start_line": 152,
       "end_line": 152,
-      "raw": "platform_capabilities()는 컴파일된 백엔드 지원 범위이며 Channel::capabilities()는 해당 채널의 기능이다. WASM은 backend=wasm_virtual을 반환한다. 가상 파일 성공을 물리 저장장치 접근으로 간주하지 않는다. 영속 저장은 별도 호스트 마운트/동기화 구성이 필요하다. 브라우저 pthread 구성은 기존 COOP/COEP 계약을 따른다.\n"
+      "raw": "구현 근거: [POSIX termios](https://man7.org/linux/man-pages/man3/termios.3.html), [poll](https://man7.org/linux/man-pages/man2/poll.2.html), [Windows COMMTIMEOUTS](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-commtimeouts). 실제 검증 범위는 [검증 기록](validation.md)에 구분한다.\n"
     },
     {
-      "id": "b000080",
+      "id": "b000082",
       "kind": "blank",
       "start_line": 153,
       "end_line": 153,
       "raw": "\n"
     },
     {
-      "id": "b000081",
-      "kind": "paragraph",
-      "start_line": 154,
-      "end_line": 154,
-      "raw": "구현 근거: [POSIX termios](https://man7.org/linux/man-pages/man3/termios.3.html), [poll](https://man7.org/linux/man-pages/man2/poll.2.html), [Windows COMMTIMEOUTS](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-commtimeouts). 실제 검증 범위는 [검증 기록](validation.md)에 구분한다.\n"
-    },
-    {
-      "id": "b000082",
-      "kind": "blank",
-      "start_line": 155,
-      "end_line": 155,
-      "raw": "\n"
-    },
-    {
       "id": "b000083",
       "kind": "heading",
-      "start_line": 156,
-      "end_line": 156,
+      "start_line": 154,
+      "end_line": 154,
       "raw": "## Native device families (0.6.0)\n",
       "level": 2,
       "title": "Native device families (0.6.0)"
@@ -662,29 +657,29 @@
     {
       "id": "b000084",
       "kind": "blank",
-      "start_line": 157,
-      "end_line": 157,
+      "start_line": 155,
+      "end_line": 155,
       "raw": "\n"
     },
     {
       "id": "b000085",
       "kind": "paragraph",
-      "start_line": 158,
-      "end_line": 158,
+      "start_line": 156,
+      "end_line": 156,
       "raw": "Since Core 0.12, `<iiDeviceMultimedia/IO/Hardware.h>` and `<iiDeviceMultimedia/IO/Protocols.h>` provide device discovery, USB/HID, BLE, PCM and MIDI in an independent peer module. Core retains Channel/AsyncIO; neither package depends on the other. Device types/errors use ii::device and the application owns its poll() driver. See [migration](device-extraction.md) and the [device contract](../../iiDeviceMultimedia/docs/hardware.md).\n"
     },
     {
       "id": "b000086",
       "kind": "blank",
-      "start_line": 159,
-      "end_line": 159,
+      "start_line": 157,
+      "end_line": 157,
       "raw": "\n"
     },
     {
       "id": "b000087",
       "kind": "heading",
-      "start_line": 160,
-      "end_line": 160,
+      "start_line": 158,
+      "end_line": 158,
       "raw": "## Process pipes (0.15.0)\n",
       "level": 2,
       "title": "Process pipes (0.15.0)"
@@ -692,29 +687,29 @@
     {
       "id": "b000088",
       "kind": "blank",
-      "start_line": 161,
-      "end_line": 161,
+      "start_line": 159,
+      "end_line": 159,
       "raw": "\n"
     },
     {
       "id": "b000089",
       "kind": "paragraph",
-      "start_line": 162,
-      "end_line": 166,
+      "start_line": 160,
+      "end_line": 164,
       "raw": "NativePipe adopts existing native pipe endpoints into Channel without weakening\nNativeFile regular-file checks. Process standard pipes use partial nonblocking\ntransfers, readiness/EOF, shared aliases and the same EventLoop read/write\ncontract. See [native process ownership](process.md) for stream modes, native\nbackends, SIGPIPE handling, bounded pumping and owner/tree cancellation.\n"
     },
     {
       "id": "b000090",
       "kind": "blank",
-      "start_line": 167,
-      "end_line": 167,
+      "start_line": 165,
+      "end_line": 165,
       "raw": "\n"
     },
     {
       "id": "b000091",
       "kind": "heading",
-      "start_line": 168,
-      "end_line": 168,
+      "start_line": 166,
+      "end_line": 166,
       "raw": "## Read-only native mappings (0.17)\n",
       "level": 2,
       "title": "Read-only native mappings (0.17)"
@@ -722,15 +717,15 @@
     {
       "id": "b000092",
       "kind": "blank",
-      "start_line": 169,
-      "end_line": 169,
+      "start_line": 167,
+      "end_line": 167,
       "raw": "\n"
     },
     {
       "id": "b000093",
       "kind": "paragraph",
-      "start_line": 170,
-      "end_line": 170,
+      "start_line": 168,
+      "end_line": 168,
       "raw": "IO/MemoryMap.h maps a storage-provided file Channel without creating or reopening it by path. MappedRegion owns the OS view, supports bounded slices and explicit paging hints, and can back immutable resource packs. Closing a Channel does not unmap retained views. The file must remain immutable; OS-backed mapping is unsupported on WASM. See [resources.md](resources.md) for lifetime, paging, error and platform contracts.\n"
     }
   ],
@@ -805,7 +800,7 @@
       "level": 2,
       "title": "Native device families (0.6.0)",
       "anchor": "native-device-families-060",
-      "start_line": 156
+      "start_line": 154
     },
     {
       "block_id": "b000087",
@@ -813,7 +808,7 @@
       "level": 2,
       "title": "Process pipes (0.15.0)",
       "anchor": "process-pipes-0150",
-      "start_line": 160
+      "start_line": 158
     },
     {
       "block_id": "b000091",
@@ -821,7 +816,7 @@
       "level": 2,
       "title": "Read-only native mappings (0.17)",
       "anchor": "read-only-native-mappings-017",
-      "start_line": 168
+      "start_line": 166
     }
   ],
   "indexes": {
@@ -968,14 +963,14 @@
       },
       {
         "block_id": "b000079",
-        "line": 152,
+        "line": 150,
         "text": "platform_capabilities()는 컴파일된 백엔드 지원 범위이며 Channel::capabilities()는 해당 채널의 기능이다. WASM은 backend=wasm_virtual을 반환한다. 가상 파일 성공을 물리 저장장치 접근으로 간주하지 않는다. 영속 저장은 별도 호스트 마운트/동기화 구성이 필요하다. 브라우저 pthread 구성은 기존 COOP/COEP 계약을 따른다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000093",
-        "line": 170,
+        "line": 168,
         "text": "IO/MemoryMap.h maps a storage-provided file Channel without creating or reopening it by path. MappedRegion owns the OS view, supports bounded slices and explicit paging hints, and can back immutable resource packs. Closing a Channel does not unmap retained views. The file must remain immutable; OS-backed mapping is unsupported on WASM. See [resources.md](resources.md) for lifetime, paging, error and platform contracts.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -1009,95 +1004,59 @@
         "label": "POSIX termios",
         "target": "https://man7.org/linux/man-pages/man3/termios.3.html",
         "kind": "external",
-        "line": 154
+        "line": 152
       },
       {
         "block_id": "b000081",
         "label": "poll",
         "target": "https://man7.org/linux/man-pages/man2/poll.2.html",
         "kind": "external",
-        "line": 154
+        "line": 152
       },
       {
         "block_id": "b000081",
         "label": "Windows COMMTIMEOUTS",
         "target": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-commtimeouts",
         "kind": "external",
-        "line": 154
+        "line": 152
       },
       {
         "block_id": "b000081",
         "label": "검증 기록",
         "target": "validation.md",
         "kind": "relative",
-        "line": 154
+        "line": 152
       },
       {
         "block_id": "b000085",
         "label": "migration",
         "target": "device-extraction.md",
         "kind": "relative",
-        "line": 158
+        "line": 156
       },
       {
         "block_id": "b000085",
         "label": "device contract",
         "target": "../../iiDeviceMultimedia/docs/hardware.md",
         "kind": "relative",
-        "line": 158
+        "line": 156
       },
       {
         "block_id": "b000089",
         "label": "native process ownership",
         "target": "process.md",
         "kind": "relative",
-        "line": 165
+        "line": 163
       },
       {
         "block_id": "b000093",
         "label": "resources.md",
         "target": "resources.md",
         "kind": "relative",
-        "line": 170
+        "line": 168
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000077",
-        "columns": [
-          "플랫폼",
-          "파일",
-          "시리얼"
-        ],
-        "rows": [
-          [
-            "macOS/Linux",
-            "네이티브 POSIX 일반 파일",
-            "termios/poll, OS 접근 권한 필요"
-          ],
-          [
-            "Windows",
-            "네이티브 Win32 파일",
-            "COM 장치·통신 설정"
-          ],
-          [
-            "Android",
-            "앱이 접근 가능한 NDK 파일",
-            "접근 가능한 POSIX tty만 해당. USB Host Java 브리지 없음"
-          ],
-          [
-            "iOS",
-            "앱이 접근 가능한 POSIX 파일",
-            "unsupported. ExternalAccessory/CoreBluetooth 브리지 없음"
-          ],
-          [
-            "WASM",
-            "Emscripten 가상 파일시스템",
-            "unsupported. WebSerial/WebUSB 권한·브리지 없음"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

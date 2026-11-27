@@ -28,4 +28,10 @@ with tempfile.TemporaryDirectory(prefix='boundary-policy-',dir=source/'build') a
     try:run(missing)
     except RuntimeError:pass
     else:raise RuntimeError('An incomplete dependency manifest was accepted')
+    run(base)
+    (build/'core-boundary-Debug.txt').write_text('[Runtime]\nQt6::Core\n')
+    verify(fake,build,build/'core-boundary-Release.txt')
+    try:verify(fake,build,build/'core-boundary-Debug.txt')
+    except RuntimeError:pass
+    else:raise RuntimeError('The active configuration bypassed the boundary check')
 print('Core dependency roles: valid composition accepted, invalid boundaries rejected')

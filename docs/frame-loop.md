@@ -36,18 +36,16 @@ reflection registry, global player loop or automatic engine initialization.
 
 ## Stages and prerequisites
 
-| Stage | Frequency | Consumer responsibility |
-| --- | --- | --- |
-| `begin` | Once per frame | Apply frame-local state/start measurements |
-| `input` | Once per frame | Consume input collected by the host |
-| `before_fixed` | Per fixed step | Prepare simulation inputs |
-| `fixed_update` | Per fixed step | Perform a constant-duration update |
-| `after_fixed` | Per fixed step | Consume its results |
-| `update` | Once per frame | App/game variable-time work |
-| `late_update` | Once per frame | Follow-up work after updates |
-| `prepare_present` | Once per frame | Prepare display data |
-| `present` | Once per frame | Call consumer presentation |
-| `end` | Once per frame | Finalize the frame |
+- Stage: `begin`; Frequency: Once per frame; Consumer responsibility: Apply frame-local state/start measurements
+- Stage: `input`; Frequency: Once per frame; Consumer responsibility: Consume input collected by the host
+- Stage: `before_fixed`; Frequency: Per fixed step; Consumer responsibility: Prepare simulation inputs
+- Stage: `fixed_update`; Frequency: Per fixed step; Consumer responsibility: Perform a constant-duration update
+- Stage: `after_fixed`; Frequency: Per fixed step; Consumer responsibility: Consume its results
+- Stage: `update`; Frequency: Once per frame; Consumer responsibility: App/game variable-time work
+- Stage: `late_update`; Frequency: Once per frame; Consumer responsibility: Follow-up work after updates
+- Stage: `prepare_present`; Frequency: Once per frame; Consumer responsibility: Prepare display data
+- Stage: `present`; Frequency: Once per frame; Consumer responsibility: Call consumer presentation
+- Stage: `end`; Frequency: Once per frame; Consumer responsibility: Finalize the frame
 
 Fixed stages form a complete triplet per step and can run zero or several times
 between input and update. `present` neither submits GPU work nor guarantees pixels
@@ -107,12 +105,10 @@ Select `TickClock::unscaled` when UI or input must continue during simulation
 pause. The display host supplies timestamps to `step`; do not also start
 `FrameLoop::run()` or a second periodic frame timer on that loop.
 
-| Work | Contract | Time source |
-| --- | --- | --- |
-| UI animation or variable game update | One eligible callback per host frame | Display host timestamps, through `FrameLoop::step` |
-| Physics or deterministic simulation step | Zero or several constant-duration updates per host frame | `FrameLoopOptions::fixed_step`, bounded catch-up |
-| Debounce, autosave, timeout or periodic service work | Deadline-based dispatch independent of display frames | `EventLoop::at`, `after` or `every` |
-| Frame-bound throttled work | At most one callback per host frame, after the minimum interval | `TickOptions::interval` on its selected clock |
+- Work: UI animation or variable game update; Contract: One eligible callback per host frame; Time source: Display host timestamps, through `FrameLoop::step`
+- Work: Physics or deterministic simulation step; Contract: Zero or several constant-duration updates per host frame; Time source: `FrameLoopOptions::fixed_step`, bounded catch-up
+- Work: Debounce, autosave, timeout or periodic service work; Contract: Deadline-based dispatch independent of display frames; Time source: `EventLoop::at`, `after` or `every`
+- Work: Frame-bound throttled work; Contract: At most one callback per host frame, after the minimum interval; Time source: `TickOptions::interval` on its selected clock
 
 A 16 ms timer nominally requests 62.5 callbacks per second, not 60. A timer
 set to approximately 16.67 ms still does not synchronize with the display.

@@ -163,14 +163,12 @@ build output does not accumulate in Core memory.
 
 ## Platform contract and evidence
 
-| Target | Compiled implementation |
-|---|---|
-| macOS 10.15+ | posix_spawn, child cwd file action, CLOEXEC_DEFAULT, process group, waitid/waitpid |
-| Linux | POSIX spawn when libc exposes child cwd and closefrom file actions (for example glibc 2.34+); otherwise capabilities are false |
-| Windows | CreateProcessW, Unicode environment/cwd, named byte pipes, exact handle whitelist, owned Job Object |
-| Android | Same native POSIX path when NDK API level exposes cwd actions and CLOEXEC_DEFAULT (API 34+); lower configured API reports unsupported |
-| iOS | Process launch and process pipes report unsupported; no interpreter bridge |
-| WASM | Process launch and process pipes report unsupported, including under Node; no host child_process bridge |
+- Target: macOS 10.15+; Compiled implementation: posix_spawn, child cwd file action, CLOEXEC_DEFAULT, process group, waitid/waitpid
+- Target: Linux; Compiled implementation: POSIX spawn when libc exposes child cwd and closefrom file actions (for example glibc 2.34+); otherwise capabilities are false
+- Target: Windows; Compiled implementation: CreateProcessW, Unicode environment/cwd, named byte pipes, exact handle whitelist, owned Job Object
+- Target: Android; Compiled implementation: Same native POSIX path when NDK API level exposes cwd actions and CLOEXEC_DEFAULT (API 34+); lower configured API reports unsupported
+- Target: iOS; Compiled implementation: Process launch and process pipes report unsupported; no interpreter bridge
+- Target: WASM; Compiled implementation: Process launch and process pipes report unsupported, including under Node; no host child_process bridge
 
 Capability is a compiled OS-API contract, not proof that a sandbox/permission
 policy permits a particular executable. Cross-compilation is distinct from

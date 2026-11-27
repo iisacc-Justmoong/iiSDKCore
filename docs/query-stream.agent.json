@@ -10,8 +10,8 @@
   },
   "source": {
     "path": "docs/query-stream.md",
-    "sha256": "a06518d416b199fc597e5cd3f3c74c7c06bb6960dd57fb45a0e8c2e23f9b4ba5",
-    "bytes": 12397,
+    "sha256": "da7f0dcc705bbca5fa597f28cf8ca21b4b84cc6451324027f763b51d898fcca7",
+    "bytes": 12491,
     "line_count": 211,
     "encoding": "utf-8",
     "language": "ko"
@@ -43,7 +43,7 @@
       "kind": "paragraph",
       "start_line": 3,
       "end_line": 7,
-      "raw": "Core 0.18 adds `<iiSDKCore/Runtime/QueryStream.h>` to the Runtime component.\n`QueryStream<Query, Source, Output>` is an instance-owned typed feed for live\napplication/game data. It composes QueryPort, TaskScope and existing executors;\nit creates no threads. Independent subscribers can request different data on\ndifferent receivers, such as a UI panel and a background processor.\n"
+      "raw": "Core 0.18 adds `<iiSDKCore/Runtime/QueryStream.h>` to the Runtime component. QueryStream and LiveStream headers preserve Qt keyword macros when included after Qt headers.\n`QueryStream<Query, Source, Output>` is an instance-owned typed feed for live\napplication/game data. It composes QueryPort, TaskScope and existing executors;\nit creates no threads. Independent subscribers can request different data on\ndifferent receivers, such as a UI panel and a background processor.\n"
     },
     {
       "id": "b000004",

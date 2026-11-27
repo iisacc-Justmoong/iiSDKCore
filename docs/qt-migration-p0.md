@@ -4,13 +4,11 @@ The supplied 0.12 assessment is historical. The existing 0.13 foundation first
 removed the Core -> FileProvider dependency; this implementation preserves that
 direction while completing the assessment's first implementation scope.
 
-| Layer | Implemented contract | Actual consumer |
-|---|---|---|
-| Core Contracts | Owned bytes/values, strict UTF-8, explicit UTF-16/native paths | iiCSMIDI's byte/path API; independent text consumers |
-| Core Runtime | Tracked result/stop/deadline/effects and scoped explicit reply execution | iiCSMIDI::decodeAsync; serial/fixed-thread race tests |
-| iiJson | Bounded UTF-8 JSON grammar, exact integer ranges, explicit DTO codecs | MIDI embedded authorship input validation |
-| FileProvider Native 0.8 | Exclusive complete-file creation, optimistic update, file removal and presentation | MidiFile create/edit/delete |
-| iiCSMIDI 0.3 | Qt-free public types, strict SMF + existing author schemas, optional Async component | Independent base and async package consumers |
+- Layer: Core Contracts; Implemented contract: Owned bytes/values, strict UTF-8, explicit UTF-16/native paths; Actual consumer: iiCSMIDI's byte/path API; independent text consumers
+- Layer: Core Runtime; Implemented contract: Tracked result/stop/deadline/effects and scoped explicit reply execution; Actual consumer: iiCSMIDI::decodeAsync; serial/fixed-thread race tests
+- Layer: iiJson; Implemented contract: Bounded UTF-8 JSON grammar, exact integer ranges, explicit DTO codecs; Actual consumer: MIDI embedded authorship input validation
+- Layer: FileProvider Native 0.8; Implemented contract: Exclusive complete-file creation, optimistic update, file removal and presentation; Actual consumer: MidiFile create/edit/delete
+- Layer: iiCSMIDI 0.3; Implemented contract: Qt-free public types, strict SMF + existing author schemas, optional Async component; Actual consumer: Independent base and async package consumers
 
 iiJson is a codec module above Contracts, not a Core implementation dependency.
 Native remains independent of Core and iiJson; its existing authorship serializer

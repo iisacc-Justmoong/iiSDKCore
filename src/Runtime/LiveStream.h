@@ -22,7 +22,7 @@ template <class T> class LiveStream final {
   using Handler = std::function<void(TimedFrame<T>)>;
   struct State final {
     explicit State(std::size_t capacity, Clock::duration latency)
-        : slots(capacity), lateness(latency) {
+        : entries(capacity), lateness(latency) {
       statistics.capacity = capacity;
     }
     std::optional<TimedFrame<T>>
@@ -34,12 +34,12 @@ template <class T> class LiveStream final {
         bool stale = false;
         {
           std::lock_guard lock(mutex);
-          if (closed || !count || slots[head]->presentation > now)
+          if (closed || !count || entries[head]->presentation > now)
             return {};
           stale =
-              core::Time::elapsed(slots[head]->presentation, now) > lateness;
-          retired.swap(slots[head]);
-          head = (head + 1) % slots.size();
+              core::Time::elapsed(entries[head]->presentation, now) > lateness;
+          retired.swap(entries[head]);
+          head = (head + 1) % entries.size();
           --count;
           statistics.pending = count;
           if (stale)
@@ -52,7 +52,7 @@ template <class T> class LiveStream final {
       }
     }
     std::mutex mutex;
-    std::vector<std::optional<TimedFrame<T>>> slots;
+    std::vector<std::optional<TimedFrame<T>>> entries;
     const Clock::duration lateness;
     std::optional<Clock::time_point> last;
     std::size_t head = 0, count = 0, active = 0;
@@ -94,13 +94,13 @@ public:
         ++state_->statistics.rejected;
         return false;
       }
-      if (state_->count == state_->slots.size()) {
-        retired.swap(state_->slots[state_->head]);
-        state_->head = (state_->head + 1) % state_->slots.size();
+      if (state_->count == state_->entries.size()) {
+        retired.swap(state_->entries[state_->head]);
+        state_->head = (state_->head + 1) % state_->entries.size();
         --state_->count;
         ++state_->statistics.dropped;
       }
-      state_->slots[(state_->head + state_->count) % state_->slots.size()]
+      state_->entries[(state_->head + state_->count) % state_->entries.size()]
           .emplace(TimedFrame<T>{presentation, std::move(value)});
       ++state_->count;
       state_->last = presentation;
@@ -110,7 +110,7 @@ public:
       if (state_->started) {
         sender = state_->sender;
         token = state_->token;
-        presentation = state_->slots[state_->head]->presentation;
+        presentation = state_->entries[state_->head]->presentation;
         wake = true;
       }
     }
@@ -166,7 +166,7 @@ public:
               {
                 std::lock_guard lock(state->mutex);
                 if (!state->closed && state->count) {
-                  next = state->slots[state->head]->presentation;
+                  next = state->entries[state->head]->presentation;
                   sender = state->sender;
                   token = state->token;
                 }
@@ -186,7 +186,7 @@ public:
         state_->token = submitted.token;
         state_->sender = loop.sender();
         state_->started = true;
-        if (state_->count) next = state_->slots[state_->head]->presentation;
+        if (state_->count) next = state_->entries[state_->head]->presentation;
       }
       control.unlock();
       if (next) (void)loop.sender().wake_realtime(submitted.token, *next);
@@ -230,7 +230,7 @@ public:
     Handler handler;
     {
       std::lock_guard lock(state_->mutex);
-      retired.swap(state_->slots);
+      retired.swap(state_->entries);
       state_->handler.swap(handler);
       state_->count = state_->head = 0;
       state_->last.reset();

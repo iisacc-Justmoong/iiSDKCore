@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/implicit-sharing.md",
-    "sha256": "ad639c85fb8939bc660caa60332d0c9f18e735eb12acad509ac62303b3044ef0",
-    "bytes": 8817,
-    "line_count": 79,
+    "sha256": "3e015effd1918f84372dfea7df40b592067136ff469d78b47f5bcf257eac7b27",
+    "bytes": 8886,
+    "line_count": 77,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -84,53 +84,55 @@
     },
     {
       "id": "b000009",
-      "kind": "table",
       "start_line": 9,
-      "end_line": 16,
-      "raw": "| Operation | Contract |\n| --- | --- |\n| Copy constructor | Share the current block, copy revision, create an independent mutation boundary; zero T copies |\n| Copy assignment | Share the source block, retire the destination's old block, advance destination revision; zero T copies |\n| `snapshot()` | Retain immutable const T and its revision; ownership lasts beyond source changes/destruction |\n| `modify(edit)` | Short serialized callback with automatic separation; shared data is copied once before editing |\n| `update(edit)` | Existing optimistic transaction: private copy, callback outside lock, explicit busy conflict if the source changed |\n| Destruction | Release this owner's block; T is destroyed at the last strong owner |\n",
-      "columns": [
-        "Operation",
-        "Contract"
-      ],
-      "rows": [
-        [
-          "Copy constructor",
-          "Share the current block, copy revision, create an independent mutation boundary; zero T copies"
-        ],
-        [
-          "Copy assignment",
-          "Share the source block, retire the destination's old block, advance destination revision; zero T copies"
-        ],
-        [
-          "`snapshot()`",
-          "Retain immutable const T and its revision; ownership lasts beyond source changes/destruction"
-        ],
-        [
-          "`modify(edit)`",
-          "Short serialized callback with automatic separation; shared data is copied once before editing"
-        ],
-        [
-          "`update(edit)`",
-          "Existing optimistic transaction: private copy, callback outside lock, explicit busy conflict if the source changed"
-        ],
-        [
-          "Destruction",
-          "Release this owner's block; T is destroyed at the last strong owner"
-        ]
+      "end_line": 14,
+      "raw": "- Operation: Copy constructor; Contract: Share the current block, copy revision, create an independent mutation boundary; zero T copies\n- Operation: Copy assignment; Contract: Share the source block, retire the destination's old block, advance destination revision; zero T copies\n- Operation: `snapshot()`; Contract: Retain immutable const T and its revision; ownership lasts beyond source changes/destruction\n- Operation: `modify(edit)`; Contract: Short serialized callback with automatic separation; shared data is copied once before editing\n- Operation: `update(edit)`; Contract: Existing optimistic transaction: private copy, callback outside lock, explicit busy conflict if the source changed\n- Operation: Destruction; Contract: Release this owner's block; T is destroyed at the last strong owner\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Operation: Copy constructor; Contract: Share the current block, copy revision, create an independent mutation boundary; zero T copies",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Operation: Copy assignment; Contract: Share the source block, retire the destination's old block, advance destination revision; zero T copies",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Operation: `snapshot()`; Contract: Retain immutable const T and its revision; ownership lasts beyond source changes/destruction",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Operation: `modify(edit)`; Contract: Short serialized callback with automatic separation; shared data is copied once before editing",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Operation: `update(edit)`; Contract: Existing optimistic transaction: private copy, callback outside lock, explicit busy conflict if the source changed",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Operation: Destruction; Contract: Release this owner's block; T is destroyed at the last strong owner",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000010",
       "kind": "blank",
-      "start_line": 17,
-      "end_line": 17,
+      "start_line": 15,
+      "end_line": 15,
       "raw": "\n"
     },
     {
       "id": "b000011",
       "kind": "fenced_code",
-      "start_line": 18,
-      "end_line": 29,
+      "start_line": 16,
+      "end_line": 27,
       "raw": "```cpp\n#include <iiSDKCore/Core/Memory/SharedValue.h>\n#include <vector>\n\nii::core::SharedValue<std::vector<int>> first(std::vector{1, 2, 3});\nauto second = first;                         // payload shared, no vector copy\nauto edited = second.modify([](auto& data) noexcept {\n    data[0] = 9;                             // automatically detach from first\n});\nif (!edited) { /* handle edited.error() */ }\n// first remains {1,2,3}; second is {9,2,3}\n```\n",
       "language": "cpp",
       "code": "#include <iiSDKCore/Core/Memory/SharedValue.h>\n#include <vector>\n\nii::core::SharedValue<std::vector<int>> first(std::vector{1, 2, 3});\nauto second = first;                         // payload shared, no vector copy\nauto edited = second.modify([](auto& data) noexcept {\n    data[0] = 9;                             // automatically detach from first\n});\nif (!edited) { /* handle edited.error() */ }\n// first remains {1,2,3}; second is {9,2,3}\n",
@@ -139,29 +141,29 @@
     {
       "id": "b000012",
       "kind": "blank",
-      "start_line": 30,
-      "end_line": 30,
+      "start_line": 28,
+      "end_line": 28,
       "raw": "\n"
     },
     {
       "id": "b000013",
       "kind": "paragraph",
-      "start_line": 31,
-      "end_line": 31,
+      "start_line": 29,
+      "end_line": 29,
       "raw": "`modify` callbacks return void and borrow mutable T only during the call. Do not retain references, pointers or iterators into that mutable candidate after the callback returns. Read through an owning Snapshot. Each instance serializes modification and protects acquisition of snapshots/copies; separate instances can modify their independent values in parallel.\n"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 32,
-      "end_line": 32,
+      "start_line": 30,
+      "end_line": 30,
       "raw": "\n"
     },
     {
       "id": "b000015",
       "kind": "heading",
-      "start_line": 33,
-      "end_line": 33,
+      "start_line": 31,
+      "end_line": 31,
       "raw": "## Copy avoidance and snapshot publication\n",
       "level": 2,
       "title": "Copy avoidance and snapshot publication"
@@ -169,71 +171,71 @@
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 34,
-      "end_line": 34,
+      "start_line": 32,
+      "end_line": 32,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 35,
-      "end_line": 35,
+      "start_line": 33,
+      "end_line": 33,
       "raw": "`modify` reuses the existing allocation when it has one strong owner, has never been exposed as a public Snapshot, and the callback is statically noexcept. Shared storage is copied before editing. A potentially throwing callback also receives a private candidate, even with one owner, so a failed edit preserves both value and revision.\n"
     },
     {
       "id": "b000018",
+      "kind": "blank",
+      "start_line": 34,
+      "end_line": 34,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "Snapshot publication is sticky on that block. Once `snapshot()` has exposed its `shared_ptr<const T>`, that allocation remains immutable, even if its strong count later falls to one. A later modification creates a new private block, which can again be reused by subsequent noexcept writes until it is shared or published. This conservative rule protects weak aliases. The [C++ shared_ptr observer contract](https://eel.is/c++draft/util.smartptr.shared.obs) does not make use_count()==1 a synchronization or exclusive-access guarantee: a weak pointer may create a new strong owner. The implementation combines the instance gate, a publication marker observed with an atomic read-modify-write, and the count check. It never treats reference counting alone as permission to mutate a published payload.\n"
+    },
+    {
+      "id": "b000020",
       "kind": "blank",
       "start_line": 36,
       "end_line": 36,
       "raw": "\n"
     },
     {
-      "id": "b000019",
+      "id": "b000021",
       "kind": "paragraph",
       "start_line": 37,
       "end_line": 37,
-      "raw": "Snapshot publication is sticky on that block. Once `snapshot()` has exposed its `shared_ptr<const T>`, that allocation remains immutable, even if its strong count later falls to one. A later modification creates a new private block, which can again be reused by subsequent noexcept writes until it is shared or published. This conservative rule protects weak aliases. The [C++ shared_ptr observer contract](https://eel.is/c++draft/util.smartptr.shared.obs) does not make use_count()==1 a synchronization or exclusive-access guarantee: a weak pointer may create a new strong owner. The implementation combines the instance gate, a publication marker observed with an atomic read-modify-write, and the count check. It never treats reference counting alone as permission to mutate a published payload.\n"
+      "raw": "Copying a SharedValue uses a private shared state operation and does not publish a Snapshot. Constructor, copy and assignment do not deep-copy T; payload moves during construction follow T's standard move/copy behavior. Immutable snapshot acquisition does not clone T. Serialization acquires a Snapshot and therefore publishes that allocation too.\n"
     },
     {
-      "id": "b000020",
+      "id": "b000022",
       "kind": "blank",
       "start_line": 38,
       "end_line": 38,
       "raw": "\n"
     },
     {
-      "id": "b000021",
+      "id": "b000023",
       "kind": "paragraph",
       "start_line": 39,
       "end_line": 39,
-      "raw": "Copying a SharedValue uses a private shared state operation and does not publish a Snapshot. Constructor, copy and assignment do not deep-copy T; payload moves during construction follow T's standard move/copy behavior. Immutable snapshot acquisition does not clone T. Serialization acquires a Snapshot and therefore publishes that allocation too.\n"
+      "raw": "Noexcept is a C++ callback contract, not a performance hint. Use potentially throwing callbacks for edits that can fail or allocate; the private candidate provides rollback. T must own its mutable contents or implement appropriate copy semantics: copying T does not recursively clone mutable pointees in an arbitrary shared_ptr, reference_wrapper or raw pointer member. Nested SharedValue members retain their own separation contract.\n"
     },
     {
-      "id": "b000022",
+      "id": "b000024",
       "kind": "blank",
       "start_line": 40,
       "end_line": 40,
       "raw": "\n"
     },
     {
-      "id": "b000023",
-      "kind": "paragraph",
-      "start_line": 41,
-      "end_line": 41,
-      "raw": "Noexcept is a C++ callback contract, not a performance hint. Use potentially throwing callbacks for edits that can fail or allocate; the private candidate provides rollback. T must own its mutable contents or implement appropriate copy semantics: copying T does not recursively clone mutable pointees in an arbitrary shared_ptr, reference_wrapper or raw pointer member. Nested SharedValue members retain their own separation contract.\n"
-    },
-    {
-      "id": "b000024",
-      "kind": "blank",
-      "start_line": 42,
-      "end_line": 42,
-      "raw": "\n"
-    },
-    {
       "id": "b000025",
       "kind": "heading",
-      "start_line": 43,
-      "end_line": 43,
+      "start_line": 41,
+      "end_line": 41,
       "raw": "## Failure, revision and reentry\n",
       "level": 2,
       "title": "Failure, revision and reentry"
@@ -241,71 +243,71 @@
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 44,
-      "end_line": 44,
+      "start_line": 42,
+      "end_line": 42,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "paragraph",
-      "start_line": 45,
-      "end_line": 45,
+      "start_line": 43,
+      "end_line": 43,
       "raw": "A completed `modify` advances revision once. Copy or callback failure returns `failed` with its exception cause, leaves the current payload/revision intact, and releases the candidate. Revision exhaustion returns full without invoking the editor. Assignment still throws overflow_error if the destination revision is exhausted.\n"
     },
     {
       "id": "b000028",
+      "kind": "blank",
+      "start_line": 44,
+      "end_line": 44,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 45,
+      "end_line": 45,
+      "raw": "`update` retains the 0.8/0.9 contract: it can overlap other work and commits only if payload identity and revision still match. A successful `modify` or assignment invalidates an older update. Conflict returns busy; no automatic retry repeats callback side effects. Use modify for short writes and update for lengthy optimistic work.\n"
+    },
+    {
+      "id": "b000030",
       "kind": "blank",
       "start_line": 46,
       "end_line": 46,
       "raw": "\n"
     },
     {
-      "id": "b000029",
+      "id": "b000031",
       "kind": "paragraph",
       "start_line": 47,
       "end_line": 47,
-      "raw": "`update` retains the 0.8/0.9 contract: it can overlap other work and commits only if payload identity and revision still match. A successful `modify` or assignment invalidates an older update. Conflict returns busy; no automatic retry repeats callback side effects. Use modify for short writes and update for lengthy optimistic work.\n"
+      "raw": "A modification callback may only edit the supplied value; it must not recursively observe, copy or assign its owning SharedValue or acquire interdependent owner locks. Recursive modify/update returns busy; recursive snapshot/copy/assignment throws logic_error instead of deadlocking. A throwing callback can catch this error or let modify return failed. Independent callers block until a serialized edit completes. A callback marked noexcept must obey its declared exception contract.\n"
     },
     {
-      "id": "b000030",
+      "id": "b000032",
       "kind": "blank",
       "start_line": 48,
       "end_line": 48,
       "raw": "\n"
     },
     {
-      "id": "b000031",
+      "id": "b000033",
       "kind": "paragraph",
       "start_line": 49,
       "end_line": 49,
-      "raw": "A modification callback may only edit the supplied value; it must not recursively observe, copy or assign its owning SharedValue or acquire interdependent owner locks. Recursive modify/update returns busy; recursive snapshot/copy/assignment throws logic_error instead of deadlocking. A throwing callback can catch this error or let modify return failed. Independent callers block until a serialized edit completes. A callback marked noexcept must obey its declared exception contract.\n"
+      "raw": "Fully constructed rejected candidates and replaced blocks retire after the instance lock is released. Construction-time partial fields unwind according to normal C++ exception rules. An external Snapshot retains its own explicit ownership. Weak references retain no payload after the last strong owner, although the standard control block can live until the last weak reference is released. Destruction requires no simultaneous calls on that same C++ instance.\n"
     },
     {
-      "id": "b000032",
+      "id": "b000034",
       "kind": "blank",
       "start_line": 50,
       "end_line": 50,
       "raw": "\n"
     },
     {
-      "id": "b000033",
-      "kind": "paragraph",
-      "start_line": 51,
-      "end_line": 51,
-      "raw": "Fully constructed rejected candidates and replaced blocks retire after the instance lock is released. Construction-time partial fields unwind according to normal C++ exception rules. An external Snapshot retains its own explicit ownership. Weak references retain no payload after the last strong owner, although the standard control block can live until the last weak reference is released. Destruction requires no simultaneous calls on that same C++ instance.\n"
-    },
-    {
-      "id": "b000034",
-      "kind": "blank",
-      "start_line": 52,
-      "end_line": 52,
-      "raw": "\n"
-    },
-    {
       "id": "b000035",
       "kind": "heading",
-      "start_line": 53,
-      "end_line": 53,
+      "start_line": 51,
+      "end_line": 51,
       "raw": "## Dynamic values, queries and serialization\n",
       "level": 2,
       "title": "Dynamic values, queries and serialization"
@@ -313,57 +315,57 @@
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 54,
-      "end_line": 54,
+      "start_line": 52,
+      "end_line": 52,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 55,
-      "end_line": 55,
+      "start_line": 53,
+      "end_line": 53,
       "raw": "A `DynamicValue` can hold `SharedValue<T>` directly. Copying the any copies the small sharing owner rather than T; modifying the copied owner separates it. Raw standard string/vector values inside any keep their ordinary standard copy semantics. The sharing policy is explicit in the value type; there is no global state or automatic mutation of every std type.\n"
     },
     {
       "id": "b000038",
+      "kind": "blank",
+      "start_line": 54,
+      "end_line": 54,
+      "raw": "\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "paragraph",
+      "start_line": 55,
+      "end_line": 55,
+      "raw": "Typed QueryPort requests/responses can carry SharedValue values. Admission copies the owner, and a receiving edit separates from the sender. Existing TaskScope/port removal destroys owned captures before returning runtime slots. Sharing does not change receiver cancellation, serial ordering or explicit ownership of retained snapshots.\n"
+    },
+    {
+      "id": "b000040",
       "kind": "blank",
       "start_line": 56,
       "end_line": 56,
       "raw": "\n"
     },
     {
-      "id": "b000039",
+      "id": "b000041",
       "kind": "paragraph",
       "start_line": 57,
       "end_line": 57,
-      "raw": "Typed QueryPort requests/responses can carry SharedValue values. Admission copies the owner, and a receiving edit separates from the sender. Existing TaskScope/port removal destroys owned captures before returning runtime slots. Sharing does not change receiver cancellation, serial ordering or explicit ownership of retained snapshots.\n"
+      "raw": "Include `<iiSDKCore/Core/Serialization/SharedValue.h>` to enable `Codec<SharedValue<T>>` when T has a codec. The wire bytes are exactly T's logical data; control blocks, addresses, refcounts, mutexes, publication state and revisions are not persisted. Decoding creates fresh process-local storage at revision zero. Future copies share it normally. The typed payload storage is accounted against the decoder's requested-storage limit; standard control metadata is not an exact heap/RSS measure. For DynamicSerializer, register the SharedValue type under an explicit stable ID, just as other application records.\n"
     },
     {
-      "id": "b000040",
+      "id": "b000042",
       "kind": "blank",
       "start_line": 58,
       "end_line": 58,
       "raw": "\n"
     },
     {
-      "id": "b000041",
-      "kind": "paragraph",
-      "start_line": 59,
-      "end_line": 59,
-      "raw": "Include `<iiSDKCore/Core/Serialization/SharedValue.h>` to enable `Codec<SharedValue<T>>` when T has a codec. The wire bytes are exactly T's logical data; control blocks, addresses, refcounts, mutexes, publication state and revisions are not persisted. Decoding creates fresh process-local storage at revision zero. Future copies share it normally. The typed payload storage is accounted against the decoder's requested-storage limit; standard control metadata is not an exact heap/RSS measure. For DynamicSerializer, register the SharedValue type under an explicit stable ID, just as other application records.\n"
-    },
-    {
-      "id": "b000042",
-      "kind": "blank",
-      "start_line": 60,
-      "end_line": 60,
-      "raw": "\n"
-    },
-    {
       "id": "b000043",
       "kind": "fenced_code",
-      "start_line": 61,
-      "end_line": 69,
+      "start_line": 59,
+      "end_line": 67,
       "raw": "```cpp\n#include <iiSDKCore/Core/Serialization/SharedValue.h>\n\nauto bytes = ii::serialization::serialize(second);\nif (bytes) {\n    auto restored = ii::serialization::deserialize<\n        ii::core::SharedValue<std::vector<int>>>(*bytes);\n}\n```\n",
       "language": "cpp",
       "code": "#include <iiSDKCore/Core/Serialization/SharedValue.h>\n\nauto bytes = ii::serialization::serialize(second);\nif (bytes) {\n    auto restored = ii::serialization::deserialize<\n        ii::core::SharedValue<std::vector<int>>>(*bytes);\n}\n",
@@ -372,29 +374,29 @@
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 70,
-      "end_line": 70,
+      "start_line": 68,
+      "end_line": 68,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "paragraph",
-      "start_line": 71,
-      "end_line": 71,
+      "start_line": 69,
+      "end_line": 69,
       "raw": "The bridge is an optional standard-only header. Core/Memory does not depend on serialization, and the core CBOR parser remains independent of both shared values and Runtime.\n"
     },
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 72,
-      "end_line": 72,
+      "start_line": 70,
+      "end_line": 70,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "heading",
-      "start_line": 73,
-      "end_line": 73,
+      "start_line": 71,
+      "end_line": 71,
       "raw": "## Validation\n",
       "level": 2,
       "title": "Validation"
@@ -402,43 +404,43 @@
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 74,
-      "end_line": 74,
+      "start_line": 72,
+      "end_line": 72,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 75,
-      "end_line": 75,
+      "start_line": 73,
+      "end_line": 73,
       "raw": "[tests/sharing.cpp](../tests/sharing.cpp) verifies zero payload copies for copy/assignment, one copy for a shared write, 1,000 private noexcept writes without payload copying, immutable retained snapshots, weak publication protection, copy/edit exception rollback, reentry rejection, last-owner payload destruction, fresh serialized storage and decode storage limits.\n"
     },
     {
       "id": "b000050",
+      "kind": "blank",
+      "start_line": 74,
+      "end_line": 74,
+      "raw": "\n"
+    },
+    {
+      "id": "b000051",
+      "kind": "paragraph",
+      "start_line": 75,
+      "end_line": 75,
+      "raw": "[tests/sharing_runtime.cpp](../tests/sharing_runtime.cpp) verifies SharedValue inside any and registered dynamic serialization, a 64 KiB query payload with exactly one data copy at receiver modification, weak alias upgrade while a write is paused, 2,000 concurrent serialized counter writes, stale optimistic commit rejection and payload retirement. Actual configuration results are in [validation.md](validation.md). Copy counters describe these tested operations, not a general zero-allocation or throughput claim.\n"
+    },
+    {
+      "id": "b000052",
       "kind": "blank",
       "start_line": 76,
       "end_line": 76,
       "raw": "\n"
     },
     {
-      "id": "b000051",
+      "id": "b000053",
       "kind": "paragraph",
       "start_line": 77,
       "end_line": 77,
-      "raw": "[tests/sharing_runtime.cpp](../tests/sharing_runtime.cpp) verifies SharedValue inside any and registered dynamic serialization, a 64 KiB query payload with exactly one data copy at receiver modification, weak alias upgrade while a write is paused, 2,000 concurrent serialized counter writes, stale optimistic commit rejection and payload retirement. Actual configuration results are in [validation.md](validation.md). Copy counters describe these tested operations, not a general zero-allocation or throughput claim.\n"
-    },
-    {
-      "id": "b000052",
-      "kind": "blank",
-      "start_line": 78,
-      "end_line": 78,
-      "raw": "\n"
-    },
-    {
-      "id": "b000053",
-      "kind": "paragraph",
-      "start_line": 79,
-      "end_line": 79,
       "raw": "The internal storage layout changes in 0.10.0 to distinguish private mutable blocks from published immutable aliases. Rebuild consumers using this header; cross-version binary compatibility of template object layouts is not promised before 1.0.\n"
     }
   ],
@@ -465,7 +467,7 @@
       "level": 2,
       "title": "Copy avoidance and snapshot publication",
       "anchor": "copy-avoidance-and-snapshot-publication",
-      "start_line": 33
+      "start_line": 31
     },
     {
       "block_id": "b000025",
@@ -473,7 +475,7 @@
       "level": 2,
       "title": "Failure, revision and reentry",
       "anchor": "failure-revision-and-reentry",
-      "start_line": 43
+      "start_line": 41
     },
     {
       "block_id": "b000035",
@@ -481,7 +483,7 @@
       "level": 2,
       "title": "Dynamic values, queries and serialization",
       "anchor": "dynamic-values-queries-and-serialization",
-      "start_line": 53
+      "start_line": 51
     },
     {
       "block_id": "b000047",
@@ -489,7 +491,7 @@
       "level": 2,
       "title": "Validation",
       "anchor": "validation",
-      "start_line": 73
+      "start_line": 71
     }
   ],
   "indexes": {
@@ -503,42 +505,42 @@
       },
       {
         "block_id": "b000013",
-        "line": 31,
+        "line": 29,
         "text": "`modify` callbacks return void and borrow mutable T only during the call. Do not retain references, pointers or iterators into that mutable candidate after the callback returns. Read through an owning Snapshot. Each instance serializes modification and protects acquisition of snapshots/copies; separate instances can modify their independent values in parallel.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000017",
-        "line": 35,
+        "line": 33,
         "text": "`modify` reuses the existing allocation when it has one strong owner, has never been exposed as a public Snapshot, and the callback is statically noexcept. Shared storage is copied before editing. A potentially throwing callback also receives a private candidate, even with one owner, so a failed edit preserves both value and revision.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000019",
-        "line": 37,
+        "line": 35,
         "text": "Snapshot publication is sticky on that block. Once `snapshot()` has exposed its `shared_ptr<const T>`, that allocation remains immutable, even if its strong count later falls to one. A later modification creates a new private block, which can again be reused by subsequent noexcept writes until it is shared or published. This conservative rule protects weak aliases. The [C++ shared_ptr observer contract](https://eel.is/c++draft/util.smartptr.shared.obs) does not make use_count()==1 a synchronization or exclusive-access guarantee: a weak pointer may create a new strong owner. The implementation combines the instance gate, a publication marker observed with an atomic read-modify-write, and the count check. It never treats reference counting alone as permission to mutate a published payload.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000021",
-        "line": 39,
+        "line": 37,
         "text": "Copying a SharedValue uses a private shared state operation and does not publish a Snapshot. Constructor, copy and assignment do not deep-copy T; payload moves during construction follow T's standard move/copy behavior. Immutable snapshot acquisition does not clone T. Serialization acquires a Snapshot and therefore publishes that allocation too.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000023",
-        "line": 41,
+        "line": 39,
         "text": "Noexcept is a C++ callback contract, not a performance hint. Use potentially throwing callbacks for edits that can fail or allocate; the private candidate provides rollback. T must own its mutable contents or implement appropriate copy semantics: copying T does not recursively clone mutable pointees in an arbitrary shared_ptr, reference_wrapper or raw pointer member. Nested SharedValue members retain their own separation contract.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000031",
-        "line": 49,
+        "line": 47,
         "text": "A modification callback may only edit the supplied value; it must not recursively observe, copy or assign its owning SharedValue or acquire interdependent owner locks. Recursive modify/update returns busy; recursive snapshot/copy/assignment throws logic_error instead of deadlocking. A throwing callback can catch this error or let modify return failed. Independent callers block until a serialized edit completes. A callback marked noexcept must obey its declared exception contract.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -558,65 +560,31 @@
         "label": "C++ shared_ptr observer contract",
         "target": "https://eel.is/c++draft/util.smartptr.shared.obs",
         "kind": "external",
-        "line": 37
+        "line": 35
       },
       {
         "block_id": "b000049",
         "label": "tests/sharing.cpp",
         "target": "../tests/sharing.cpp",
         "kind": "relative",
-        "line": 75
+        "line": 73
       },
       {
         "block_id": "b000051",
         "label": "tests/sharing_runtime.cpp",
         "target": "../tests/sharing_runtime.cpp",
         "kind": "relative",
-        "line": 77
+        "line": 75
       },
       {
         "block_id": "b000051",
         "label": "validation.md",
         "target": "validation.md",
         "kind": "relative",
-        "line": 77
+        "line": 75
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000009",
-        "columns": [
-          "Operation",
-          "Contract"
-        ],
-        "rows": [
-          [
-            "Copy constructor",
-            "Share the current block, copy revision, create an independent mutation boundary; zero T copies"
-          ],
-          [
-            "Copy assignment",
-            "Share the source block, retire the destination's old block, advance destination revision; zero T copies"
-          ],
-          [
-            "`snapshot()`",
-            "Retain immutable const T and its revision; ownership lasts beyond source changes/destruction"
-          ],
-          [
-            "`modify(edit)`",
-            "Short serialized callback with automatic separation; shared data is copied once before editing"
-          ],
-          [
-            "`update(edit)`",
-            "Existing optimistic transaction: private copy, callback outside lock, explicit busy conflict if the source changed"
-          ],
-          [
-            "Destruction",
-            "Release this owner's block; T is destroyed at the last strong owner"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

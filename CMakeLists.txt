@@ -69,10 +69,16 @@ list(APPEND _runtime_headers Runtime/Future.h Runtime/FutureWatcher.h Runtime/Fu
 list(APPEND _runtime_headers Runtime/ObjectOwner.h Runtime/Session.h)
 list(APPEND _runtime_headers Runtime/TouchInput.h)
 list(APPEND _runtime_headers Runtime/TouchMotion.h)
-# Remove only the generated headers owned by the former Core device API.
-file(REMOVE "${CMAKE_CURRENT_BINARY_DIR}/include/iiSDKCore/IO/AtomicFile.h"
+# Remove former Core device headers, including ones reintroduced between
+# builds. Watch these precise paths so reuse of the boundary stamp stays safe.
+set(_obsolete_core_io_headers "${CMAKE_CURRENT_BINARY_DIR}/include/iiSDKCore/IO/AtomicFile.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/iiSDKCore/IO/Hardware.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/iiSDKCore/IO/Protocols.h")
+file(REMOVE ${_obsolete_core_io_headers})
+file(GLOB _remaining_obsolete_headers CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE ${_obsolete_core_io_headers})
+if(_remaining_obsolete_headers)
+    message(FATAL_ERROR "Unable to remove obsolete generated Core headers: ${_remaining_obsolete_headers}")
+endif()
 include(cmake/Foundations.cmake)
 list(APPEND _runtime_headers ${_foundation_headers})
 foreach(_header IN LISTS _runtime_headers)
@@ -94,6 +100,54 @@ target_sources(iiSDKCore PRIVATE src/Runtime/ChunkQueueC.cpp)
 target_sources(iiSDKCore PRIVATE src/Runtime/ManagedMemory.cpp)
 target_sources(iiSDKCore PRIVATE src/Runtime/MigratingWork.cpp)
 target_sources(iiSDKCore PRIVATE src/Runtime/ResourceControlC.cpp)
+
+# Some standard libraries expose integer charconv before their floating-point
+# overloads, and Apple SDK availability depends on the deployment target.
+function(iisdkcore_check_float_charconv)
+    include(CMakePushCheckState)
+    include(CheckCXXSourceCompiles)
+    cmake_push_check_state(RESET)
+    set(CMAKE_CXX_STANDARD 23)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    string(SHA256 _charconv_context
+        "${CMAKE_CXX_COMPILER};${CMAKE_CXX_COMPILER_VERSION};${CMAKE_CXX_COMPILER_TARGET};${CMAKE_SYSROOT};${CMAKE_OSX_SYSROOT};${CMAKE_OSX_DEPLOYMENT_TARGET};${CMAKE_CXX_FLAGS}")
+    if(NOT "${_charconv_context}" STREQUAL "${IISDKCORE_CHARCONV_CONTEXT}")
+        unset(IISDKCORE_FLOAT_FROM_CHARS CACHE)
+        unset(IISDKCORE_FLOAT_TO_CHARS CACHE)
+        set(IISDKCORE_CHARCONV_CONTEXT "${_charconv_context}" CACHE INTERNAL "Floating charconv probe inputs")
+    endif()
+    if(APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        set(CMAKE_REQUIRED_FLAGS "-Werror=unguarded-availability")
+    endif()
+    check_cxx_source_compiles([=[
+        #include <charconv>
+        int main() {
+            char text[] = "1.25";
+            float a = 0;
+            double b = 0;
+            const auto x = std::from_chars(text, text + 4, a, std::chars_format::general);
+            const auto y = std::from_chars(text, text + 4, b, std::chars_format::general);
+            return int(x.ec) + int(y.ec);
+        }
+    ]=] IISDKCORE_FLOAT_FROM_CHARS)
+    check_cxx_source_compiles([=[
+        #include <charconv>
+        int main() {
+            char text[128];
+            const auto x = std::to_chars(text, text + 128, 1.25f, std::chars_format::general, 9);
+            const auto y = std::to_chars(text, text + 128, 1.25, std::chars_format::general, 17);
+            return int(x.ec) + int(y.ec);
+        }
+    ]=] IISDKCORE_FLOAT_TO_CHARS)
+    cmake_pop_check_state()
+    foreach(_feature IISDKCORE_FLOAT_FROM_CHARS IISDKCORE_FLOAT_TO_CHARS)
+        if(${_feature})
+            target_compile_definitions(iiSDKCore PRIVATE ${_feature}=1)
+        endif()
+    endforeach()
+endfunction()
+iisdkcore_check_float_charconv()
+
 # Spawn only when child-local cwd and descriptor isolation can both be
 # implemented. Older Android/libc and sandboxed targets report unsupported.
 if(UNIX AND NOT EMSCRIPTEN AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
@@ -370,7 +424,8 @@ install(FILES
 install(FILES cmake/iiSDKCoreApplication.cmake src/Runtime/ApplicationEntry.cpp
     src/Runtime/ApplicationEntryArguments.h DESTINATION ${_package_dir})
 
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/core-boundary-$<CONFIG>.txt"
+set(_core_boundary_manifest "${CMAKE_CURRENT_BINARY_DIR}/core-boundary-$<CONFIG>.txt")
+file(GENERATE OUTPUT "${_core_boundary_manifest}"
     CONTENT "[Runtime]\n$<TARGET_PROPERTY:iiSDKCore,LINK_LIBRARIES>\n[RuntimeInterface]\n$<TARGET_PROPERTY:iiSDKCore,INTERFACE_LINK_LIBRARIES>\n[Contracts]\n$<TARGET_PROPERTY:iiSDKCoreContracts,INTERFACE_LINK_LIBRARIES>\n[Values]\n$<TARGET_PROPERTY:iiSDKCoreValues,INTERFACE_LINK_LIBRARIES>\n[Observation]\n$<TARGET_PROPERTY:iiSDKCoreObservation,LINK_LIBRARIES>\n[ObservationInterface]\n$<TARGET_PROPERTY:iiSDKCoreObservation,INTERFACE_LINK_LIBRARIES>\n")
 
 if(BUILD_TESTING AND IISDKCORE_BUILD_CPYTHON)
@@ -399,6 +454,9 @@ if(BUILD_TESTING AND IISDKCORE_BUILD_CPYTHON)
 endif()
 
 if(BUILD_TESTING)
+    add_executable(iiSDKCoreQtKeywordHeadersTests tests/qt_keyword_headers.cpp)
+    target_link_libraries(iiSDKCoreQtKeywordHeadersTests PRIVATE iiSDKCore::Runtime)
+    add_test(NAME iiSDKCore.QtKeywordHeaders COMMAND iiSDKCoreQtKeywordHeadersTests)
     add_executable(iiSDKCoreTouchInputTests tests/touch_input.cpp)
     target_compile_features(iiSDKCoreTouchInputTests PRIVATE cxx_std_23)
     target_link_libraries(iiSDKCoreTouchInputTests PRIVATE iiSDKCore::Contracts)
@@ -481,6 +539,10 @@ if(BUILD_TESTING)
     target_link_libraries(iiSDKCoreLoadRoutingTests PRIVATE iiSDKCore::Runtime)
     add_test(NAME iiSDKCore.LoadRouting COMMAND iiSDKCoreLoadRoutingTests)
     set_tests_properties(iiSDKCore.LoadRouting PROPERTIES TIMEOUT 30)
+    if(NOT EMSCRIPTEN OR IISDKCORE_WASM_THREADS)
+        add_test(NAME iiSDKCore.LoadRouting.Concurrent COMMAND iiSDKCoreLoadRoutingTests concurrent)
+        set_tests_properties(iiSDKCore.LoadRouting.Concurrent PROPERTIES TIMEOUT 30)
+    endif()
     add_executable(iiSDKCoreComputeRouterTests tests/compute_router.cpp)
     target_link_libraries(iiSDKCoreComputeRouterTests PRIVATE iiSDKCore::Runtime)
     add_executable(iiSDKCoreElasticRuntimeTests tests/elastic_runtime.cpp)
@@ -677,6 +739,15 @@ if(BUILD_TESTING)
     target_link_libraries(iiSDKCoreValueTests PRIVATE iiSDKCore::iiSDKCore)
     add_test(NAME iiSDKCore.Value COMMAND iiSDKCoreValueTests)
     set_tests_properties(iiSDKCore.Value PROPERTIES TIMEOUT 30)
+    add_executable(iiSDKCoreValueConversionTests tests/value_conversion.cpp)
+    target_link_libraries(iiSDKCoreValueConversionTests PRIVATE iiSDKCore::Runtime)
+    add_test(NAME iiSDKCore.ValueConversion COMMAND iiSDKCoreValueConversionTests)
+    add_executable(iiSDKCoreValueCompatibilityTests tests/value_conversion.cpp src/Runtime/Value.cpp)
+    target_link_libraries(iiSDKCoreValueCompatibilityTests PRIVATE iiSDKCore::Values)
+    target_compile_definitions(iiSDKCoreValueCompatibilityTests PRIVATE
+        IISDKCORE_FLOAT_FROM_CHARS=0 IISDKCORE_FLOAT_TO_CHARS=0)
+    add_test(NAME iiSDKCore.ValueCompatibility COMMAND iiSDKCoreValueCompatibilityTests)
+    set_tests_properties(iiSDKCore.ValueConversion iiSDKCore.ValueCompatibility PROPERTIES TIMEOUT 20)
     add_executable(iiSDKCoreParallelTests tests/parallel.cpp)
     target_link_libraries(iiSDKCoreParallelTests PRIVATE iiSDKCore::iiSDKCore)
     add_test(NAME iiSDKCore.Parallel COMMAND iiSDKCoreParallelTests)
@@ -699,6 +770,29 @@ if(BUILD_TESTING)
     target_compile_definitions(iiSDKCoreEventIndexTests PRIVATE IISDKCORE_EVENT_INDEX_METRICS=1)
     add_test(NAME iiSDKCore.EventIndex COMMAND iiSDKCoreEventIndexTests)
     set_tests_properties(iiSDKCore.EventIndex PROPERTIES TIMEOUT 20)
+    # Compile the real scheduler with test-local probes. The installed
+    # runtime and its public headers contain no test symbols or counters.
+    add_executable(iiSDKCoreEventSchedulerTests tests/event_loop_scheduler.cpp
+        src/Runtime/EventLoop.cpp src/Runtime/EventLoopIndex.cpp src/Runtime/FrameLoop.cpp
+        src/Runtime/Thread.cpp src/Graph/DependencyGraph.cpp src/IO/Channel.cpp)
+    target_compile_features(iiSDKCoreEventSchedulerTests PRIVATE cxx_std_23)
+    target_compile_definitions(iiSDKCoreEventSchedulerTests PRIVATE IISDKCORE_EVENT_LOOP_TEST_HOOKS=1)
+    target_link_libraries(iiSDKCoreEventSchedulerTests PRIVATE iiSDKCore::Contracts Threads::Threads)
+    if(EMSCRIPTEN)
+        target_compile_options(iiSDKCoreEventSchedulerTests PRIVATE -fexperimental-library)
+        if(IISDKCORE_WASM_THREADS)
+            target_compile_options(iiSDKCoreEventSchedulerTests PRIVATE -pthread)
+            target_link_options(iiSDKCoreEventSchedulerTests PRIVATE -pthread)
+        endif()
+    endif()
+    set(_scheduler_cases frame-state dispatch stop-locks stop-retirement io-lifecycle io-admission io-retry)
+    if(NOT EMSCRIPTEN OR IISDKCORE_WASM_THREADS)
+        list(APPEND _scheduler_cases stop-io)
+    endif()
+    foreach(_case IN LISTS _scheduler_cases)
+        add_test(NAME iiSDKCore.EventScheduler.${_case} COMMAND iiSDKCoreEventSchedulerTests ${_case})
+        set_tests_properties(iiSDKCore.EventScheduler.${_case} PROPERTIES TIMEOUT 10)
+    endforeach()
     add_executable(iiSDKCoreQueryTests tests/query.cpp)
     target_link_libraries(iiSDKCoreQueryTests PRIVATE iiSDKCore::iiSDKCore)
     add_test(NAME iiSDKCore.Query COMMAND iiSDKCoreQueryTests)
@@ -719,10 +813,13 @@ if(BUILD_TESTING)
     target_link_libraries(iiSDKCorePropertiesTests PRIVATE iiSDKCore::iiSDKCore)
     add_test(NAME iiSDKCore.Properties COMMAND iiSDKCorePropertiesTests)
     set_tests_properties(iiSDKCore.Properties PROPERTIES TIMEOUT 20)
-    # Native allocation instrumentation; WASM malloc is managed by its host runtime.
+    # Keep ticket and scope allocations in the instrumented executable
+    # even when a shared runtime uses a separately linked allocator.
+    add_executable(iiSDKCoreReuseTests tests/reuse.cpp src/Runtime/LoadBalancer.cpp src/Runtime/TaskScope.cpp)
+    target_link_libraries(iiSDKCoreReuseTests PRIVATE iiSDKCore::iiSDKCore)
+    add_test(NAME iiSDKCore.Reuse.Tickets COMMAND iiSDKCoreReuseTests tickets)
+    set_tests_properties(iiSDKCore.Reuse.Tickets PROPERTIES TIMEOUT 20)
     if(NOT EMSCRIPTEN)
-        add_executable(iiSDKCoreReuseTests tests/reuse.cpp)
-        target_link_libraries(iiSDKCoreReuseTests PRIVATE iiSDKCore::iiSDKCore)
         add_test(NAME iiSDKCore.Reuse COMMAND iiSDKCoreReuseTests)
         set_tests_properties(iiSDKCore.Reuse PROPERTIES TIMEOUT 20)
     else()
@@ -860,7 +957,7 @@ if(EMSCRIPTEN AND IISDKCORE_WASM_THREADS)
         set(IISDKCORE_BROWSER_CONTRACT_SCRIPT "iiSDKCoreIOTests.js")
         configure_file(tests/thread-browser.html "${CMAKE_CURRENT_BINARY_DIR}/io-browser.html" @ONLY)
     endif()
-    foreach(_worker_program iiSDKCoreFutureTests iiSDKCoreConcurrentTests iiSDKCoreConcurrentExample iiSDKCoreLoadBalancerTests iiSDKCoreLoadBalancerExample iiSDKCoreLoadRoutingTests iiSDKCoreLoadRoutingExample iiSDKCoreComputeRouterTests iiSDKCoreComputeRouterExample iiSDKCoreQueryStreamTests iiSDKCoreQueryStreamExample iiSDKCoreHostLoopTests iiSDKCoreOperationTests iiSDKCoreFrameLoopTests iiSDKCoreSharingRuntimeTests iiSDKCoreSerializationExample iiSDKCoreDynamicSerializationTests iiSDKCoreModernTests iiSDKCorePluginTests iiSDKCoreRealtimeTests iiSDKCoreLoopIOTests iiSDKCoreCleanupTests iiSDKCoreFoundationsTests iiSDKCoreFoundationsExample iiSDKCoreIOTests iiSDKCoreValueTests iiSDKCoreParallelTests iiSDKCoreParallelExample iiSDKCoreThreadTests iiSDKCoreRuntimeTests iiSDKCoreQueryTests iiSDKCoreQueryValueTests iiSDKCoreThreadExample)
+    foreach(_worker_program iiSDKCoreFutureTests iiSDKCoreConcurrentTests iiSDKCoreConcurrentExample iiSDKCoreLoadBalancerTests iiSDKCoreLoadBalancerExample iiSDKCoreLoadRoutingTests iiSDKCoreLoadRoutingExample iiSDKCoreComputeRouterTests iiSDKCoreComputeRouterExample iiSDKCoreQueryStreamTests iiSDKCoreQueryStreamExample iiSDKCoreHostLoopTests iiSDKCoreOperationTests iiSDKCoreFrameLoopTests iiSDKCoreSharingRuntimeTests iiSDKCoreSerializationExample iiSDKCoreDynamicSerializationTests iiSDKCoreModernTests iiSDKCorePluginTests iiSDKCoreRealtimeTests iiSDKCoreLoopIOTests iiSDKCoreCleanupTests iiSDKCoreFoundationsTests iiSDKCoreFoundationsExample iiSDKCoreIOTests iiSDKCoreValueTests iiSDKCoreParallelTests iiSDKCoreParallelExample iiSDKCoreThreadTests iiSDKCoreRuntimeTests iiSDKCoreQueryTests iiSDKCoreQueryValueTests iiSDKCoreThreadExample iiSDKCoreChunkQueueTests iiSDKCoreEventSchedulerTests)
         if(TARGET ${_worker_program})
             target_link_options(${_worker_program} PRIVATE
                 "-sPROXY_TO_PTHREAD=1" "-sPTHREAD_POOL_SIZE=16" "-sEXIT_RUNTIME=1"
@@ -872,17 +969,56 @@ endif()
 # Always enforce architecture, including release builds with tests disabled.
 iisdkcore_enforce_architecture()
 
-# The foundation boundary is mandatory even when tests/examples are disabled.
-add_custom_target(iiSDKCoreFoundationBoundary ALL
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/core_boundary.py"
+# A successful configuration-specific check stays fresh until a scanned file
+# or the link graph changes. The inventory also invalidates removals/renames.
+file(GLOB_RECURSE _core_boundary_sources CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h" "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.mm")
+set(_core_boundary_inventory "${CMAKE_CURRENT_BINARY_DIR}/core-boundary.sources")
+file(GENERATE OUTPUT "${_core_boundary_inventory}" CONTENT "$<JOIN:${_core_boundary_sources},\n>\n")
+set(_core_boundary_script "${CMAKE_CURRENT_SOURCE_DIR}/tests/core_boundary.py")
+set(_core_boundary_stamp "${CMAKE_CURRENT_BINARY_DIR}/core-boundary-$<CONFIG>.stamp")
+add_custom_command(OUTPUT "${_core_boundary_stamp}"
+    COMMAND "${Python3_EXECUTABLE}" "${_core_boundary_script}"
         --source "${CMAKE_CURRENT_SOURCE_DIR}" --build "${CMAKE_CURRENT_BINARY_DIR}"
+        --manifest "${_core_boundary_manifest}"
+    COMMAND "${CMAKE_COMMAND}" -E touch "${_core_boundary_stamp}"
+    DEPENDS "${_core_boundary_script}" "${_core_boundary_manifest}" "${_core_boundary_inventory}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/iiSDKCoreConfig.cmake.in" ${_core_boundary_sources}
     VERBATIM COMMENT "Enforcing a feature-independent Core")
+add_custom_target(iiSDKCoreFoundationBoundary ALL DEPENDS "${_core_boundary_stamp}")
 add_dependencies(iiSDKCore iiSDKCoreFoundationBoundary)
 add_dependencies(iiSDKCoreObservation iiSDKCoreFoundationBoundary)
 if(BUILD_TESTING)
     add_test(NAME iiSDKCore.FoundationBoundary COMMAND "${Python3_EXECUTABLE}"
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests/core_boundary.py" --source "${CMAKE_CURRENT_SOURCE_DIR}" --build "${CMAKE_CURRENT_BINARY_DIR}")
+        "${_core_boundary_script}" --source "${CMAKE_CURRENT_SOURCE_DIR}"
+        --build "${CMAKE_CURRENT_BINARY_DIR}" --manifest "${_core_boundary_manifest}")
     add_test(NAME iiSDKCore.FoundationBoundaryPolicy COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/core_boundary_policy.py")
+    if(NOT CMAKE_CROSSCOMPILING OR CMAKE_TOOLCHAIN_FILE)
+        set(_boundary_generator_flags)
+        if(CMAKE_GENERATOR_PLATFORM)
+            list(APPEND _boundary_generator_flags -A "${CMAKE_GENERATOR_PLATFORM}")
+        endif()
+        if(CMAKE_GENERATOR_TOOLSET)
+            list(APPEND _boundary_generator_flags -T "${CMAKE_GENERATOR_TOOLSET}")
+        endif()
+        if(CMAKE_TOOLCHAIN_FILE)
+            list(APPEND _boundary_generator_flags "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}")
+        endif()
+        if(EMSCRIPTEN)
+            list(APPEND _boundary_generator_flags "-DIISDKCORE_WASM_THREADS=${IISDKCORE_WASM_THREADS}"
+                "-DIISDKCORE_DYNAMIC_MOBILE=${IISDKCORE_DYNAMIC_MOBILE}")
+        endif()
+        add_test(NAME iiSDKCore.FoundationBoundaryIncremental COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/core_boundary_incremental.py"
+            --cmake "${CMAKE_COMMAND}" --generator "${CMAKE_GENERATOR}"
+            --build "${CMAKE_CURRENT_BINARY_DIR}" -- ${_boundary_generator_flags})
+        set_tests_properties(iiSDKCore.FoundationBoundaryIncremental PROPERTIES TIMEOUT 120)
+        if(CMAKE_CROSSCOMPILING)
+            # The isolated fixture repeats target-toolchain configuration checks.
+            set_tests_properties(iiSDKCore.FoundationBoundaryIncremental PROPERTIES TIMEOUT 300)
+        endif()
+    endif()
 endif()
 install(FILES README.md DESTINATION ${CMAKE_INSTALL_DATADIR}/iiSDKCore)
 install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiSDKCore/docs)

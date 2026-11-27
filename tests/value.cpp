@@ -68,6 +68,20 @@ int run_tests() {
     check(value_cast<double>(DynamicValue{std::string("0e9999")}) == 0.0, "zero exponent boundary");
     check(value_cast<std::string>(DynamicValue{42}) == "42", "numeric formatting");
     check(value_cast<std::string>(DynamicValue{true}) == "true", "boolean formatting");
+    check(value_cast<std::string>(DynamicValue{static_cast<unsigned char>(255)}) == "255",
+          "narrow unsigned integers retain their numeric representation");
+    check(value_cast<int>(DynamicValue{std::numeric_limits<char>::min()}) == std::numeric_limits<char>::min(),
+          "plain char retains the platform's signedness");
+    check(value_cast<std::string>(DynamicValue{std::numeric_limits<std::int64_t>::min()}) == "-9223372036854775808",
+          "the signed source retains its full precision");
+    check(std::signbit(value_cast<float>(DynamicValue{std::string("-0e9999")}).value()), "negative zero with a large exponent");
+    check(value_cast<float>(DynamicValue{std::string(".5")}) == 0.5f &&
+          value_cast<double>(DynamicValue{std::string("1.")}) == 1.0, "decimal point grammar");
+    for (float number : {0.1f, -0.0f, std::numeric_limits<float>::max(), std::numeric_limits<float>::denorm_min()}) {
+        const auto formatted = value_cast<std::string>(DynamicValue{number}).value();
+        const auto parsed = value_cast<float>(DynamicValue{formatted}).value();
+        check(parsed == number && std::signbit(parsed) == std::signbit(number), "float text roundtrip");
+    }
     for (double number : {0.1, -0.0, std::numeric_limits<double>::max(), std::numeric_limits<double>::denorm_min()}) {
         auto formatted = value_cast<std::string>(DynamicValue{number}).value();
         auto parsed = value_cast<double>(DynamicValue{formatted}).value();

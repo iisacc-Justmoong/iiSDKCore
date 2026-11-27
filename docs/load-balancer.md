@@ -152,14 +152,12 @@ Core의 Qt/상위 모듈 경계와 공개 final/단일 상속 정책 검사도 �
 
 ### 2026-10-21 검증 기록
 
-| 검증 범위 | 결과 |
-|---|---|
-| macOS arm64 Release 전체 빌드·CTest | 45/45 통과 |
-| 임시 설치 패키지의 Qt 검색 비활성 소비자 | 21/21 통과 |
-| 기본 `~/.local/SDK/iiSDKCore` 설치본 소비자 | 21/21 통과 |
-| Debug ThreadSanitizer 로드 밸런서 계약 | 1/1 통과, 데이터 경합 보고 없음 |
-| WASM pthread 빌드·Node 실행 | 계약과 예제 2/2 통과 |
-| 변경한 구현의 C++23 엄격 경고 검사 | `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과 |
+- 검증 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 45/45 통과
+- 검증 범위: 임시 설치 패키지의 Qt 검색 비활성 소비자; 결과: 21/21 통과
+- 검증 범위: 기본 `~/.local/SDK/iiSDKCore` 설치본 소비자; 결과: 21/21 통과
+- 검증 범위: Debug ThreadSanitizer 로드 밸런서 계약; 결과: 1/1 통과, 데이터 경합 보고 없음
+- 검증 범위: WASM pthread 빌드·Node 실행; 결과: 계약과 예제 2/2 통과
+- 검증 범위: 변경한 구현의 C++23 엄격 경고 검사; 결과: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과
 
 기본 설치본 예제에서 `native load balancing complete: jobs=12 sum=650`을 확인했다.
 dyld 기록으로 실제 기본 SDK 라이브러리를 불러왔는지 확인했고, 빌드·임시 설치·기본

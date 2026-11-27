@@ -155,16 +155,14 @@ GPU-format choice, lossy processing or hidden fallback is performed.
 All integers are unsigned 64-bit little endian. Header size is 64 bytes, entry
 size 48 bytes; the pack base and every payload offset are 64-byte aligned.
 
-| Header offset | Meaning |
-|---|---|
-| 0 | Eight bytes: IIRPACK followed by NUL |
-| 8 | Version 1; high 32 flag bits are zero |
-| 16 | Total byte extent |
-| 24 | Entry count |
-| 32 | Name table start, exactly 64 + count * 48 |
-| 40 | Payload start / metadata extent, rounded to 64 |
-| 48 | FNV-1a 64 metadata fingerprint, excluding bytes 48..55 |
-| 56 | Reserved zero |
+- Header offset: 0; Meaning: Eight bytes: IIRPACK followed by NUL
+- Header offset: 8; Meaning: Version 1; high 32 flag bits are zero
+- Header offset: 16; Meaning: Total byte extent
+- Header offset: 24; Meaning: Entry count
+- Header offset: 32; Meaning: Name table start, exactly 64 + count * 48
+- Header offset: 40; Meaning: Payload start / metadata extent, rounded to 64
+- Header offset: 48; Meaning: FNV-1a 64 metadata fingerprint, excluding bytes 48..55
+- Header offset: 56; Meaning: Reserved zero
 
 Each entry contains name offset/length, payload offset/length, content FNV-1a 64
 and reserved zero. Names are contiguous and lexicographically sorted; payloads

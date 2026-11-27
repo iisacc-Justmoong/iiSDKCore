@@ -4,6 +4,7 @@
 #include <iiSDKCore/Runtime/Operation.h>
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <condition_variable>
 #include <iostream>
 #include <limits>
@@ -51,6 +52,36 @@ void routing_and_limits() {
     check(balancer.submit([]{}, {.units=0}).error==SubmitError::invalid,"zero cost rejected");
     check(balancer.post([]{},static_cast<Priority>(90)).error==SubmitError::invalid,"invalid priority rejected");
     check(!balancer.add_target(small,{.capacity=0}),"invalid target capacity rejected");
+}
+
+void weighted_affinity_survives_target_reuse() {
+    EventLoop executor;
+    LoadBalancer balance({.max_targets=24,.policy=BalancePolicy::flow_hash});
+    const auto small=balance.add_target(executor,{.capacity=1}).value();
+    const auto large=balance.add_target(executor,{.capacity=7}).value();
+    const auto hash=[](std::uint64_t value) {
+        value=(value^(value>>30))*0xbf58476d1ce4e5b9ULL;
+        value=(value^(value>>27))*0x94d049bb133111ebULL;
+        return value^(value>>31);
+    };
+    const auto score=[&](LoadTarget target,std::uint64_t key,std::size_t capacity) {
+        const auto uniform=(static_cast<long double>(hash(key^hash(target.id))>>11)+1.0L)/9007199254740993.0L;
+        return -std::log(uniform)/capacity;
+    };
+    for (std::uint64_t key=0;key<128;++key) {
+        auto lease=balance.acquire({.affinity=key}).value();
+        check(lease.target()==(score(large,key,7)<score(small,key,1)?large:small),
+              "affinity preserves the weighted rendezvous mapping");
+        lease.complete();
+    }
+    check(bool(balance.remove_target(large)), "remove the large affinity target");
+    const auto replacement=balance.add_target(executor,{.capacity=7}).value();
+    const std::array stale_candidates{large};
+    const std::array current_candidates{replacement};
+    check(!balance.acquire({.affinity=42},stale_candidates), "stale affinity candidates cannot select a reused target slot");
+    auto lease=balance.acquire({.affinity=42},current_candidates).value();
+    check(lease.target()==replacement, "the replacement gets the new affinity identity");
+    lease.complete();
 }
 
 void health_and_resource_selection() {
@@ -294,7 +325,8 @@ void parallel_drain_and_query() {
 static_assert(TaskExecutor<LoadBalancer>);
 int main() {
     try {
-        routing_and_limits(); health_and_resource_selection(); cancellation_and_retirement();
+        routing_and_limits(); weighted_affinity_survives_target_reuse();
+        health_and_resource_selection(); cancellation_and_retirement();
         rejection_inline_and_failure(); parallel_drain_and_query();
         operation_and_shutdown(); active_removal();
         request_close_races_registration(); cancel_all_before_waiting();

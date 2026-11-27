@@ -44,6 +44,48 @@ void queue_and_tokens() {
     check(loop.every(0ns, [] {}).error == SubmitError::invalid, "zero period rejected");
 }
 
+void stop_retires_queued_generations() {
+    EventLoop loop(96);
+    std::vector<TaskToken> tokens;
+    int retired=0, called=0;
+    bool observed_stop=true;
+    for (int i=0;i<80;++i) {
+        auto capture=std::shared_ptr<int>(new int(i),[&](int* value) {
+            delete value;
+            observed_stop &= loop.state()==LoopState::stopped;
+            observed_stop &= loop.post([]{}).error==SubmitError::stopped;
+            loop.request_stop(); // Retirement can reenter the stopped loop.
+            ++retired;
+        });
+        const auto posted=loop.after(1h,[capture,&called]{++called;});
+        check(bool(posted),"admit a timer before stop");
+        tokens.push_back(posted.token);
+    }
+    loop.suspend();
+    loop.request_stop();
+    for (const auto& token:tokens)
+        check(!token.pending() && !token.cancel() && token.wait(),"stop retires the queued generation");
+    check(observed_stop && retired==80 && called==0 && loop.stats().pending==0,
+          "stop publishes once and destroys all captures outside its mutex");
+}
+
+void one_shot_retirement() {
+    EventLoop loop(2);
+    TaskToken token;
+    bool retired=false, ran=false, next=false;
+    auto capture=std::shared_ptr<int>(new int,[&](int* value) {
+        delete value;
+        retired=ran && token.pending() && !token.cancel();
+        next=bool(loop.post([&]{ next=retired && !token.pending(); }));
+    });
+    const auto posted=loop.post([capture,&ran]{ran=true;});
+    token=posted.token;
+    capture.reset();
+    check(posted && loop.poll(generous)==2 && retired && next,
+          "one-shot resources retire outside the lock before the following dispatch");
+    check(loop.stats().executed==2 && !token.pending(),"completion counts and returns each slot once");
+}
+
 void timers_and_budgets() {
     EventLoop loop;
     int count = 0;
@@ -382,7 +424,7 @@ void threaded_driver() {
 
 int main() {
     try {
-        queue_and_tokens(); timers_and_budgets(); sparse_mixed_priority_reuse(); growing_slot_capacity(); fairness_and_failures(); reactive_selection_changes(); mixed_scheduler_contracts(); stream_contract();
+        queue_and_tokens(); stop_retires_queued_generations(); one_shot_retirement(); timers_and_budgets(); sparse_mixed_priority_reuse(); growing_slot_capacity(); fairness_and_failures(); reactive_selection_changes(); mixed_scheduler_contracts(); stream_contract();
 #if defined(__EMSCRIPTEN__)
         full_wasm_capacity();
 #endif

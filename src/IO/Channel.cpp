@@ -850,10 +850,14 @@ void ReadinessPoller::wake_persistent() noexcept {
     impl.changed.notify_all();
 #endif
 }
-void ReadinessPoller::synchronize() {
+std::uint64_t ReadinessPoller::prepared_epoch() const {
+    auto& impl=*impl_;
+    std::lock_guard lock(impl.mutex);
+    return impl.prepared;
+}
+void ReadinessPoller::synchronize(std::uint64_t epoch) {
     auto& impl=*impl_;
     std::unique_lock lock(impl.mutex);
-    const auto epoch=impl.prepared;
     impl.changed.wait(lock,[&]{return impl.finished>=epoch;});
 }
 } // namespace detail

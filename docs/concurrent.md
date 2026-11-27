@@ -10,18 +10,16 @@ QObject의 동작을 그대로 복제하는 호환 계층은 아니다. 참고 �
 [Qt Concurrent 개요](https://doc.qt.io/qt-6/qtconcurrent-index.html)와
 [promise 실행 모드](https://doc.qt.io/qt-6/qtconcurrentrun.html)이다.
 
-| 요구사항 | iiSDKCore 객체·API |
-|---|---|
-| 풀에서 일반 함수 실행 | `Concurrent::run`, `run_with_priority` |
-| 인수·우선순위 설정 후 실행 | `task`, `TaskBuilder::with_arguments/with_priority/spawn` |
-| 결과와 상태 관찰 | `Future<T>`, `FutureSnapshot`, `result_at/results/get/get_all` |
-| 여러 결과·진행률 보고 | `Promise<T>`, `add_result`, `set_progress_range/set_progress/advance_progress` |
-| 완료·진행률 관찰 | `FutureWatcher<T>` |
-| 여러 계산의 종료 대기 | `FutureSynchronizer<T>` |
-| 입력별 병렬 변환·선별 | `mapped`, `filtered` |
-| 소유 컬렉션의 병렬 수정 | `map`, `filter` |
-| 변환·선별 후 순차 집계 | `mapped_reduced`, `filtered_reduced` |
-| 호출자에서 결과 대기 | 각 컬렉션 API의 `blocking_` 형태, `Future::get/get_all` |
+- 요구사항: 풀에서 일반 함수 실행; iiSDKCore 객체·API: `Concurrent::run`, `run_with_priority`
+- 요구사항: 인수·우선순위 설정 후 실행; iiSDKCore 객체·API: `task`, `TaskBuilder::with_arguments/with_priority/spawn`
+- 요구사항: 결과와 상태 관찰; iiSDKCore 객체·API: `Future<T>`, `FutureSnapshot`, `result_at/results/get/get_all`
+- 요구사항: 여러 결과·진행률 보고; iiSDKCore 객체·API: `Promise<T>`, `add_result`, `set_progress_range/set_progress/advance_progress`
+- 요구사항: 완료·진행률 관찰; iiSDKCore 객체·API: `FutureWatcher<T>`
+- 요구사항: 여러 계산의 종료 대기; iiSDKCore 객체·API: `FutureSynchronizer<T>`
+- 요구사항: 입력별 병렬 변환·선별; iiSDKCore 객체·API: `mapped`, `filtered`
+- 요구사항: 소유 컬렉션의 병렬 수정; iiSDKCore 객체·API: `map`, `filter`
+- 요구사항: 변환·선별 후 순차 집계; iiSDKCore 객체·API: `mapped_reduced`, `filtered_reduced`
+- 요구사항: 호출자에서 결과 대기; iiSDKCore 객체·API: 각 컬렉션 API의 `blocking_` 형태, `Future::get/get_all`
 
 ## 사용 예
 

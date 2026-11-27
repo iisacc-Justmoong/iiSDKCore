@@ -7,6 +7,7 @@
 #include <new>
 #include <span>
 #include <stdexcept>
+#include <system_error>
 #include <vector>
 using namespace ii::runtime;
 struct iisdkcore_chunk_queue final { explicit iisdkcore_chunk_queue(ChunkQueueOptions o):queue(std::move(o)){} ChunkQueue queue; };
@@ -25,7 +26,10 @@ int error(const ii::core::Error& e) {
 }
 template<class F> int protect(F&& f) noexcept {
     try{return f();}catch(const std::bad_alloc&){return IISDKCORE_RESOURCE_OUT_OF_MEMORY;}
-    catch(const std::invalid_argument&){return IISDKCORE_RESOURCE_INVALID;}catch(...){return IISDKCORE_RESOURCE_FAILED;}
+    catch(const std::invalid_argument&){return IISDKCORE_RESOURCE_INVALID;}
+    catch(const std::system_error& e) {
+        return e.code()==std::errc::operation_not_supported ? IISDKCORE_RESOURCE_UNSUPPORTED : IISDKCORE_RESOURCE_FAILED;
+    } catch(...){return IISDKCORE_RESOURCE_FAILED;}
 }
 int status(ii::core::Result<void> value) { return value?IISDKCORE_RESOURCE_OK:error(value.error()); }
 ii::core::Result<void> callback_result(int value) {

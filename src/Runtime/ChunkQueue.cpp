@@ -1,9 +1,11 @@
 #include "ChunkQueue.h"
+#include "Thread.h"
 #include <algorithm>
 #include <condition_variable>
 #include <limits>
 #include <mutex>
 #include <stdexcept>
+#include <system_error>
 #include <thread>
 #include <utility>
 
@@ -13,14 +15,75 @@ struct ChunkTaskState final {
     ChunkWork work;
     ChunkSnapshot view;
     std::stop_source stop;
+    std::condition_variable changed;
+    std::size_t index=0,observers=0;
     bool paused=false,cancelled=false,failed=false,terminal=false;
 };
 struct ChunkQueueState final {
-    explicit ChunkQueueState(ChunkQueueOptions value):options(std::move(value)),slots(options.capacity) {}
+    // A bounded FIFO of slot indices, with one link per slot so pause,
+    // cancellation and exhaustion can unlink a task in constant time.
+    struct Lane final {
+        static constexpr auto none=std::numeric_limits<std::size_t>::max();
+        struct Link final { std::size_t previous=none,next=none; };
+        std::vector<Link> links;
+        std::size_t first=none,last=none,waiters=0;
+        std::condition_variable available;
+        explicit Lane(std::size_t capacity):links(capacity) {}
+        bool empty() const noexcept { return first==none; }
+        bool linked(std::size_t index) const noexcept {
+            return first==index || links[index].previous!=none;
+        }
+        void append(std::size_t index) noexcept {
+            links[index]={last,none};
+            if (empty()) first=index;
+            else links[last].next=index;
+            last=index;
+        }
+        void remove(std::size_t index) noexcept {
+            const auto [previous,next]=links[index];
+            if (previous==none) first=next;
+            else links[previous].next=next;
+            if (next==none) last=previous;
+            else links[next].previous=previous;
+            links[index]={};
+        }
+        // Only a new runnable entry adds work for idle lanes. Reserve enough
+        // wakeups to let them claim the newly available ranges in parallel.
+        void set_runnable(std::size_t index,std::uint64_t items,std::uint64_t per_claim) noexcept {
+            const bool runnable=items!=0;
+            if (runnable==linked(index)) return;
+            if (runnable) {
+                append(index);
+                const auto chunks=1+(items-1)/per_claim;
+                for (auto wakeups=std::min<std::uint64_t>(waiters,chunks);wakeups>0;--wakeups)
+                    available.notify_one();
+            } else remove(index);
+        }
+        // A claim only rotates or removes existing work.
+        void yield_turn(std::size_t index) noexcept {
+            if (linked(index) && index!=last) {
+                remove(index);
+                append(index);
+            }
+        }
+    };
+    explicit ChunkQueueState(ChunkQueueOptions value)
+        :options(std::move(value)),slots(options.capacity),
+         cpu(options.cpu_workers?options.capacity:0),device(options.devices.empty()?0:options.capacity) {
+        // The smallest device transfer limit gives a bound on how many
+        // ranges the device lanes may need to claim from one task.
+        for (const auto& lane:options.devices)
+            min_device_items=std::min(min_device_items,std::uint64_t(lane.group_size)*lane.max_groups);
+        free.reserve(slots.size());
+        for (auto index=slots.size();index>0;--index) free.push_back(index-1);
+    }
     ChunkQueueOptions options;
     std::mutex mutex;
-    std::condition_variable changed;
+    std::condition_variable drained;
     std::vector<std::shared_ptr<ChunkTaskState>> slots;
+    std::vector<std::size_t> free;
+    Lane cpu,device;
+    std::uint64_t min_device_items=std::numeric_limits<std::uint64_t>::max();
     bool closing=false;
 };
 }
@@ -35,6 +98,7 @@ struct CallbackScope final {
     explicit CallbackScope(ChunkQueueState* current):previous(callback_queue) { callback_queue=current; }
     ~CallbackScope() { callback_queue=previous; }
 };
+// Update the public snapshot and lane membership under the queue mutex.
 void update(ChunkQueueState& q,const std::shared_ptr<ChunkTaskState>& task) {
     auto& v=task->view;
     const auto active=v.cpu_active+v.device_active+v.interrupts_active;
@@ -43,13 +107,20 @@ void update(ChunkQueueState& q,const std::shared_ptr<ChunkTaskState>& task) {
     } else if(v.claimed_items==v.total_items && !active) v.phase=ChunkPhase::completed;
     else if(task->paused) v.phase=active?ChunkPhase::pausing:ChunkPhase::paused;
     else v.phase=v.claimed_items?ChunkPhase::running:ChunkPhase::queued;
+    const auto remaining=q.closing || task->paused || task->cancelled || task->failed
+        ? 0 : v.total_items-v.claimed_items;
+    if (task->work.cpu) q.cpu.set_runnable(task->index,remaining,task->work.chunk_items);
+    if (task->work.device)
+        q.device.set_runnable(task->index,remaining,std::min<std::uint64_t>(task->work.chunk_items,q.min_device_items));
     const bool done=v.phase==ChunkPhase::completed || v.phase==ChunkPhase::cancelled || v.phase==ChunkPhase::failed;
     if(done && !task->terminal) {
         task->terminal=true;
-        for(auto& slot:q.slots) if(slot==task) { slot.reset();break; }
+        q.slots[task->index].reset();
+        q.free.push_back(task->index);
+        if (q.closing && q.free.size()==q.slots.size()) q.drained.notify_one();
     }
     ++v.revision;
-    q.changed.notify_all();
+    if (task->observers) task->changed.notify_all();
 }
 core::Error exception_error() {
     try { throw; }
@@ -58,33 +129,20 @@ core::Error exception_error() {
 }
 void run_lane(std::shared_ptr<ChunkQueueState> q,std::optional<std::size_t> device) {
     CallbackScope scope(q.get());
-    std::size_t cursor=0;
+    auto& runnable=device?q->device:q->cpu;
     for(;;) {
         std::shared_ptr<ChunkTaskState> task;
         ChunkRange range;
         ChunkDispatch dispatch;
         {
             std::unique_lock lock(q->mutex);
-            auto available=[&] {
-                if(q->closing)return true;
-                for(const auto& item:q->slots)
-                    if(item && !item->paused && !item->cancelled && !item->failed &&
-                       item->view.claimed_items<item->view.total_items &&
-                       (device?bool(item->work.device):bool(item->work.cpu)))return true;
-                return false;
-            };
-            q->changed.wait(lock,available);
-            if(q->closing)return;
-            for(std::size_t n=0;n<q->slots.size();++n) {
-                const auto i=(cursor+n)%q->slots.size();
-                const auto& candidate=q->slots[i];
-                if(candidate && !candidate->paused && !candidate->cancelled && !candidate->failed &&
-                   candidate->view.claimed_items<candidate->view.total_items &&
-                   (device?bool(candidate->work.device):bool(candidate->work.cpu))) {
-                    task=candidate;cursor=(i+1)%q->slots.size();break;
-                }
+            if (runnable.empty() && !q->closing) {
+                ++runnable.waiters;
+                runnable.available.wait(lock,[&]{return q->closing || !runnable.empty();});
+                --runnable.waiters;
             }
-            if(!task)continue;
+            if(q->closing)return;
+            task=q->slots[runnable.first];
             auto count=std::min<std::uint64_t>(task->work.chunk_items,task->view.total_items-task->view.claimed_items);
             if(device) {
                 const auto lane=q->options.devices[*device];
@@ -97,6 +155,7 @@ void run_lane(std::shared_ptr<ChunkQueueState> q,std::optional<std::size_t> devi
             dispatch.range=range;
             task->view.claimed_items+=count;
             update(*q,task);
+            runnable.yield_turn(task->index);
         }
         core::Result<void> result;
         bool submitted=false;
@@ -150,13 +209,16 @@ struct ChunkQueue::Impl final {
             throw std::invalid_argument("Chunk queue needs bounded capacity, lanes, and interrupt capacity");
         for(const auto& lane:options.devices) if(!lane.group_size || !lane.max_groups)
             throw std::invalid_argument("Device group size and group limit must be positive");
+        if (!Thread::supported())
+            throw std::system_error(std::make_error_code(std::errc::operation_not_supported),
+                                    "Chunk queue requires native or WASM pthread workers");
         state=std::make_shared<ChunkQueueState>(std::move(options));
         try {
             for(std::size_t i=0;i<state->options.cpu_workers;++i)workers.emplace_back(run_lane,state,std::nullopt);
             for(std::size_t i=0;i<state->options.devices.size();++i)workers.emplace_back(run_lane,state,i);
         } catch(...) {
             {std::lock_guard lock(state->mutex);state->closing=true;}
-            state->changed.notify_all();
+            state->cpu.available.notify_all();state->device.available.notify_all();
             for(auto& worker:workers)if(worker.joinable())worker.join();
             throw;
         }
@@ -170,7 +232,11 @@ ChunkSnapshot ChunkTicket::snapshot() const {
 ChunkSnapshot ChunkTicket::wait_for_change(std::uint64_t revision,std::chrono::milliseconds timeout) const {
     if(!queue_ || !task_)return {};
     std::unique_lock lock(queue_->mutex);
-    if(timeout.count()>0)queue_->changed.wait_for(lock,timeout,[&]{return task_->view.revision!=revision;});
+    if(timeout.count()>0 && task_->view.revision==revision) {
+        ++task_->observers;
+        task_->changed.wait_for(lock,timeout,[&]{return task_->view.revision!=revision;});
+        --task_->observers;
+    }
     return task_->view;
 }
 core::Result<void> ChunkTicket::pause() const {
@@ -227,9 +293,11 @@ core::Result<ChunkTicket> ChunkQueue::submit(ChunkWork work) {
     {
         std::lock_guard lock(q->mutex);
         if(q->closing)return failure(ErrorCode::closed,"Chunk queue is closing");
-        auto slot=std::find(q->slots.begin(),q->slots.end(),nullptr);
-        if(slot==q->slots.end())return failure(ErrorCode::full,"Chunk queue capacity exhausted");
-        *slot=task;update(*q,task);
+        if(q->free.empty())return failure(ErrorCode::full,"Chunk queue capacity exhausted");
+        task->index=q->free.back();
+        q->free.pop_back();
+        q->slots[task->index]=task;
+        update(*q,task);
     }
     return ChunkTicket(q,std::move(task));
 }
@@ -242,16 +310,17 @@ core::Result<void> ChunkQueue::close() {
     std::vector<std::shared_ptr<ChunkTaskState>> tasks;
     {
         std::lock_guard lock(q->mutex);
-        q->closing=true;
+        tasks.reserve(q->slots.size()-q->free.size());
         for(auto& task:q->slots)if(task)tasks.push_back(task);
+        q->closing=true;
         for(auto& task:tasks) {task->cancelled=true;update(*q,task);}
-        q->changed.notify_all();
     }
+    q->cpu.available.notify_all();q->device.available.notify_all();
     { CallbackScope callback(q.get());for(auto& task:tasks)task->stop.request_stop(); }
     for(auto& worker:impl_->workers)if(worker.joinable())worker.join();
     {
         std::unique_lock lock(q->mutex);
-        q->changed.wait(lock,[&]{return std::all_of(q->slots.begin(),q->slots.end(),[](const auto& task){return !task;});});
+        q->drained.wait(lock,[&]{return q->free.size()==q->slots.size();});
     }
     impl_->joined=true;return {};
 }

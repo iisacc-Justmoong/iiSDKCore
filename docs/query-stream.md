@@ -1,6 +1,6 @@
 # Selective live data streams
 
-Core 0.18 adds `<iiSDKCore/Runtime/QueryStream.h>` to the Runtime component.
+Core 0.18 adds `<iiSDKCore/Runtime/QueryStream.h>` to the Runtime component. QueryStream and LiveStream headers preserve Qt keyword macros when included after Qt headers.
 `QueryStream<Query, Source, Output>` is an instance-owned typed feed for live
 application/game data. It composes QueryPort, TaskScope and existing executors;
 it creates no threads. Independent subscribers can request different data on

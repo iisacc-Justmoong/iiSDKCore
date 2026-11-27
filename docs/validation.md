@@ -7,10 +7,8 @@
 [프레임 문서](frame-loop.md#frame-cadence-and-timer-deadlines)와
 `tests/frame_loop.cpp::host_cadence_and_display_changes`를 보강했다.
 
-| 검사 | 결과 | `build/` 아래 증거 |
-|---|---|---|
-| macOS ARM64 Release, 앱 수명·프레임·시간·작업자·메모리 재사용 | 13/13 통과 | `frame-cadence-question-tests.xml` |
-| 재배치한 실제 LVRS 색상 갤러리의 Core 패키지로 빌드한 프레임 소비자 | 1/1 통과 | `frame-cadence-consumer/build/tests.xml` |
+- 검사: macOS ARM64 Release, 앱 수명·프레임·시간·작업자·메모리 재사용; 결과: 13/13 통과; `build/` 아래 증거: `frame-cadence-question-tests.xml`
+- 검사: 재배치한 실제 LVRS 색상 갤러리의 Core 패키지로 빌드한 프레임 소비자; 결과: 1/1 통과; `build/` 아래 증거: `frame-cadence-consumer/build/tests.xml`
 
 소비자는 `LVRS/build/native-color-consumer-final/relocated`의 설치 헤더와 동적 라이브러리를
 참조하며 C++23, extensions OFF, `-Wall -Wextra -Wpedantic -Werror`로 컴파일했다.
@@ -35,14 +33,12 @@ FutureSynchronizer, TaskBuilder를 추가했다. 결과·진행률과 협력적 
 Qt·상위 SDK 의존성이나 작업별 스레드를 추가하지 않는다.
 공개 계약과 차이는 [concurrent.md](concurrent.md)에 정의한다.
 
-| 검증 | 최종 결과 | `build/` 아래 증거 |
-|---|---|---|
-| macOS ARM64 Release/shared 전체 회귀·예제 | 48/48 통과 | `concurrent-full-tests.xml` |
-| 새 Future·Concurrent·예제의 ASan + UBSan | 3/3 통과 | `concurrent-validation/asan/build/concurrent-tests.xml` |
-| 같은 기능의 TSan | 3/3 통과 | `concurrent-validation/tsan/build/concurrent-tests.xml` |
-| 경로를 옮긴 shared 설치 패키지의 독립 소비자 | 2/2 통과 | `concurrent-validation/final-package/consumer/build/installed-tests.xml` |
-| Windows x64·Linux ARM64·WASM32 pthread의 테스트·예제 C++23 문법·템플릿 검사 | 9/9 통과 | `concurrent-validation/cross-syntax.json` |
-| 공개 헤더 독립 컴파일·상속 정책·Core 의존성 경계 | 통과 | `concurrent-validation/final-build.log`, 전체 CTest 결과 |
+- 검증: macOS ARM64 Release/shared 전체 회귀·예제; 최종 결과: 48/48 통과; `build/` 아래 증거: `concurrent-full-tests.xml`
+- 검증: 새 Future·Concurrent·예제의 ASan + UBSan; 최종 결과: 3/3 통과; `build/` 아래 증거: `concurrent-validation/asan/build/concurrent-tests.xml`
+- 검증: 같은 기능의 TSan; 최종 결과: 3/3 통과; `build/` 아래 증거: `concurrent-validation/tsan/build/concurrent-tests.xml`
+- 검증: 경로를 옮긴 shared 설치 패키지의 독립 소비자; 최종 결과: 2/2 통과; `build/` 아래 증거: `concurrent-validation/final-package/consumer/build/installed-tests.xml`
+- 검증: Windows x64·Linux ARM64·WASM32 pthread의 테스트·예제 C++23 문법·템플릿 검사; 최종 결과: 9/9 통과; `build/` 아래 증거: `concurrent-validation/cross-syntax.json`
+- 검증: 공개 헤더 독립 컴파일·상속 정책·Core 의존성 경계; 최종 결과: 통과; `build/` 아래 증거: `concurrent-validation/final-build.log`, 전체 CTest 결과
 
 두 테스트는 다중 결과의 순서, 빈 입력, move-only 데이터·관찰 캡처, 실제 네 워커의
 병렬 실행, 함수·mapper·reducer 예외, 진행률 범위, 큐 포화, 실행기 콜백 폐기,
@@ -78,19 +74,17 @@ TaskScope removal and existing executors. Its public C++23 API owns selected
 outputs without copying a whole source. No new thread, global broker, Qt or upper
 SDK dependency is added. The contract is in [query-stream.md](query-stream.md).
 
-| Validation | Result | Evidence below build/ |
-|---|---|---|
-| macOS ARM64 Debug/static full regression and examples | 43/43 passed | query-stream/tests-final.xml |
-| macOS ARM64 Release/shared full regression | 43/43 passed | query-stream-shared/tests-final.xml |
-| ASan + UBSan full Core regression | 43/43 passed | query-stream-asan/tests.xml |
-| TSan QueryStream, QueryPort, cleanup and parallel runtime | 4/4 passed | query-stream-tsan/tests-final.xml |
-| Final example with FIFO producer lane, Debug/Release/ASan | 1/1 each | respective query-stream*/example-final.xml |
-| Copied consumer against relocated shared Runtime/Values package | 19/19 passed | query-stream-package/latest.json identifies verification.json |
-| Independent installed Contracts/text and Values consumers | 2/2 and 3/3 passed | same package run |
-| Copied installed streaming example and full stream contracts | 2/2 passed | same package run, example/build/tests.xml |
-| Six-platform Core -> installed streaming consumer compile/link chain | 6 kits, 30 steps passed | query-stream-matrix/matrix/report.json |
-| Native macOS matrix example and stream contracts | 2/2 passed | query-stream-matrix/matrix/kits/macos/Release/app/build/matrix-tests.xml |
-| Compiled WASM under Node: contracts, example and payload reentry probe | 3 runs passed | query-stream-matrix/wasm-*.log |
+- Validation: macOS ARM64 Debug/static full regression and examples; Result: 43/43 passed; Evidence below build/: query-stream/tests-final.xml
+- Validation: macOS ARM64 Release/shared full regression; Result: 43/43 passed; Evidence below build/: query-stream-shared/tests-final.xml
+- Validation: ASan + UBSan full Core regression; Result: 43/43 passed; Evidence below build/: query-stream-asan/tests.xml
+- Validation: TSan QueryStream, QueryPort, cleanup and parallel runtime; Result: 4/4 passed; Evidence below build/: query-stream-tsan/tests-final.xml
+- Validation: Final example with FIFO producer lane, Debug/Release/ASan; Result: 1/1 each; Evidence below build/: respective query-stream*/example-final.xml
+- Validation: Copied consumer against relocated shared Runtime/Values package; Result: 19/19 passed; Evidence below build/: query-stream-package/latest.json identifies verification.json
+- Validation: Independent installed Contracts/text and Values consumers; Result: 2/2 and 3/3 passed; Evidence below build/: same package run
+- Validation: Copied installed streaming example and full stream contracts; Result: 2/2 passed; Evidence below build/: same package run, example/build/tests.xml
+- Validation: Six-platform Core -> installed streaming consumer compile/link chain; Result: 6 kits, 30 steps passed; Evidence below build/: query-stream-matrix/matrix/report.json
+- Validation: Native macOS matrix example and stream contracts; Result: 2/2 passed; Evidence below build/: query-stream-matrix/matrix/kits/macos/Release/app/build/matrix-tests.xml
+- Validation: Compiled WASM under Node: contracts, example and payload reentry probe; Result: 3 runs passed; Evidence below build/: query-stream-matrix/wasm-*.log
 
 The stream suite exercises per-query filtering and lazy field selection, selected
 zero versus omitted fields, revision replacement and a racing old projection,
@@ -139,19 +133,17 @@ Core implements immutable aligned packs and native read-only Channel mappings.
 Builder 0.2 owns the host compiler/target selection, and FileProvider owns output
 publication. Core still exports only standard/platform dependencies.
 
-| Validation | Result | Evidence below build/ |
-|---|---|---|
-| Native macOS ARM64 Debug/static regression, examples and architecture | 41/41 passed | resources/core-final-tests.xml |
-| Native macOS ARM64 Release/shared regression | 41/41 passed | resources-shared/core-tests.xml |
-| ASan + UBSan Core regression | 41/41 passed | resources-asan/core-tests.xml |
-| TSan Resources, HostLoop and Operation | 3/3 passed | resources-tsan/core-tests.xml |
-| Copied/rebased installed shared Runtime/Values consumer | 18/18 passed | resources-package/latest.json points to the run |
-| Independent installed Contracts/text and Values consumers | 2/2 and 3/3 passed | same run, contracts-consumer and values-consumer XML |
-| Existing native iiGUI host/GPU regression with Core 0.17 | 19/19 passed | ../iiGUI/build/resources-core/tests.xml |
-| Builder host regression including resource compiler/incremental builds | 14/14 passed | ../iiSDKBuilder/build/resources/builder-final-tests.xml |
-| Copied application + relocated shared Core and host tool/module | 1/1 passed; runs with source assets removed | ../iiSDKBuilder/build/resources-consumer/latest.json |
-| Six-platform Core -> HelloResources compilation/install chain | 5 steps per kit passed | ../iiSDKBuilder/build/resources-matrix/matrix/report.json |
-| macOS HelloResources and actual WASM module under Node | Executed successfully | ../iiSDKBuilder/build/resources-matrix/*-execution.log |
+- Validation: Native macOS ARM64 Debug/static regression, examples and architecture; Result: 41/41 passed; Evidence below build/: resources/core-final-tests.xml
+- Validation: Native macOS ARM64 Release/shared regression; Result: 41/41 passed; Evidence below build/: resources-shared/core-tests.xml
+- Validation: ASan + UBSan Core regression; Result: 41/41 passed; Evidence below build/: resources-asan/core-tests.xml
+- Validation: TSan Resources, HostLoop and Operation; Result: 3/3 passed; Evidence below build/: resources-tsan/core-tests.xml
+- Validation: Copied/rebased installed shared Runtime/Values consumer; Result: 18/18 passed; Evidence below build/: resources-package/latest.json points to the run
+- Validation: Independent installed Contracts/text and Values consumers; Result: 2/2 and 3/3 passed; Evidence below build/: same run, contracts-consumer and values-consumer XML
+- Validation: Existing native iiGUI host/GPU regression with Core 0.17; Result: 19/19 passed; Evidence below build/: ../iiGUI/build/resources-core/tests.xml
+- Validation: Builder host regression including resource compiler/incremental builds; Result: 14/14 passed; Evidence below build/: ../iiSDKBuilder/build/resources/builder-final-tests.xml
+- Validation: Copied application + relocated shared Core and host tool/module; Result: 1/1 passed; runs with source assets removed; Evidence below build/: ../iiSDKBuilder/build/resources-consumer/latest.json
+- Validation: Six-platform Core -> HelloResources compilation/install chain; Result: 5 steps per kit passed; Evidence below build/: ../iiSDKBuilder/build/resources-matrix/matrix/report.json
+- Validation: macOS HelloResources and actual WASM module under Node; Result: Executed successfully; Evidence below build/: ../iiSDKBuilder/build/resources-matrix/*-execution.log
 
 The duplicate-payload fixture uses two references to the same 4 MiB content.
 Logical bytes are 8,388,608 and encoded bytes are 4,194,496, including 192 bytes
@@ -194,18 +186,16 @@ font, graphics, Qt, storage or upper SDK package is imported. All builds use
 C++23 with language extensions disabled; independent public-header and mandatory
 inheritance/dependency checks run as part of the build.
 
-| Validation | Result | Evidence below build/ |
-|---|---|---|
-| macOS ARM64 Debug regression, examples and architecture | 40/40 passed | gui-foundation/core-final-tests.xml |
-| Core ASan + UBSan, including HostLoop and native pipe fixture | 40/40 passed | gui-foundation-asan/core-asan-final-tests.xml |
-| TSan: HostLoop, Operation, Runtime, LoopIO and Cleanup | 5/5 passed; no race report | gui-foundation-tsan/core-tsan-tests.xml |
-| Copied installed Runtime/Values consumer after prefix relocation | 17/17 passed | gui-package/latest.json locates its verification report and XML |
-| Installed Contracts/text consumer, Threads/GUI discovery disabled | 2/2 passed | same package run, contracts-consumer/tests.xml |
-| Installed Values-only consumer, no runtime target | 3/3 passed | same package run, values-consumer/tests.xml |
-| Actual macOS iiGUI host, HelloGUI and relocated GUI consumer | 19/19, 1/1 and 1/1 passed | ../iiGUI/build/foundation-verification/macos/ |
-| ASan + UBSan across both Core and iiGUI | 19/19 GUI checks passed | ../iiGUI/build/core-foundation-asan/sanitizer-tests.xml |
-| Windows x64 and Linux ARM64 Core -> iiGUI -> HelloGUI via Builder | Built, installed and linked; relocated consumers compiled | ../iiGUI/build/foundation-verification/{windows,linux}/ |
-| iOS ARM64, Android ARM64/API 34, WASM32 pthread Core | Static-library compilation passed | gui-ios-build.log, gui-android-build.log, gui-wasm-build.log |
+- Validation: macOS ARM64 Debug regression, examples and architecture; Result: 40/40 passed; Evidence below build/: gui-foundation/core-final-tests.xml
+- Validation: Core ASan + UBSan, including HostLoop and native pipe fixture; Result: 40/40 passed; Evidence below build/: gui-foundation-asan/core-asan-final-tests.xml
+- Validation: TSan: HostLoop, Operation, Runtime, LoopIO and Cleanup; Result: 5/5 passed; no race report; Evidence below build/: gui-foundation-tsan/core-tsan-tests.xml
+- Validation: Copied installed Runtime/Values consumer after prefix relocation; Result: 17/17 passed; Evidence below build/: gui-package/latest.json locates its verification report and XML
+- Validation: Installed Contracts/text consumer, Threads/GUI discovery disabled; Result: 2/2 passed; Evidence below build/: same package run, contracts-consumer/tests.xml
+- Validation: Installed Values-only consumer, no runtime target; Result: 3/3 passed; Evidence below build/: same package run, values-consumer/tests.xml
+- Validation: Actual macOS iiGUI host, HelloGUI and relocated GUI consumer; Result: 19/19, 1/1 and 1/1 passed; Evidence below build/: ../iiGUI/build/foundation-verification/macos/
+- Validation: ASan + UBSan across both Core and iiGUI; Result: 19/19 GUI checks passed; Evidence below build/: ../iiGUI/build/core-foundation-asan/sanitizer-tests.xml
+- Validation: Windows x64 and Linux ARM64 Core -> iiGUI -> HelloGUI via Builder; Result: Built, installed and linked; relocated consumers compiled; Evidence below build/: ../iiGUI/build/foundation-verification/{windows,linux}/
+- Validation: iOS ARM64, Android ARM64/API 34, WASM32 pthread Core; Result: Static-library compilation passed; Evidence below build/: gui-ios-build.log, gui-android-build.log, gui-wasm-build.log
 
 The new Core tests verify weak producer expiry, bounded admission, direct token
 cancellation notifications, coalesced wakes, owner-thread dispatch, inline/foreign
@@ -244,20 +234,18 @@ WASM32 contract/codec and tracked-runtime execution under Node. Every native pac
 the owning repository's build/; no global SDK installation or running product
 application was replaced. Core/Native remain independent and Qt-disabled.
 
-| Suite | Passed / total |
-|---|---:|
-| Core Release, including mandatory architecture/boundary checks | 38 / 38 |
-| Core ASan + UBSan | 38 / 38 |
-| Tracked Operation TSan | 1 / 1 |
-| Tracked Operation WASM pthread execution under Node | 1 / 1 |
-| Independent installed WASM tracked-runtime consumer | 1 / 1 |
-| Core installed Runtime/Values consumer | 15 / 15 |
-| Independent Contracts + text, native / WASM | 2 / 2 each |
-| iiJson native / ASan+UBSan / WASM | 2 / 2 each |
-| iiJson independent installed native / WASM consumer | 1 / 1 each |
-| Native storage Release / ASan+UBSan | 3 / 3 each |
-| iiCSMIDI source / installed base / installed Async | 4 / 4, 2 / 2, 1 / 1 |
-| CoreIO storage adapter / Builder regressions | 2 / 2, 12 / 12 |
+- Suite: Core Release, including mandatory architecture/boundary checks; Passed / total: 38 / 38
+- Suite: Core ASan + UBSan; Passed / total: 38 / 38
+- Suite: Tracked Operation TSan; Passed / total: 1 / 1
+- Suite: Tracked Operation WASM pthread execution under Node; Passed / total: 1 / 1
+- Suite: Independent installed WASM tracked-runtime consumer; Passed / total: 1 / 1
+- Suite: Core installed Runtime/Values consumer; Passed / total: 15 / 15
+- Suite: Independent Contracts + text, native / WASM; Passed / total: 2 / 2 each
+- Suite: iiJson native / ASan+UBSan / WASM; Passed / total: 2 / 2 each
+- Suite: iiJson independent installed native / WASM consumer; Passed / total: 1 / 1 each
+- Suite: Native storage Release / ASan+UBSan; Passed / total: 3 / 3 each
+- Suite: iiCSMIDI source / installed base / installed Async; Passed / total: 4 / 4, 2 / 2, 1 / 1
+- Suite: CoreIO storage adapter / Builder regressions; Passed / total: 2 / 2, 12 / 12
 
 Text tests contain 32 checks; tracked work contains 339 checks including 100
 completion/cancellation races; JSON contains 97 grammar/range/bounds/DTO checks;
@@ -286,18 +274,16 @@ The native macOS arm64 Release build imports no feature SDK. Its actual dylib
 loads only libc++ and libSystem; iiFileProvider/Qt/preview frameworks are absent.
 The standard-only Contracts component is separate from Values and Runtime.
 
-| Validation | Result | Evidence |
-| --- | --- | --- |
-| Native Core regression, architecture and headers | 36/36 | build/foundation/foundation-tests.xml |
-| AddressSanitizer + UndefinedBehaviorSanitizer | 36/36 | build/foundation-asan/foundation-asan-tests.xml |
-| Installed Runtime + Values consumer, Qt/storage discovery disabled | 15/15 | build/foundation/consumer/build/consumer-tests.xml |
-| Installed Contracts consumer, Threads/Qt/storage discovery disabled | 1/1 | build/foundation/contracts-consumer/build/contracts-consumer-tests.xml |
-| Installed Values-only consumer | 3/3 | build/foundation/values-consumer/build/values-consumer-tests.xml |
-| Native-header package consumed by WASM32, Node execution | 1/1 | build/foundation/contracts-wasm/build/contracts-wasm-tests.xml |
-| Relocated file creation/atomic/preview assertions and loop example | 2/2 | ../iiFileProvider/build/coreio/coreio-tests.xml |
-| Installed CoreIO consumer | 1/1 | ../iiFileProvider/build/coreio/consumer/build/coreio-consumer-tests.xml |
-| Native file provider built with Core/Qt disabled | 3/3 | ../iiFileProvider/build/core-independent/core-independent-tests.xml |
-| SDKBuilder unit, real Core/app build and relocated package | 12/12 | ../iiSDKBuilder/build/core-foundation/core-foundation-tests.xml |
+- Validation: Native Core regression, architecture and headers; Result: 36/36; Evidence: build/foundation/foundation-tests.xml
+- Validation: AddressSanitizer + UndefinedBehaviorSanitizer; Result: 36/36; Evidence: build/foundation-asan/foundation-asan-tests.xml
+- Validation: Installed Runtime + Values consumer, Qt/storage discovery disabled; Result: 15/15; Evidence: build/foundation/consumer/build/consumer-tests.xml
+- Validation: Installed Contracts consumer, Threads/Qt/storage discovery disabled; Result: 1/1; Evidence: build/foundation/contracts-consumer/build/contracts-consumer-tests.xml
+- Validation: Installed Values-only consumer; Result: 3/3; Evidence: build/foundation/values-consumer/build/values-consumer-tests.xml
+- Validation: Native-header package consumed by WASM32, Node execution; Result: 1/1; Evidence: build/foundation/contracts-wasm/build/contracts-wasm-tests.xml
+- Validation: Relocated file creation/atomic/preview assertions and loop example; Result: 2/2; Evidence: ../iiFileProvider/build/coreio/coreio-tests.xml
+- Validation: Installed CoreIO consumer; Result: 1/1; Evidence: ../iiFileProvider/build/coreio/consumer/build/coreio-consumer-tests.xml
+- Validation: Native file provider built with Core/Qt disabled; Result: 3/3; Evidence: ../iiFileProvider/build/core-independent/core-independent-tests.xml
+- Validation: SDKBuilder unit, real Core/app build and relocated package; Result: 12/12; Evidence: ../iiSDKBuilder/build/core-foundation/core-foundation-tests.xml
 
 The independent data/execution test performs 32 checks, including Unicode-scalar
 UTF-8, null versus missing, owned nested values, signed/unsigned/real distinctions,
@@ -340,18 +326,16 @@ source migration and responsibility contract is in foundation-architecture.md.
 
 ## 결과
 
-| 대상 | 확인 결과 | 제한 |
-|---|---|---|
-| macOS ARM64 / Release / 공유 라이브러리 | 멤버 트리 포함 CTest 7/7, 라이브 120개 생산·소비 성공 | GUI/윈도우 호스트는 범위 밖 |
-| macOS / ASan + UBSan / Debug 정적 라이브러리 | 경고를 오류로 처리한 빌드 및 CTest 7/7 성공 | 테스트가 실행한 경로의 검사 |
-| macOS / TSan / Debug 정적 라이브러리 | CTest 6/6 성공, 경합 보고 없음 | 모든 가능한 실행 순서의 증명은 아님 |
-| macOS 설치 소비자 | stage 설치본의 find_package, 공개 헤더, 링크, 동적 로딩, 실행 1/1 성공 | 전역 ~/.local 설치본은 교체하지 않음 |
-|iOS ARM64 장치 SDK| 정적 라이브러리 교차 빌드 성공 | 물리 iPhone 및 서명된 앱 실행은 미검증 |
-| iOS 27.0 ARM64 시뮬레이터 | 런타임·쿼리·멤버 트리 계약, 재사용, 라이브·객체 통신 예제 실행 성공 | UIKit 앱 생명주기 통합 검증과 구분 |
-| Android NDK 30 / ARM64 / API 26 | 공유 라이브러리, 계약·재사용·소비자 테스트, 라이브 실행 파일 링크 성공 | 연결된 장치 없음, Android 실행 미검증 |
-|WASM / Emscripten / 노드| 공통·쿼리·멤버 트리·소비자·객체 통신 CTest 5/5 성공 | 스레드 테스트는 비활성화 |
-| WASM / 실제 Codex 브라우저 | 라이브 120개 생산·소비 완료, BrowserLoop 계약 성공 | 백그라운드 실행과 browser pthread는 미검증 |
-| Windows / Linux | 동일한 표준 C++ 코어와 CMake 경로, 네이티브 CI 구성 추가 | 이번 로컬 환경에서 빌드·실행하지 않음 |
+- 대상: macOS ARM64 / Release / 공유 라이브러리; 확인 결과: 멤버 트리 포함 CTest 7/7, 라이브 120개 생산·소비 성공; 제한: GUI/윈도우 호스트는 범위 밖
+- 대상: macOS / ASan + UBSan / Debug 정적 라이브러리; 확인 결과: 경고를 오류로 처리한 빌드 및 CTest 7/7 성공; 제한: 테스트가 실행한 경로의 검사
+- 대상: macOS / TSan / Debug 정적 라이브러리; 확인 결과: CTest 6/6 성공, 경합 보고 없음; 제한: 모든 가능한 실행 순서의 증명은 아님
+- 대상: macOS 설치 소비자; 확인 결과: stage 설치본의 find_package, 공개 헤더, 링크, 동적 로딩, 실행 1/1 성공; 제한: 전역 ~/.local 설치본은 교체하지 않음
+- 대상: iOS ARM64 장치 SDK; 확인 결과: 정적 라이브러리 교차 빌드 성공; 제한: 물리 iPhone 및 서명된 앱 실행은 미검증
+- 대상: iOS 27.0 ARM64 시뮬레이터; 확인 결과: 런타임·쿼리·멤버 트리 계약, 재사용, 라이브·객체 통신 예제 실행 성공; 제한: UIKit 앱 생명주기 통합 검증과 구분
+- 대상: Android NDK 30 / ARM64 / API 26; 확인 결과: 공유 라이브러리, 계약·재사용·소비자 테스트, 라이브 실행 파일 링크 성공; 제한: 연결된 장치 없음, Android 실행 미검증
+- 대상: WASM / Emscripten / 노드; 확인 결과: 공통·쿼리·멤버 트리·소비자·객체 통신 CTest 5/5 성공; 제한: 스레드 테스트는 비활성화
+- 대상: WASM / 실제 Codex 브라우저; 확인 결과: 라이브 120개 생산·소비 완료, BrowserLoop 계약 성공; 제한: 백그라운드 실행과 browser pthread는 미검증
+- 대상: Windows / Linux; 확인 결과: 동일한 표준 C++ 코어와 CMake 경로, 네이티브 CI 구성 추가; 제한: 이번 로컬 환경에서 빌드·실행하지 않음
 
 `otool -L build/libiiSDKCore.0.2.0.dylib`의 외부 의존성은 libc++와 libSystem이다. Qt·JVM·.NET 의존성이 없다. Android 결과물은 AArch64 ELF 공유 객체, 브라우저 결과물은 WebAssembly 바이너리임을 `file`로 확인했다.
 
@@ -416,15 +400,13 @@ object query complete: level=42 name_selected=0 object_selected=0 path=audio.out
 
 검증 실패 시 기존 값/revision 유지, 미선택 값의 복사 생략, 메타데이터와 값 조회 분리, 삭제 후 스냅샷 수명, 명시적 전체 객체 참조, mutable 메서드 상태 유지, 메서드 자기 삭제, 검증기 재진입 거절, 커밋 후 알림 조회, 알림 예외의 편집 결과 분리, 큐 전달 시점의 스키마 검증, 객체 소멸 후 수신자 만료까지 실행 검사했다.
 
-| 검증 환경 | 이 변경의 결과 |
-|---|---|
-| macOS ARM64 Release 공유 라이브러리 | CTest 9/9 통과 |
-| macOS ASan·UBSan, 경고를 오류로 처리 | CTest 9/9 통과 |
-|WASM / Emscripten / 노드| CTest 7/7 통과 |
-| iOS ARM64 시뮬레이터 | 전체 타깃 빌드, 동적 속성 계약 테스트와 예제 실행 성공 |
-| Android ARM64 API 26 | 전체 타깃 교차 컴파일·링크 성공; 장치 실행 미검증 |
-| 별도 설치 소비자 | build/stage 설치 후 find_package, 새 공개 헤더·심볼 링크 및 CTest 1/1 통과 |
-| Windows / Linux | 기존 CI 구성이 새 테스트를 포함한다. 이 변경의 원격 빌드·실행 미검증 |
+- 검증 환경: macOS ARM64 Release 공유 라이브러리; 이 변경의 결과: CTest 9/9 통과
+- 검증 환경: macOS ASan·UBSan, 경고를 오류로 처리; 이 변경의 결과: CTest 9/9 통과
+- 검증 환경: WASM / Emscripten / 노드; 이 변경의 결과: CTest 7/7 통과
+- 검증 환경: iOS ARM64 시뮬레이터; 이 변경의 결과: 전체 타깃 빌드, 동적 속성 계약 테스트와 예제 실행 성공
+- 검증 환경: Android ARM64 API 26; 이 변경의 결과: 전체 타깃 교차 컴파일·링크 성공; 장치 실행 미검증
+- 검증 환경: 별도 설치 소비자; 이 변경의 결과: build/stage 설치 후 find_package, 새 공개 헤더·심볼 링크 및 CTest 1/1 통과
+- 검증 환경: Windows / Linux; 이 변경의 결과: 기존 CI 구성이 새 테스트를 포함한다. 이 변경의 원격 빌드·실행 미검증
 
 macOS와 iOS 시뮬레이터의 예제 실행 결과:
 
@@ -438,18 +420,16 @@ iOS 시뮬레이터의 계약 테스트는 `dynamic property contracts passed on
 
 Thread 계약 테스트를 먼저 추가하고 공개 헤더 부재로 빌드가 실패함을 확인한 뒤 구현했다. idle 상태, 실제 별도 스레드 실행, join의 결과 가시성, 실행 재사용, 중복 시작 거절, 중단 요청과 대기 깨우기, 예외 보존, 자기 join 거절, RAII 종료, idle/suspended EventLoop 중단, 루프 예외 전달, 다른 join과 동시 중단·상태 조회를 검사한다. 기존 다중 생산자·소비자 및 쿼리 스레드 테스트도 Thread를 사용한다.
 
-| 환경 | 이 변경의 검증 결과 |
-|---|---|
-|macOS ARM64 릴리스| CTest 11/11 통과 |
-| macOS ASan·UBSan 및 경고 오류 처리 | CTest 11/11 통과 |
-| macOS ThreadSanitizer | CTest 11/11 통과 |
-| WASM 단일 스레드 / Node | CTest 9/9 통과; Thread unsupported와 인라인 대체 실행 없음 확인 |
-|WASM pthread / Node| CTest 9/9 통과; 실제 워커에서 스레드·다중 생산자/소비자·쿼리 실행 |
-| 실제 브라우저 / WASM pthread | 스레드 계약 전체 실행과 exit=0, 메인 스레드 차단 거절 및 BrowserLoop 계약 통과 |
-| iOS ARM64 시뮬레이터 | Thread·런타임·Query 테스트와 ThreadExample 실행 성공 |
-| Android ARM64 API 26 | 전체 타깃 컴파일·링크 성공; 장치 실행 미검증 |
-| 별도 설치 소비자 | build/stage의 새 Thread 헤더·심볼로 스레드 실행·join 및 CTest 1/1 통과 |
-| Windows / Linux | 기존 CI가 새 테스트를 포함하며 이번 변경의 원격 실행은 미검증 |
+- 환경: macOS ARM64 릴리스; 이 변경의 검증 결과: CTest 11/11 통과
+- 환경: macOS ASan·UBSan 및 경고 오류 처리; 이 변경의 검증 결과: CTest 11/11 통과
+- 환경: macOS ThreadSanitizer; 이 변경의 검증 결과: CTest 11/11 통과
+- 환경: WASM 단일 스레드 / Node; 이 변경의 검증 결과: CTest 9/9 통과; Thread unsupported와 인라인 대체 실행 없음 확인
+- 환경: WASM pthread / Node; 이 변경의 검증 결과: CTest 9/9 통과; 실제 워커에서 스레드·다중 생산자/소비자·쿼리 실행
+- 환경: 실제 브라우저 / WASM pthread; 이 변경의 검증 결과: 스레드 계약 전체 실행과 exit=0, 메인 스레드 차단 거절 및 BrowserLoop 계약 통과
+- 환경: iOS ARM64 시뮬레이터; 이 변경의 검증 결과: Thread·런타임·Query 테스트와 ThreadExample 실행 성공
+- 환경: Android ARM64 API 26; 이 변경의 검증 결과: 전체 타깃 컴파일·링크 성공; 장치 실행 미검증
+- 환경: 별도 설치 소비자; 이 변경의 검증 결과: build/stage의 새 Thread 헤더·심볼로 스레드 실행·join 및 CTest 1/1 통과
+- 환경: Windows / Linux; 이 변경의 검증 결과: 기존 CI가 새 테스트를 포함하며 이번 변경의 원격 실행은 미검증
 
 브라우저에서 tests/serve_wasm.py의 COOP/COEP 헤더를 사용하는 페이지를 열어 실제 표시 결과를 확인했다.
 
@@ -479,18 +459,16 @@ Runtime/SerialQueue 계약 테스트를 먼저 추가하고 공개 헤더 부재
 
 고정 용량 포화, 실행자·슬롯 세대별 취소 토큰, 객체 큐의 선두·중간 취소, 대기 작업 일괄 취소, 수신자 만료, 예외 이후 워커 유지, 자기 풀 대기 거절, RAII drain/join 및 Runtime 소멸 후 큐 제출 거절을 실행 검사했다. 기존 테스트도 함께 수행했다.
 
-| 환경 | 이 변경의 검증 결과 |
-|---|---|
-|macOS ARM64 릴리스| CTest 13/13 통과 |
-| macOS ASan·UBSan 및 경고 오류 처리 | CTest 13/13 통과 |
-| macOS ThreadSanitizer | CTest 13/13 통과 |
-|WASM pthread / Node| CTest 11/11 통과; 기존 캐시 옵션을 제거하고 새 기본값 ON도 확인 |
-| WASM 명시적 단일 스레드 / Node | CTest 11/11 통과; 런타임 생성 거절과 인라인 대체 실행 없음 확인 |
-| 실제 브라우저 / WASM pthread | 병렬 런타임 계약 전체와 exit=0, 메인 스레드 차단 거절 및 프레임 루프 계약 통과 |
-| iOS ARM64 시뮬레이터 | 전체 타깃 빌드, 병렬 계약·메모리 재사용 테스트와 비동기 쿼리 예제 실행 성공 |
-| Android ARM64 API 26 | 전체 타깃 컴파일·링크 성공; 장치 실행 미검증 |
-| 별도 설치 소비자 | build/stage의 Runtime/SerialQueue 및 바인딩된 쿼리로 비동기 실행, CTest 1/1 통과 |
-| Windows / Linux | 기존 CI가 새 테스트를 포함하며 이 변경의 원격 실행은 미검증 |
+- 환경: macOS ARM64 릴리스; 이 변경의 검증 결과: CTest 13/13 통과
+- 환경: macOS ASan·UBSan 및 경고 오류 처리; 이 변경의 검증 결과: CTest 13/13 통과
+- 환경: macOS ThreadSanitizer; 이 변경의 검증 결과: CTest 13/13 통과
+- 환경: WASM pthread / Node; 이 변경의 검증 결과: CTest 11/11 통과; 기존 캐시 옵션을 제거하고 새 기본값 ON도 확인
+- 환경: WASM 명시적 단일 스레드 / Node; 이 변경의 검증 결과: CTest 11/11 통과; 런타임 생성 거절과 인라인 대체 실행 없음 확인
+- 환경: 실제 브라우저 / WASM pthread; 이 변경의 검증 결과: 병렬 런타임 계약 전체와 exit=0, 메인 스레드 차단 거절 및 프레임 루프 계약 통과
+- 환경: iOS ARM64 시뮬레이터; 이 변경의 검증 결과: 전체 타깃 빌드, 병렬 계약·메모리 재사용 테스트와 비동기 쿼리 예제 실행 성공
+- 환경: Android ARM64 API 26; 이 변경의 검증 결과: 전체 타깃 컴파일·링크 성공; 장치 실행 미검증
+- 환경: 별도 설치 소비자; 이 변경의 검증 결과: build/stage의 Runtime/SerialQueue 및 바인딩된 쿼리로 비동기 실행, CTest 1/1 통과
+- 환경: Windows / Linux; 이 변경의 검증 결과: 기존 CI가 새 테스트를 포함하며 이 변경의 원격 실행은 미검증
 
 macOS와 iOS 시뮬레이터에서 확인한 출력:
 
@@ -521,18 +499,16 @@ tests/value.cpp와 CMake 타깃을 먼저 추가하고 Value.h 부재로 빌드 
 
 속성의 fixed/dynamic 정책, 명시적 쓰기 변환, 응답만 변환하는 선택 조회, 실패 시 값·revision 보존, 검증기와 private 경로, 미선택 값의 변환 생략 및 오류 경로도 검사했다. 객체 큐에서 100개의 동적 타입 변경과 DynamicValue 입력·응답 쿼리를 실행한다. 마지막 동적 응답 콜백은 const 참조 형태로 검증했다.
 
-| 환경 | 결과 |
-|---|---|
-|macOS ARM64 릴리스| 전체 CTest 14/14 통과; 마지막 쿼리 콜백 수정 후 Value 테스트 재통과 |
-| macOS ASan·UBSan 및 경고 오류 처리 | 전체 14/14 통과; 마지막 Value 테스트 재통과 |
-| macOS ThreadSanitizer | 전체 14/14 통과; 마지막 Value 테스트 재통과 |
-|WASM pthread / Node| 전체 12/12 통과; 마지막 동적 응답 쿼리 테스트 재통과 |
-| WASM 명시적 단일 스레드 / Node | 전체 12/12 통과 |
-| 실제 브라우저 / WASM pthread | value-browser.html의 동적 값·캐스팅·비동기 쿼리 계약 통과, exit=0 |
-| iOS ARM64 시뮬레이터 | 전체 타깃 빌드, 동적 값·캐스팅 및 속성 계약 실행 성공 |
-| Android ARM64 API 26 | 전체 타깃 컴파일·링크 성공; 장치 실행 미검증 |
-| 별도 설치 소비자 | 설치된 Value.h와 cast_value 심볼로 문자열→정수 변환 실행, CTest 1/1 통과 |
-| Windows / Linux | CI에 새 타깃이 포함되며 이번 변경의 원격 실행은 미검증 |
+- 환경: macOS ARM64 릴리스; 결과: 전체 CTest 14/14 통과; 마지막 쿼리 콜백 수정 후 Value 테스트 재통과
+- 환경: macOS ASan·UBSan 및 경고 오류 처리; 결과: 전체 14/14 통과; 마지막 Value 테스트 재통과
+- 환경: macOS ThreadSanitizer; 결과: 전체 14/14 통과; 마지막 Value 테스트 재통과
+- 환경: WASM pthread / Node; 결과: 전체 12/12 통과; 마지막 동적 응답 쿼리 테스트 재통과
+- 환경: WASM 명시적 단일 스레드 / Node; 결과: 전체 12/12 통과
+- 환경: 실제 브라우저 / WASM pthread; 결과: value-browser.html의 동적 값·캐스팅·비동기 쿼리 계약 통과, exit=0
+- 환경: iOS ARM64 시뮬레이터; 결과: 전체 타깃 빌드, 동적 값·캐스팅 및 속성 계약 실행 성공
+- 환경: Android ARM64 API 26; 결과: 전체 타깃 컴파일·링크 성공; 장치 실행 미검증
+- 환경: 별도 설치 소비자; 결과: 설치된 Value.h와 cast_value 심볼로 문자열→정수 변환 실행, CTest 1/1 통과
+- 환경: Windows / Linux; 결과: CI에 새 타깃이 포함되며 이번 변경의 원격 실행은 미검증
 
 브라우저 실제 표시 결과:
 
@@ -554,18 +530,16 @@ tests/io.cpp와 CMake 타깃을 먼저 추가하고 IO/AsyncIO.h 부재로 실�
 
 비동기 쿼리는 별도 워커 실행, FIFO seek/write/flush, 실제 저장된 바이트, 취소, 버퍼 범위 검사, 임시 Buffer의 요청 수명 유지, close의 별칭 반영을 검사한다. macOS에서는 테스트가 소유한 PTY master/slave를 생성하여 raw 시리얼 양방향 전송, 준비 대기, would_block/timeout, 실행 중 취소와 busy/close 보호를 실행 검증했다. 물리 USB/시리얼 장치를 검사한 것은 아니다.
 
-| 환경 | 이 변경의 검증 결과 |
-|---|---|
-|macOS ARM64 릴리스| 전체 CTest 15/15 통과; 최종 수정 후 IO/Consumer/Reuse 3/3 재통과 |
-| macOS ASan·UBSan 및 경고 오류 처리 | 전체 15/15 통과; 최종 관련 3/3 재통과 |
-| macOS ThreadSanitizer | 전체 15/15 통과; 최종 관련 3/3 재통과 |
-|WASM pthread / Node| 전체 13/13 통과; 최종 IO/Consumer 2/2 재통과 |
-| WASM 명시적 단일 스레드 / Node | 전체 13/13 통과 |
-| 실제 브라우저 / WASM pthread | 가상 파일 I/O와 비동기 쿼리 계약 통과, exit=0 |
-| iOS ARM64 시뮬레이터 | 전체 타깃 빌드 성공. 실행은 외장 볼륨 open의 호스트 TCC 권한 판정 대기로 중단; I/O 실행 성공 미검증 |
-| Android ARM64 API 26 | 전체 타깃 컴파일·링크 성공; 장치 실행 미검증 |
-| 별도 설치 소비자 | 설치된 IO/Channel.h와 라이브러리로 실제 파일 읽기, CTest 1/1 통과 |
-| Windows / Linux | 네이티브 백엔드와 CI 타깃을 구성했으며 이번 변경의 원격 빌드·실행은 미검증 |
+- 환경: macOS ARM64 릴리스; 이 변경의 검증 결과: 전체 CTest 15/15 통과; 최종 수정 후 IO/Consumer/Reuse 3/3 재통과
+- 환경: macOS ASan·UBSan 및 경고 오류 처리; 이 변경의 검증 결과: 전체 15/15 통과; 최종 관련 3/3 재통과
+- 환경: macOS ThreadSanitizer; 이 변경의 검증 결과: 전체 15/15 통과; 최종 관련 3/3 재통과
+- 환경: WASM pthread / Node; 이 변경의 검증 결과: 전체 13/13 통과; 최종 IO/Consumer 2/2 재통과
+- 환경: WASM 명시적 단일 스레드 / Node; 이 변경의 검증 결과: 전체 13/13 통과
+- 환경: 실제 브라우저 / WASM pthread; 이 변경의 검증 결과: 가상 파일 I/O와 비동기 쿼리 계약 통과, exit=0
+- 환경: iOS ARM64 시뮬레이터; 이 변경의 검증 결과: 전체 타깃 빌드 성공. 실행은 외장 볼륨 open의 호스트 TCC 권한 판정 대기로 중단; I/O 실행 성공 미검증
+- 환경: Android ARM64 API 26; 이 변경의 검증 결과: 전체 타깃 컴파일·링크 성공; 장치 실행 미검증
+- 환경: 별도 설치 소비자; 이 변경의 검증 결과: 설치된 IO/Channel.h와 라이브러리로 실제 파일 읽기, CTest 1/1 통과
+- 환경: Windows / Linux; 이 변경의 검증 결과: 네이티브 백엔드와 CI 타깃을 구성했으며 이번 변경의 원격 빌드·실행은 미검증
 
 macOS 직접 실행 결과:
 
@@ -619,17 +593,15 @@ TSan은 별도 `build/thread-sanitize/build`에서 `-fsanitize=thread`로 빌드
 
 `cmake/Foundations.cmake`에 등록한 공개 헤더 18개를 각기 독립 번역 단위로 컴파일했다. `src/` 내 `.DS_Store`를 제외하고 실제 파일이 없는 하위 디렉터리는 0개이며, 18개 공개 헤더 모두 `tests/foundations.cpp`의 소비 대상이다. 기반 객체별 책임과 제한은 [foundations.md](foundations.md)에 정의한다.
 
-| 검증 구성 | 확인 결과 |
-|---|---|
-|macOS 릴리스| 전체 17/17 통과 |
-| macOS ASan + UBSan, 경고를 오류로 처리 | 전체 17/17 통과, 최종 PTY 테스트 수정 후 I/O 재통과 |
-|macOS TSan| 전체 17/17 통과, I/O 테스트 20회 연속 재통과 |
-|WASM pthread / Node| 전체 15/15 통과 |
-| WASM 단일 스레드 / Node | 전체 15/15 통과. 병렬 경로는 지원 거절/생략을 검증하며 병렬 실행 증거가 아님 |
-| 실제 브라우저 / WASM pthread | `foundations-browser.html`에서 기반 객체 계약 통과, `exit=0` |
-| Android ARM64 API 26 | 라이브러리·공개 헤더·테스트·예제 컴파일 및 링크 성공 |
-| iOS ARM64 시뮬레이터 | 라이브러리·공개 헤더·테스트·예제 컴파일 및 링크 성공 |
-| 별도 설치 소비자 | 기존 소비자 및 18개 기반 객체 계약 2/2 통과 |
+- 검증 구성: macOS 릴리스; 확인 결과: 전체 17/17 통과
+- 검증 구성: macOS ASan + UBSan, 경고를 오류로 처리; 확인 결과: 전체 17/17 통과, 최종 PTY 테스트 수정 후 I/O 재통과
+- 검증 구성: macOS TSan; 확인 결과: 전체 17/17 통과, I/O 테스트 20회 연속 재통과
+- 검증 구성: WASM pthread / Node; 확인 결과: 전체 15/15 통과
+- 검증 구성: WASM 단일 스레드 / Node; 확인 결과: 전체 15/15 통과. 병렬 경로는 지원 거절/생략을 검증하며 병렬 실행 증거가 아님
+- 검증 구성: 실제 브라우저 / WASM pthread; 확인 결과: `foundations-browser.html`에서 기반 객체 계약 통과, `exit=0`
+- 검증 구성: Android ARM64 API 26; 확인 결과: 라이브러리·공개 헤더·테스트·예제 컴파일 및 링크 성공
+- 검증 구성: iOS ARM64 시뮬레이터; 확인 결과: 라이브러리·공개 헤더·테스트·예제 컴파일 및 링크 성공
+- 검증 구성: 별도 설치 소비자; 확인 결과: 기존 소비자 및 18개 기반 객체 계약 2/2 통과
 
 이번 기반 객체 변경에서 Android/iOS 장치 실행, Windows/Linux 원격 빌드·실행, 실제 SDL 호스트 및 Vulkan 장치 연결은 검증하지 않았다. 위 모바일 결과는 교차 빌드 결과이다. 물리 시리얼 장치 대신 macOS PTY로 네이티브 시리얼 바이트 경로를 검사한다.
 
@@ -663,17 +635,15 @@ Scene의 하위 트리 제거·속성 소멸·자체 제거 거절·이전 ID �
 
 새 Scene 경계 테스트가 메서드의 재진입 허용 구간에서 자기 노드 제거를 차단하지 못하는 경로를 발견하였다. 속성 편집 잠금과 별도로 전체 호출 수명을 추적하여 busy로 거절하고 계층을 보존하도록 수정하였다. 기존 수신자 만료 테스트는 제거 후 지연 completion을 실행하던 0.2.0 계약에서, 대기 콜백·자원·할당량을 즉시 취소하는 0.3.0 계약으로 갱신하였다.
 
-| 최종 변경본 검증 구성 | 결과 |
-|---|---|
-| macOS ARM64 Release, 공유 라이브러리 | 전체 CTest 18/18 통과 |
-| macOS ASan + UBSan, 정적 라이브러리, 경고 오류 처리 | 전체 CTest 18/18 통과 |
-| macOS ThreadSanitizer, 정적 라이브러리, 경고 오류 처리 | 전체 CTest 18/18 통과; Cleanup 20회 연속 통과 |
-| WASM pthread / Node | 전체 CTest 16/16 통과; 병렬 제거 경로 실행 |
-| WASM 명시적 단일 스레드 / Node | 전체 CTest 16/16 통과; 스레드 의존 제거 검사는 생략하며 병렬 실행 증거가 아님 |
-| build/stage 설치본의 별도 소비자 | 0.3.0 패키지로 빌드, CTest 3/3 통과; Cleanup 포함 |
-| 문서의 WorkerObject 조합 예제 | 설치 헤더·라이브러리로 경고 오류 빌드 및 실행 성공; close 후 제출 거절·pending=0 확인 |
-| iOS ARM64 시뮬레이터 대상 | 라이브러리·Cleanup 테스트 실행 파일·공개 헤더 컴파일 및 링크 성공; 실행 미검증 |
-| Android ARM64 API 26 대상 | 라이브러리·Cleanup 테스트 실행 파일·공개 헤더 컴파일 및 링크 성공; 실행 미검증 |
+- 최종 변경본 검증 구성: macOS ARM64 Release, 공유 라이브러리; 결과: 전체 CTest 18/18 통과
+- 최종 변경본 검증 구성: macOS ASan + UBSan, 정적 라이브러리, 경고 오류 처리; 결과: 전체 CTest 18/18 통과
+- 최종 변경본 검증 구성: macOS ThreadSanitizer, 정적 라이브러리, 경고 오류 처리; 결과: 전체 CTest 18/18 통과; Cleanup 20회 연속 통과
+- 최종 변경본 검증 구성: WASM pthread / Node; 결과: 전체 CTest 16/16 통과; 병렬 제거 경로 실행
+- 최종 변경본 검증 구성: WASM 명시적 단일 스레드 / Node; 결과: 전체 CTest 16/16 통과; 스레드 의존 제거 검사는 생략하며 병렬 실행 증거가 아님
+- 최종 변경본 검증 구성: build/stage 설치본의 별도 소비자; 결과: 0.3.0 패키지로 빌드, CTest 3/3 통과; Cleanup 포함
+- 최종 변경본 검증 구성: 문서의 WorkerObject 조합 예제; 결과: 설치 헤더·라이브러리로 경고 오류 빌드 및 실행 성공; close 후 제출 거절·pending=0 확인
+- 최종 변경본 검증 구성: iOS ARM64 시뮬레이터 대상; 결과: 라이브러리·Cleanup 테스트 실행 파일·공개 헤더 컴파일 및 링크 성공; 실행 미검증
+- 최종 변경본 검증 구성: Android ARM64 API 26 대상; 결과: 라이브러리·Cleanup 테스트 실행 파일·공개 헤더 컴파일 및 링크 성공; 실행 미검증
 
 기반 객체 공개 헤더 18개에 TaskScope.h를 추가한 총 19개 헤더를 독립 번역 단위로 컴파일하였다. 기존 EventLoop/Stream/Runtime/I/O의 준비된 저장소 1만 회 재사용 검사도 통과하였다. TaskScope의 작업 추적과 사용자 payload 자체는 동적 할당을 허용하므로 전체 쿼리 무할당 보장은 아니다.
 
@@ -693,17 +663,15 @@ tests/architecture_policy.py의 회귀 검사 11개는 단일 기반 템플릿/d
 
 BUILD_TESTING=OFF인 별도 CMake 검증 프로젝트를 먼저 정상 빌드한 뒤, private 타깃 정의와 GNU 확장 모드에 따라 매크로가 다중 기반을 만들도록 변경하였다. 필수 검사가 빌드를 거절하고 기존 객체 파일의 수정 시각을 유지하는지 확인하여 컴파일 전 차단을 검증하였다. 이후 조합으로 수정한 소스가 기존 캐시를 무효화하고 빌드되는지, 매크로가 만든 공개 타입에서 final을 생략하면 빌드가 거절되는지도 확인하였다. WASM에서는 이 중첩 네이티브 CMake 검증 하나를 생략하며 나머지 검사 10개를 실행한다.
 
-| 변경본 검증 구성 | 결과 |
-|---|---|
-| macOS ARM64 Release, 공유 라이브러리 | 전체 CTest 19/19 통과 |
-| macOS ASan + UBSan, 정적 라이브러리, 경고 오류 처리 | 전체 CTest 19/19 통과 |
-| macOS ThreadSanitizer, 정적 라이브러리, 경고 오류 처리 | 전체 CTest 19/19 통과 |
-| WASM pthread / Node | 전체 CTest 17/17 통과 |
-| WASM 명시적 단일 스레드 / Node | 전체 CTest 17/17 통과; 스레드 의존 검사는 생략 |
-| build/stage 설치본의 별도 소비자 | 0.4.0 패키지로 빌드, CTest 3/3 통과 |
-| build/stage 설치 헤더의 상속·조합 검사 | SDK 타입의 단일·다중 상속은 final 진단과 함께 컴파일 실패, 조합 및 RuntimeOptions의 aggregate 특성 검사는 컴파일 성공 |
-| iOS ARM64 시뮬레이터 대상 | 라이브러리·Cleanup 테스트 실행 파일·독립 공개 헤더 컴파일 및 링크 성공; 실행 미검증 |
-| Android ARM64 API 26 대상 | 라이브러리·Cleanup 테스트 실행 파일·독립 공개 헤더 컴파일 및 링크 성공; 실행 미검증 |
+- 변경본 검증 구성: macOS ARM64 Release, 공유 라이브러리; 결과: 전체 CTest 19/19 통과
+- 변경본 검증 구성: macOS ASan + UBSan, 정적 라이브러리, 경고 오류 처리; 결과: 전체 CTest 19/19 통과
+- 변경본 검증 구성: macOS ThreadSanitizer, 정적 라이브러리, 경고 오류 처리; 결과: 전체 CTest 19/19 통과
+- 변경본 검증 구성: WASM pthread / Node; 결과: 전체 CTest 17/17 통과
+- 변경본 검증 구성: WASM 명시적 단일 스레드 / Node; 결과: 전체 CTest 17/17 통과; 스레드 의존 검사는 생략
+- 변경본 검증 구성: build/stage 설치본의 별도 소비자; 결과: 0.4.0 패키지로 빌드, CTest 3/3 통과
+- 변경본 검증 구성: build/stage 설치 헤더의 상속·조합 검사; 결과: SDK 타입의 단일·다중 상속은 final 진단과 함께 컴파일 실패, 조합 및 RuntimeOptions의 aggregate 특성 검사는 컴파일 성공
+- 변경본 검증 구성: iOS ARM64 시뮬레이터 대상; 결과: 라이브러리·Cleanup 테스트 실행 파일·독립 공개 헤더 컴파일 및 링크 성공; 실행 미검증
+- 변경본 검증 구성: Android ARM64 API 26 대상; 결과: 라이브러리·Cleanup 테스트 실행 파일·독립 공개 헤더 컴파일 및 링크 성공; 실행 미검증
 
 Python 3.9 이상은 소스 빌드 호스트의 검사 도구이며 런타임 및 설치 소비자의 의존성이 아니다. 검사 성공 결과는 build/architecture에 저장하고 검사기·구성·타깃 옵션·입력 변경에 따라 다시 검사한다. WASM 단일 스레드 구성에서 캐시를 제거한 검사로 번역 단위 51개를 모두 전처리하고, 변경 없는 반복 빌드에서는 전처리 0개로 같은 필수 검사가 통과하는지 확인하였다. 설치 헤더 비교와 설치 컴파일 확인 결과는 build/architecture/installed-probe.json에 기록하였다. 빌드 생성물은 git에 포함하지 않는다.
 
@@ -728,17 +696,15 @@ TDD의 최초 구성 후 컴파일은 EventLoop::watch/read/write와 open_device
 
 examples/loop_io.cpp는 파일의 5바이트를 EventLoop에서 읽고 다른 파일 채널로 출력한 뒤 다시 열어 저장된 바이트를 대조하였다. 출력은 `loop I/O complete: input=5 output=5`이다. 준비한 Buffer와 슬롯을 재사용하는 tests/reuse.cpp의 새 I/O 경로는 10,000회 반복에서 `event loop I/O reuse: 10000 iterations, operator new calls=0`을 기록하였다. 이는 해당 재사용 경로의 측정이며 임의 사용자 캡처·버퍼 생성·장치 열기에 대한 무할당 보장은 아니다.
 
-| 최종 변경본 검증 구성 | 결과 |
-|---|---|
-| macOS ARM64 Release, 공유 라이브러리 | 전체 CTest 21/21 통과 |
-| macOS ASan + UBSan, 정적 라이브러리, -Wall -Wextra -Wpedantic -Werror | 전체 CTest 21/21 통과 |
-| macOS ThreadSanitizer, 정적 라이브러리, -Wall -Wextra -Wpedantic -Werror | 전체 CTest 21/21 통과, 새 LoopIO 테스트 10회 반복 통과 |
-| WASM pthread / Node | 전체 CTest 19/19 통과 |
-| WASM 명시적 단일 스레드 / Node | 전체 CTest 19/19 통과; 스레드 의존 경로 생략 |
-| build/stage 설치본의 별도 소비자 | 0.5.0 패키지로 빌드·동적 링크, CTest 4/4 통과; 설치본으로 LoopIO 계약 실행 |
-| 설치 헤더·상속 정책 | 공개 헤더 31개가 소스와 일치, 공개 타입 84개 모두 final, 내부 Poller/Transfer 헤더는 설치 제외 |
-| iOS ARM64 시뮬레이터 대상 | 라이브러리·LoopIO 테스트·LoopIO 예제·독립 헤더 20개 컴파일 및 링크 성공; 이번 변경본 실행 미검증 |
-| Android ARM64 API 26 대상 | 라이브러리·LoopIO 테스트·LoopIO 예제·독립 헤더 20개 컴파일 및 링크 성공; 실행 미검증 |
+- 최종 변경본 검증 구성: macOS ARM64 Release, 공유 라이브러리; 결과: 전체 CTest 21/21 통과
+- 최종 변경본 검증 구성: macOS ASan + UBSan, 정적 라이브러리, -Wall -Wextra -Wpedantic -Werror; 결과: 전체 CTest 21/21 통과
+- 최종 변경본 검증 구성: macOS ThreadSanitizer, 정적 라이브러리, -Wall -Wextra -Wpedantic -Werror; 결과: 전체 CTest 21/21 통과, 새 LoopIO 테스트 10회 반복 통과
+- 최종 변경본 검증 구성: WASM pthread / Node; 결과: 전체 CTest 19/19 통과
+- 최종 변경본 검증 구성: WASM 명시적 단일 스레드 / Node; 결과: 전체 CTest 19/19 통과; 스레드 의존 경로 생략
+- 최종 변경본 검증 구성: build/stage 설치본의 별도 소비자; 결과: 0.5.0 패키지로 빌드·동적 링크, CTest 4/4 통과; 설치본으로 LoopIO 계약 실행
+- 최종 변경본 검증 구성: 설치 헤더·상속 정책; 결과: 공개 헤더 31개가 소스와 일치, 공개 타입 84개 모두 final, 내부 Poller/Transfer 헤더는 설치 제외
+- 최종 변경본 검증 구성: iOS ARM64 시뮬레이터 대상; 결과: 라이브러리·LoopIO 테스트·LoopIO 예제·독립 헤더 20개 컴파일 및 링크 성공; 이번 변경본 실행 미검증
+- 최종 변경본 검증 구성: Android ARM64 API 26 대상; 결과: 라이브러리·LoopIO 테스트·LoopIO 예제·독립 헤더 20개 컴파일 및 링크 성공; 실행 미검증
 
 필수 상속 검사는 네이티브·모바일 번역 단위 53개, WASM 번역 단위 54개에서 통과하였다. 설치 헤더 비교 결과는 build/architecture/loop-io-installed-probe.json에 기록하였다. otool로 확인한 0.5.0 공유 라이브러리의 외부 의존성은 libc++와 libSystem이며 Qt 의존성이 없다. 설치는 Workspace의 build/stage에 수행하였고 ~/.local 설치본은 갱신하지 않았다. 이전 제거·상속 계약의 회귀 검사도 위 전체 CTest에 포함된다.
 
@@ -748,18 +714,16 @@ examples/loop_io.cpp는 파일의 5바이트를 EventLoop에서 읽고 다른 �
 
 `IO/Hardware.h`의 장치 열거·hotplug·제어·media I/O와 `IO/Protocols.h`의 표준 프로토콜 해석을 추가하였다. 공개 타입은 final이고 native implementation은 플랫폼별 translation unit으로 분리되어 있다. Qt 및 상위 iiSDK 모듈을 참조하지 않는다. 상세 지원 범위와 호스트 조건은 [hardware.md](hardware.md)에 기록하였다.
 
-| 검증 대상 | 실제 결과 | 증거 범위 |
-|---|---|---|
-| macOS ARM64 Release 공유 라이브러리 | 전체 CTest 24/24 통과 | native hardware, protocol, queue/cleanup, architecture 및 기존 런타임 회귀 |
-| macOS Debug ASan + UBSan 정적 라이브러리 | 전체 CTest 24/24 통과 | C++와 Objective-C++를 모두 계측하고 경고를 오류로 처리 |
-| macOS Debug ThreadSanitizer 정적 라이브러리 | 전체 CTest 24/24 통과, 경합 보고 없음 | C++와 Objective-C++ 모두 계측; 실행한 스케줄의 검사 |
-| WASM / Emscripten / Node | 전체 CTest 22/22 통과 | portable parser/state와 unsupported hardware 계약; 브라우저 장치 접근 증거는 아님 |
-| Linux ARM64 / Debian 13 sysroot | 공유 라이브러리·테스트·예제·공개 헤더 전체 교차 컴파일 및 링크 성공 | libudev, D-Bus, ALSA UMP/PCM 구현 컴파일; Linux 실행 및 실물 장치 미검증 |
-| iOS ARM64 device SDK | 0.6.0 정적 라이브러리 교차 빌드 성공 | BLE·AudioQueue·CoreMIDI 소스 컴파일; 물리 iPhone 실행 미검증 |
-| iOS ARM64 simulator SDK | 테스트·예제·공개 헤더 전체 교차 빌드 성공 | 이번 단계 시뮬레이터 실행은 미검증 |
-| Android NDK 30 ARM64 API 26 | 공유 라이브러리·테스트·예제·공개 헤더 전체 교차 빌드 성공 | Hardware native device backend는 미구현; parser/state 및 unsupported 계약의 컴파일 |
-| Windows x64 / LLVM-MinGW 20260922 / Windows SDK 10.0.28000.2705 | DLL·테스트·예제·공개 헤더 전체 교차 컴파일 및 링크 성공 | WinUSB·HID·BLE·WASAPI·WinRT MIDI 1.0 구현; Windows 실행 미검증 |
-| build/stage 설치 소비자 | find_package 0.6.0, 빌드·링크·동적 로딩 및 CTest 6/6 통과 | 설치 헤더/라이브러리로 protocol/hardware OS 경로 재검증 |
+- 검증 대상: macOS ARM64 Release 공유 라이브러리; 실제 결과: 전체 CTest 24/24 통과; 증거 범위: native hardware, protocol, queue/cleanup, architecture 및 기존 런타임 회귀
+- 검증 대상: macOS Debug ASan + UBSan 정적 라이브러리; 실제 결과: 전체 CTest 24/24 통과; 증거 범위: C++와 Objective-C++를 모두 계측하고 경고를 오류로 처리
+- 검증 대상: macOS Debug ThreadSanitizer 정적 라이브러리; 실제 결과: 전체 CTest 24/24 통과, 경합 보고 없음; 증거 범위: C++와 Objective-C++ 모두 계측; 실행한 스케줄의 검사
+- 검증 대상: WASM / Emscripten / Node; 실제 결과: 전체 CTest 22/22 통과; 증거 범위: portable parser/state와 unsupported hardware 계약; 브라우저 장치 접근 증거는 아님
+- 검증 대상: Linux ARM64 / Debian 13 sysroot; 실제 결과: 공유 라이브러리·테스트·예제·공개 헤더 전체 교차 컴파일 및 링크 성공; 증거 범위: libudev, D-Bus, ALSA UMP/PCM 구현 컴파일; Linux 실행 및 실물 장치 미검증
+- 검증 대상: iOS ARM64 device SDK; 실제 결과: 0.6.0 정적 라이브러리 교차 빌드 성공; 증거 범위: BLE·AudioQueue·CoreMIDI 소스 컴파일; 물리 iPhone 실행 미검증
+- 검증 대상: iOS ARM64 simulator SDK; 실제 결과: 테스트·예제·공개 헤더 전체 교차 빌드 성공; 증거 범위: 이번 단계 시뮬레이터 실행은 미검증
+- 검증 대상: Android NDK 30 ARM64 API 26; 실제 결과: 공유 라이브러리·테스트·예제·공개 헤더 전체 교차 빌드 성공; 증거 범위: Hardware native device backend는 미구현; parser/state 및 unsupported 계약의 컴파일
+- 검증 대상: Windows x64 / LLVM-MinGW 20260922 / Windows SDK 10.0.28000.2705; 실제 결과: DLL·테스트·예제·공개 헤더 전체 교차 컴파일 및 링크 성공; 증거 범위: WinUSB·HID·BLE·WASAPI·WinRT MIDI 1.0 구현; Windows 실행 미검증
+- 검증 대상: build/stage 설치 소비자; 실제 결과: find_package 0.6.0, 빌드·링크·동적 로딩 및 CTest 6/6 통과; 증거 범위: 설치 헤더/라이브러리로 protocol/hardware OS 경로 재검증
 
 Native CTest는 `build/Testing/Temporary/LastTest.log`, sanitizer는 `build/sanitize/build/Testing/Temporary/LastTest.log` 및 `build/thread-sanitize/build/Testing/Temporary/LastTest.log`, WASM은 `build/wasm/build/Testing/Temporary/LastTest.log`에 기록되어 있다. 두 sanitizer 설정에는 `CMAKE_CXX_FLAGS`와 `CMAKE_OBJCXX_FLAGS` 모두 해당 `-fsanitize=... -fno-omit-frame-pointer -Wall -Wextra -Wpedantic -Werror`를 적용하였다.
 
@@ -789,16 +753,14 @@ Core/Time/Time.h에 단조 시간축의 포화 연산·주기 위치·TimeSlice�
 
 새 테스트를 먼저 CMake에 연결하였으며, Time.h/LiveStream.h가 없는 최초 빌드가 필수 architecture 전처리 단계에서 실패함을 확인하였다. 구현 후 기존 런타임·I/O·하드웨어·제거·상속 검사와 함께 다음 구성을 실행하였다.
 
-| 최종 변경본 구성 | 결과 | 증거 범위 |
-|---|---|---|
-| macOS ARM64 Release 공유 라이브러리 | 전체 CTest 26/26 통과 | 시간 예약·타임스탬프 전달 및 기존 계약 회귀 |
-| macOS ASan + UBSan | 전체 CTest 26/26 통과 | C++/Objective-C++ 계측, 경고 오류 처리 |
-| macOS ThreadSanitizer | 전체 CTest 26/26 통과, 경합 보고 없음 | 활성 전달과 제거를 다른 Thread에서 실행 |
-| WASM 명시적 단일 스레드 / Node | 전체 CTest 24/24 통과 | Time·EDF·타임스탬프 계약; 병렬 제거·blocking run 검사는 생략 |
-| WASM 기본 pthread / Node | 전체 CTest 24/24 통과 | 워커에서 native-driver 의미론 및 활성 전달/제거 검사 실행; 브라우저 시간 보장 증거는 아님 |
-| build/stage 설치 소비자 | find_package 0.7, 빌드·동적 링크 및 CTest 7/7 통과 | 설치된 Time/LiveStream 및 realtime API 재검증 |
-| Windows x64·Linux ARM64·Android ARM64 | 라이브러리·테스트·예제·공개 헤더 전체 교차 컴파일 및 링크 성공 | 새 시간/스트리밍 구현의 컴파일; 해당 OS 실행 미검증 |
-| iOS ARM64 기기 및 시뮬레이터 대상 | 기기 정적 라이브러리, 시뮬레이터 테스트·예제·공개 헤더 교차 빌드 성공 | 이번 변경본의 시뮬레이터/물리 기기 실행 미검증 |
+- 최종 변경본 구성: macOS ARM64 Release 공유 라이브러리; 결과: 전체 CTest 26/26 통과; 증거 범위: 시간 예약·타임스탬프 전달 및 기존 계약 회귀
+- 최종 변경본 구성: macOS ASan + UBSan; 결과: 전체 CTest 26/26 통과; 증거 범위: C++/Objective-C++ 계측, 경고 오류 처리
+- 최종 변경본 구성: macOS ThreadSanitizer; 결과: 전체 CTest 26/26 통과, 경합 보고 없음; 증거 범위: 활성 전달과 제거를 다른 Thread에서 실행
+- 최종 변경본 구성: WASM 명시적 단일 스레드 / Node; 결과: 전체 CTest 24/24 통과; 증거 범위: Time·EDF·타임스탬프 계약; 병렬 제거·blocking run 검사는 생략
+- 최종 변경본 구성: WASM 기본 pthread / Node; 결과: 전체 CTest 24/24 통과; 증거 범위: 워커에서 native-driver 의미론 및 활성 전달/제거 검사 실행; 브라우저 시간 보장 증거는 아님
+- 최종 변경본 구성: build/stage 설치 소비자; 결과: find_package 0.7, 빌드·동적 링크 및 CTest 7/7 통과; 증거 범위: 설치된 Time/LiveStream 및 realtime API 재검증
+- 최종 변경본 구성: Windows x64·Linux ARM64·Android ARM64; 결과: 라이브러리·테스트·예제·공개 헤더 전체 교차 컴파일 및 링크 성공; 증거 범위: 새 시간/스트리밍 구현의 컴파일; 해당 OS 실행 미검증
+- 최종 변경본 구성: iOS ARM64 기기 및 시뮬레이터 대상; 결과: 기기 정적 라이브러리, 시뮬레이터 테스트·예제·공개 헤더 교차 빌드 성공; 증거 범위: 이번 변경본의 시뮬레이터/물리 기기 실행 미검증
 
 tests/realtime.cpp는 signed epoch 양끝의 시간 덧셈·차이와 period 위치, EDF 순서, 동일 마감 continuation 순환, runtime/period 과예약 거절, invalid quantum, 영구 종료·예외·취소의 할당량 반환을 검사한다. 24시간 늦은 주기는 현재 열려 있는 주기 한 번만 실행하고 과거 주기를 callback burst로 실행하지 않는지 확인하였다. 캡처 소멸자가 새 예약을 제출하는 검사에서는 기존 예약량이 소멸 중에도 보존되고, 소멸 후에 재사용되는지 확인하였다.
 
@@ -819,19 +781,17 @@ WASM pthread 최초 검사에서는 새 Realtime 테스트 타깃이 기존 work
 
 This pass implements and validates the seven-family common runtime subset in [modern-core.md](modern-core.md): animation, parallel transforms, direct standard container/PMR use, native/static plugins, immutable shared snapshots, atomic file replacement and query-composed event filters. Package version is 0.8.0. Earlier 0.6/0.7 tables remain historical evidence.
 
-| Configuration | Result | Scope |
-| --- | --- | --- |
-| macOS Release, shared runtime | 29/29 CTests | Full runtime regression set, two native plugin modules, explicit destroy-before-unload marker |
-| macOS ASan + UBSan, static runtime | 29/29 CTests | C++ and Objective-C++ instrumented; -Wall -Wextra -Wpedantic -Werror |
-| macOS ThreadSanitizer, static runtime | 29/29 CTests | Concurrent edit conflicts, active frame removal, native/static plugin removal and existing hardware callbacks |
-| WASM single thread, Node 24 | 27/27 CTests | Portable values, static plugins, virtual file transactions; worker-dependent contracts explicitly skipped |
-| WASM pthread, Node 24 | 27/27 CTests | Worker execution, parallel cancellation/futures and active removal; values-only target remains independent |
-| Native installed package | 10/10 CTests | find_package 0.8, installed headers/library, modern contracts and static plugin consumption |
-| Values-only native consumer | 1/1 CTest | Thread/PkgConfig discovery disabled; no runtime target imported, executable loads only libc++/libSystem |
-| Values-only Linux-package consumer on macOS | 1/1 CTest | Linux hardware dependencies omitted; native code compiled only from portable installed value headers |
-| Values-only native-package consumer in WASM | 1/1 CTest | 64-bit native package to 32-bit WASM; independent export and Emscripten exception flags, no runtime ABI import |
-| Windows x64 / Linux ARM64 / Android ARM64 | Core, examples, tests, native plugin fixtures and public header checks cross-built | No target execution |
-| iOS ARM64 / iOS simulator ARM64 | Device static core; simulator core/tests/examples/header checks cross-built | Static plugin registration, no target execution |
+- Configuration: macOS Release, shared runtime; Result: 29/29 CTests; Scope: Full runtime regression set, two native plugin modules, explicit destroy-before-unload marker
+- Configuration: macOS ASan + UBSan, static runtime; Result: 29/29 CTests; Scope: C++ and Objective-C++ instrumented; -Wall -Wextra -Wpedantic -Werror
+- Configuration: macOS ThreadSanitizer, static runtime; Result: 29/29 CTests; Scope: Concurrent edit conflicts, active frame removal, native/static plugin removal and existing hardware callbacks
+- Configuration: WASM single thread, Node 24; Result: 27/27 CTests; Scope: Portable values, static plugins, virtual file transactions; worker-dependent contracts explicitly skipped
+- Configuration: WASM pthread, Node 24; Result: 27/27 CTests; Scope: Worker execution, parallel cancellation/futures and active removal; values-only target remains independent
+- Configuration: Native installed package; Result: 10/10 CTests; Scope: find_package 0.8, installed headers/library, modern contracts and static plugin consumption
+- Configuration: Values-only native consumer; Result: 1/1 CTest; Scope: Thread/PkgConfig discovery disabled; no runtime target imported, executable loads only libc++/libSystem
+- Configuration: Values-only Linux-package consumer on macOS; Result: 1/1 CTest; Scope: Linux hardware dependencies omitted; native code compiled only from portable installed value headers
+- Configuration: Values-only native-package consumer in WASM; Result: 1/1 CTest; Scope: 64-bit native package to 32-bit WASM; independent export and Emscripten exception flags, no runtime ABI import
+- Configuration: Windows x64 / Linux ARM64 / Android ARM64; Result: Core, examples, tests, native plugin fixtures and public header checks cross-built; Scope: No target execution
+- Configuration: iOS ARM64 / iOS simulator ARM64; Result: Device static core; simulator core/tests/examples/header checks cross-built; Scope: Static plugin registration, no target execution
 
 The architecture gate audits 81 translation units on native/Windows/Linux/Android, 79 on iOS simulator, and 19 on the device configuration with testing disabled. Source and preprocessed record checks remain mandatory; unchanged preprocessing results are cached. MODULE plugin fixtures are included in the gate. All 42 installed public headers match source SHA-256; the staged 0.8.0 dylib matches the built dylib. Probe details are in build/architecture/modern-installed-probe.json. Staging is under build/stage; ~/.local was not modified by this pass.
 
@@ -845,20 +805,18 @@ The comparative Qt references define requirements, not benchmark results. This p
 
 This pass adds the standard-only typed CBOR profile, bounded complete-message parsing, explicit application codecs and an instance-owned DynamicValue codec registry documented in [serialization.md](serialization.md). Version is 0.9.0. The wire engine, typed codecs and runtime adapter have separate headers; the first two remain available through the independent Values export.
 
-| Configuration | Result | Scope |
-| --- | --- | --- |
-| macOS Release, shared runtime | 32/32 CTests | Full regression suite, static/dynamic serialization and asynchronous query example |
-| macOS ASan + UBSan, static runtime | 32/32 CTests | C++/Objective-C++ instrumentation; warning-as-error build |
-| macOS ThreadSanitizer, static runtime | 32/32 CTests | Concurrent dynamic encode/decode on four persistent Runtime workers |
-| WASM single thread, Node 24 | 30/30 CTests | Golden bytes, typed/dynamic roundtrips, virtual-file persistence; worker-only checks conditional on support |
-| WASM pthread, Node 24 | 30/30 CTests | Same format suite plus concurrent registry use and asynchronous serialization query |
-| Native installed package | 12/12 CTests | Installed 0.9 headers/runtime and both serialization suites |
-| Values-only native consumer | 2/2 CTests | Full typed serialization suite; runtime/Threads/PkgConfig imports forbidden |
-| Values-only Linux-package consumer on macOS | 2/2 CTests | Linux hardware dependencies omitted, portable installed serialization consumed on another OS |
-| Values-only native-package consumer in WASM | 2/2 CTests | Native 64-bit package to WASM32, pure serialization without runtime ABI import |
-| Windows x64 / Linux ARM64 / Android ARM64 | Core, examples, tests and public header checks cross-built | No execution on target systems |
-| iOS simulator ARM64 | Core, examples, tests and public header checks cross-built | No simulator execution |
-| iOS device ARM64 | Static core plus separate Values-only installed consumer cross-built | Typed serialization consumer app binaries compiled/linked; no device install or execution |
+- Configuration: macOS Release, shared runtime; Result: 32/32 CTests; Scope: Full regression suite, static/dynamic serialization and asynchronous query example
+- Configuration: macOS ASan + UBSan, static runtime; Result: 32/32 CTests; Scope: C++/Objective-C++ instrumentation; warning-as-error build
+- Configuration: macOS ThreadSanitizer, static runtime; Result: 32/32 CTests; Scope: Concurrent dynamic encode/decode on four persistent Runtime workers
+- Configuration: WASM single thread, Node 24; Result: 30/30 CTests; Scope: Golden bytes, typed/dynamic roundtrips, virtual-file persistence; worker-only checks conditional on support
+- Configuration: WASM pthread, Node 24; Result: 30/30 CTests; Scope: Same format suite plus concurrent registry use and asynchronous serialization query
+- Configuration: Native installed package; Result: 12/12 CTests; Scope: Installed 0.9 headers/runtime and both serialization suites
+- Configuration: Values-only native consumer; Result: 2/2 CTests; Scope: Full typed serialization suite; runtime/Threads/PkgConfig imports forbidden
+- Configuration: Values-only Linux-package consumer on macOS; Result: 2/2 CTests; Scope: Linux hardware dependencies omitted, portable installed serialization consumed on another OS
+- Configuration: Values-only native-package consumer in WASM; Result: 2/2 CTests; Scope: Native 64-bit package to WASM32, pure serialization without runtime ABI import
+- Configuration: Windows x64 / Linux ARM64 / Android ARM64; Result: Core, examples, tests and public header checks cross-built; Scope: No execution on target systems
+- Configuration: iOS simulator ARM64; Result: Core, examples, tests and public header checks cross-built; Scope: No simulator execution
+- Configuration: iOS device ARM64; Result: Static core plus separate Values-only installed consumer cross-built; Scope: Typed serialization consumer app binaries compiled/linked; no device install or execution
 
 The typed suite compares exact RFC/profile byte fixtures, every one of the 65,536 binary16 bit patterns, 2,000 seeded random integer and binary64 roundtrips, 2,000 malformed random inputs, and every truncated prefix of an application record. It verifies unsigned/signed boundaries, float precision loss, signed zero/NaN normalization, embedded NUL and UTF-8 validity, sorted standard maps, normalization of unsorted input, rejected duplicate/unsorted custom map output, nested optionals, tuple/variant/fixed-array schemas and byte/blob/container/item/depth/storage limits. These are deterministic regression probes, not an exhaustive security fuzz campaign or throughput benchmark.
 
@@ -874,20 +832,18 @@ The implementation is a defined CBOR profile, not every CBOR tag/simple value, J
 
 This pass extends SharedValue with automatic copy-on-write modification and adds its optional typed serialization bridge, as documented in [implicit-sharing.md](implicit-sharing.md). Ordinary copies and assignments retain storage without copying T; short serialized `modify` calls detach shared or previously published blocks. Private, unpublished storage is reused for a noexcept editor. Existing optimistic `update` transactions keep their conflict and rollback contracts.
 
-| Configuration | Result | Scope |
-| --- | --- | --- |
-| macOS Release, shared runtime | 34/34 CTests | Complete regression set, value sharing and runtime integration |
-| macOS ASan + UBSan, static runtime | 34/34 CTests | C++/Objective-C++ instrumentation and warning-as-error build |
-| macOS ThreadSanitizer, static runtime | 34/34 CTests | Same-instance writes, weak snapshot upgrades during modification and stale transaction conflicts; no race report |
-| WASM single thread, Node 24 | 32/32 CTests | Portable sharing, dynamic values and serialization; worker-only checks conditional on support |
-| WASM pthread, Node 24 | 32/32 CTests | Worker query payloads, concurrent modification and weak observer checks |
-| Native installed package | 14/14 CTests | Installed 0.10 headers/runtime and both new sharing suites |
-| Values-only native consumer | 3/3 CTests | Sharing and serialization without runtime, Threads or PkgConfig imports |
-| Values-only Linux-package consumer on macOS | 3/3 CTests | Portable sharing from Linux's staged headers without hardware dependency discovery |
-| Values-only native-package consumer in WASM | 3/3 CTests | Native package headers compiled/executed in WASM32; no runtime ABI import |
-| Windows x64 / Linux ARM64 / Android ARM64 | Core, tests, examples and public header checks cross-built | New sharing suites compiled/linked; no target execution |
-| iOS simulator ARM64 | Core, tests, examples and public header checks cross-built | No simulator execution |
-| iOS device ARM64 | Static core and three Values-only consumer apps cross-built | New sharing app compiled/linked; no install or device execution |
+- Configuration: macOS Release, shared runtime; Result: 34/34 CTests; Scope: Complete regression set, value sharing and runtime integration
+- Configuration: macOS ASan + UBSan, static runtime; Result: 34/34 CTests; Scope: C++/Objective-C++ instrumentation and warning-as-error build
+- Configuration: macOS ThreadSanitizer, static runtime; Result: 34/34 CTests; Scope: Same-instance writes, weak snapshot upgrades during modification and stale transaction conflicts; no race report
+- Configuration: WASM single thread, Node 24; Result: 32/32 CTests; Scope: Portable sharing, dynamic values and serialization; worker-only checks conditional on support
+- Configuration: WASM pthread, Node 24; Result: 32/32 CTests; Scope: Worker query payloads, concurrent modification and weak observer checks
+- Configuration: Native installed package; Result: 14/14 CTests; Scope: Installed 0.10 headers/runtime and both new sharing suites
+- Configuration: Values-only native consumer; Result: 3/3 CTests; Scope: Sharing and serialization without runtime, Threads or PkgConfig imports
+- Configuration: Values-only Linux-package consumer on macOS; Result: 3/3 CTests; Scope: Portable sharing from Linux's staged headers without hardware dependency discovery
+- Configuration: Values-only native-package consumer in WASM; Result: 3/3 CTests; Scope: Native package headers compiled/executed in WASM32; no runtime ABI import
+- Configuration: Windows x64 / Linux ARM64 / Android ARM64; Result: Core, tests, examples and public header checks cross-built; Scope: New sharing suites compiled/linked; no target execution
+- Configuration: iOS simulator ARM64; Result: Core, tests, examples and public header checks cross-built; Scope: No simulator execution
+- Configuration: iOS device ARM64; Result: Static core and three Values-only consumer apps cross-built; Scope: New sharing app compiled/linked; no install or device execution
 
 The pure value suite records zero T copies for normal copy/assignment, exactly one copy for the first shared modification, and zero copies across 1,000 private noexcept modifications. It checks immutable retained snapshots, expired weak aliases, exception rollback, recursive access rejection, last-strong-owner destruction, logical serialization bytes and requested payload storage limits. A 64 KiB typed query payload records one T copy at the receiver's modification; request/response transport copies retain sharing. These copy counts are specific regression evidence, not Qt comparison benchmarks or a general zero-allocation claim.
 
@@ -909,17 +865,15 @@ documentation informed scheduling requirements without introducing an engine or
 VM dependency. The versioned package includes the new public header, native
 symbols, a shared app/game example and an installed-package contract test.
 
-| Configuration | Result | Evidence boundary |
-| --- | --- | --- |
-| macOS arm64 Release/shared | 36/36 CTests | Complete suite, example, public headers and mandatory architecture gate |
-| macOS Debug/static, ASan + UBSan | 7/7 focused CTests | FrameLoop, example, EventLoop, realtime, I/O, cleanup and allocation reuse; warnings are errors |
-| Relocated installed package | 15/15 CTests | Independent find_package(0.11), headers, exported symbols and shared-library loading |
-| Emscripten pthreads, Node | 1/1 FrameLoop CTest | Deterministic scheduling/time/lifetime and worker-affinity contracts |
-| Actual in-app browser | Browser contracts and app/game example passed | requestAnimationFrame, UI during pause, resumed simulation, failure containment and stop |
-| Windows x64 | New tests and example compiled/linked | PE32+; no Windows execution |
-| Linux arm64 | New tests and example compiled/linked | ELF; no Linux execution |
-| Android arm64 | New tests and example compiled/linked | NDK ELF; no device execution |
-| iOS arm64 | Core static library built | FrameLoop object is Mach-O, platform IOS, minimum OS 15.0, SDK 27.0; no device execution |
+- Configuration: macOS arm64 Release/shared; Result: 36/36 CTests; Evidence boundary: Complete suite, example, public headers and mandatory architecture gate
+- Configuration: macOS Debug/static, ASan + UBSan; Result: 7/7 focused CTests; Evidence boundary: FrameLoop, example, EventLoop, realtime, I/O, cleanup and allocation reuse; warnings are errors
+- Configuration: Relocated installed package; Result: 15/15 CTests; Evidence boundary: Independent find_package(0.11), headers, exported symbols and shared-library loading
+- Configuration: Emscripten pthreads, Node; Result: 1/1 FrameLoop CTest; Evidence boundary: Deterministic scheduling/time/lifetime and worker-affinity contracts
+- Configuration: Actual in-app browser; Result: Browser contracts and app/game example passed; Evidence boundary: requestAnimationFrame, UI during pause, resumed simulation, failure containment and stop
+- Configuration: Windows x64; Result: New tests and example compiled/linked; Evidence boundary: PE32+; no Windows execution
+- Configuration: Linux arm64; Result: New tests and example compiled/linked; Evidence boundary: ELF; no Linux execution
+- Configuration: Android arm64; Result: New tests and example compiled/linked; Evidence boundary: NDK ELF; no device execution
+- Configuration: iOS arm64; Result: Core static library built; Evidence boundary: FrameLoop object is Mach-O, platform IOS, minimum OS 15.0, SDK 27.0; no device execution
 
 The deterministic suite checks all ten phases and repeated fixed triplets,
 fixed/real clocks, interpolation, clamping and bounded backlog discard, pause and
@@ -971,18 +925,16 @@ Core has no upward link, forwarding device header or native media dependency.
 Migration and install-upgrade behavior are documented in
 [device-extraction.md](device-extraction.md).
 
-| Configuration | Result | Evidence boundary |
-| --- | --- | --- |
-| macOS arm64 Release/shared Core | 34/34 CTests | Complete retained suite, examples, mandatory policy and new device-boundary guard |
-| macOS ASan + UBSan/static Core | 12/12 focused CTests | FrameLoop/example, Runtime, Query, Thread, shared runtime, realtime, generic I/O, cleanup, reuse and boundary |
-| Relocated Core-only package consumer | 13/13 CTests | Core 0.12 installed over an actual 0.11 prefix; no device/PkgConfig imports |
-| Values-only installed consumer | 3/3 CTests | No runtime, Threads or device imports |
-| New device module with source Core | 4/4 native CTests and 4/4 sanitizer CTests | Existing functionality moves without algorithm or assertion changes |
-| New device module with installed Core | 4/4 native CTests | No Core source/tools needed; public dependency interface works |
-| Relocated composed package consumer | 3/3 CTests | Device API/protocols, native hardware contracts and retained FrameLoop coexist |
-| Windows x64 / Linux arm64 / Android arm64 | Core/device libraries, tests, public headers and inventory example cross-built | Native PE/ELF output; no target execution |
-| iOS arm64 | Core/device static libraries cross-built | Native Apple bridge object, IOS 15.0 minimum, SDK 27.0; no device execution |
-| WASM32 pthreads | 3/3 device/state/protocol CTests in Node | Explicit unsupported hardware backend; no new browser hardware bridge |
+- Configuration: macOS arm64 Release/shared Core; Result: 34/34 CTests; Evidence boundary: Complete retained suite, examples, mandatory policy and new device-boundary guard
+- Configuration: macOS ASan + UBSan/static Core; Result: 12/12 focused CTests; Evidence boundary: FrameLoop/example, Runtime, Query, Thread, shared runtime, realtime, generic I/O, cleanup, reuse and boundary
+- Configuration: Relocated Core-only package consumer; Result: 13/13 CTests; Evidence boundary: Core 0.12 installed over an actual 0.11 prefix; no device/PkgConfig imports
+- Configuration: Values-only installed consumer; Result: 3/3 CTests; Evidence boundary: No runtime, Threads or device imports
+- Configuration: New device module with source Core; Result: 4/4 native CTests and 4/4 sanitizer CTests; Evidence boundary: Existing functionality moves without algorithm or assertion changes
+- Configuration: New device module with installed Core; Result: 4/4 native CTests; Evidence boundary: No Core source/tools needed; public dependency interface works
+- Configuration: Relocated composed package consumer; Result: 3/3 CTests; Evidence boundary: Device API/protocols, native hardware contracts and retained FrameLoop coexist
+- Configuration: Windows x64 / Linux arm64 / Android arm64; Result: Core/device libraries, tests, public headers and inventory example cross-built; Evidence boundary: Native PE/ELF output; no target execution
+- Configuration: iOS arm64; Result: Core/device static libraries cross-built; Evidence boundary: Native Apple bridge object, IOS 15.0 minimum, SDK 27.0; no device execution
+- Configuration: WASM32 pthreads; Result: 3/3 device/state/protocol CTests in Node; Evidence boundary: Explicit unsupported hardware backend; no new browser hardware bridge
 
 Three device CTests moved out of Core and the new boundary guard was added, so
 the prior 36-test Core set becomes 34. The standalone mandatory architecture gate
@@ -1070,18 +1022,16 @@ consumer, iiSDKBuilder 0.1.1. C++23 source, public headers, installed packages,
 source and preprocessed architecture checks, dependency direction and file
 ownership are covered. Core imports no Qt or upper SDK, including FileProvider.
 
-| Verification | Result |
-|---|---|
-| macOS arm64 Release Core suite, `build/foundation` | 39/39 CTest entries |
-| Installed Core consumer with Qt/provider discovery disabled | 16/16; includes 104 native process checks |
-| Independent installed Contracts consumer, Threads/feature discovery disabled | 2/2 |
-| Relocated installed process consumer, `build/p1-relocated/consumer/build` | 1/1; 104 process checks |
-| AddressSanitizer + UndefinedBehaviorSanitizer, Process/NativeFile/Operation/LoopIO | 4/4; no findings |
-| ThreadSanitizer Process | 1/1; 104 process checks, no findings |
-| WASM source and installed process consumers under Node | 1/1 each; four assertions of explicit unsupported behavior |
-| iiSDKBuilder Release suite | 12/12, including native Core → Addon → app build and relocated package/CLI consumer |
-| SDK dependency direction | 34 declarations, acyclic; Core and Native remain independent |
-| Workspace file creation audit | no violations or unreadable sources |
+- Verification: macOS arm64 Release Core suite, `build/foundation`; Result: 39/39 CTest entries
+- Verification: Installed Core consumer with Qt/provider discovery disabled; Result: 16/16; includes 104 native process checks
+- Verification: Independent installed Contracts consumer, Threads/feature discovery disabled; Result: 2/2
+- Verification: Relocated installed process consumer, `build/p1-relocated/consumer/build`; Result: 1/1; 104 process checks
+- Verification: AddressSanitizer + UndefinedBehaviorSanitizer, Process/NativeFile/Operation/LoopIO; Result: 4/4; no findings
+- Verification: ThreadSanitizer Process; Result: 1/1; 104 process checks, no findings
+- Verification: WASM source and installed process consumers under Node; Result: 1/1 each; four assertions of explicit unsupported behavior
+- Verification: iiSDKBuilder Release suite; Result: 12/12, including native Core → Addon → app build and relocated package/CLI consumer
+- Verification: SDK dependency direction; Result: 34 declarations, acyclic; Core and Native remain independent
+- Verification: Workspace file creation audit; Result: no violations or unreadable sources
 
 The process checks exercise literal/empty/Unicode argv, Unicode child variables,
 unset versus empty values, inherited/clean environments, parent cwd/environment
@@ -1096,15 +1046,13 @@ and failed-spawn cleanup. A real Darwin probe reproduced EPERM for a group whose
 only member was a zombie; Core verifies dead membership before treating that
 case as complete, with leader identity pinned until reaping.
 
-| Target artifacts and installed consumer | Evidence in this change | Execution limit |
-|---|---|---|
-| macOS arm64 | Mach-O library and consumer, full native execution | tested on this host |
-| Windows x86_64 | LLVM-MinGW 23, PE DLL and consumer EXE cross-build/link | no Windows execution |
-| Linux aarch64 | glibc 2.41 sysroot, ELF library and consumer cross-build/link; cwd/closefrom backend enabled | no Linux execution |
-| Android arm64 API 34 | ELF library and consumer cross-build/link; native spawn/cwd backend enabled | no device execution or app-policy proof |
-| Android arm64 API 26 | ELF library and consumer cross-build/link; subprocess capability disabled at configure | no device execution |
-| iOS arm64 | static library and Mach-O app consumer cross-build/link; subprocess unsupported | no device execution |
-| WASM | binary module plus installed consumer; unsupported subprocess/environment tested under Node | no browser or host-child-process execution |
+- Target artifacts and installed consumer: macOS arm64; Evidence in this change: Mach-O library and consumer, full native execution; Execution limit: tested on this host
+- Target artifacts and installed consumer: Windows x86_64; Evidence in this change: LLVM-MinGW 23, PE DLL and consumer EXE cross-build/link; Execution limit: no Windows execution
+- Target artifacts and installed consumer: Linux aarch64; Evidence in this change: glibc 2.41 sysroot, ELF library and consumer cross-build/link; cwd/closefrom backend enabled; Execution limit: no Linux execution
+- Target artifacts and installed consumer: Android arm64 API 34; Evidence in this change: ELF library and consumer cross-build/link; native spawn/cwd backend enabled; Execution limit: no device execution or app-policy proof
+- Target artifacts and installed consumer: Android arm64 API 26; Evidence in this change: ELF library and consumer cross-build/link; subprocess capability disabled at configure; Execution limit: no device execution
+- Target artifacts and installed consumer: iOS arm64; Evidence in this change: static library and Mach-O app consumer cross-build/link; subprocess unsupported; Execution limit: no device execution
+- Target artifacts and installed consumer: WASM; Evidence in this change: binary module plus installed consumer; unsupported subprocess/environment tested under Node; Execution limit: no browser or host-child-process execution
 
 Direct Mach-O dependency inspection shows Core linking libc++ and libSystem.
 Runtime loader traces for the installed Core consumer and Builder CLI contain no

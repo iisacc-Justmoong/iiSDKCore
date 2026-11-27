@@ -6,6 +6,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
 
 using namespace ii::runtime;
@@ -197,10 +198,15 @@ void uneven_service_optimization() {
 }
 }
 static_assert(TaskExecutor<LoadLease>);
-int main() {
+int main(int argc,char** argv) {
     try {
+        if (argc==2 && std::string_view(argv[1])=="concurrent") {
+            concurrent_requests_and_snapshots();
+            std::cout<<"Concurrent load routing contracts passed\n";
+            return 0;
+        }
         reservations_and_lifetime(); group_and_policy_contracts(); reservation_failure_and_cleanup();
-        application_rules(); classic_protocols(); concurrent_requests_and_snapshots(); uneven_service_optimization();
+        application_rules(); classic_protocols(); uneven_service_optimization();
         std::cout<<"Application and Classic load routing contracts passed\n";
     } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }
 }

@@ -129,6 +129,8 @@ private:
   friend class HostLoop;
   std::shared_ptr<Impl> impl_;
   static bool cancel_impl(void *, const TaskToken &);
+  // The table has static lifetime so copied tokens only carry one pointer.
+  static const TaskToken::Ops token_ops_;
   static bool pending_impl(void *, const TaskToken &);
   static bool wait_impl(void *, const TaskToken &);
   static bool wake_realtime_impl(const std::shared_ptr<Impl>&, TaskToken, Clock::time_point);

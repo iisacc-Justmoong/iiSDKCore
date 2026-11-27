@@ -141,13 +141,11 @@ shutdown/drain은 신규 후속 제출을 막을 수 있으므로 비동기 체�
 
 ## 플랫폼 범위
 
-| 플랫폼 | 파일 | 시리얼 |
-|---|---|---|
-| macOS/Linux | 네이티브 POSIX 일반 파일 | termios/poll, OS 접근 권한 필요 |
-| Windows | 네이티브 Win32 파일 | COM 장치·통신 설정 |
-| Android | 앱이 접근 가능한 NDK 파일 | 접근 가능한 POSIX tty만 해당. USB Host Java 브리지 없음 |
-| iOS | 앱이 접근 가능한 POSIX 파일 | unsupported. ExternalAccessory/CoreBluetooth 브리지 없음 |
-| WASM | Emscripten 가상 파일시스템 | unsupported. WebSerial/WebUSB 권한·브리지 없음 |
+- 플랫폼: macOS/Linux; 파일: 네이티브 POSIX 일반 파일; 시리얼: termios/poll, OS 접근 권한 필요
+- 플랫폼: Windows; 파일: 네이티브 Win32 파일; 시리얼: COM 장치·통신 설정
+- 플랫폼: Android; 파일: 앱이 접근 가능한 NDK 파일; 시리얼: 접근 가능한 POSIX tty만 해당. USB Host Java 브리지 없음
+- 플랫폼: iOS; 파일: 앱이 접근 가능한 POSIX 파일; 시리얼: unsupported. ExternalAccessory/CoreBluetooth 브리지 없음
+- 플랫폼: WASM; 파일: Emscripten 가상 파일시스템; 시리얼: unsupported. WebSerial/WebUSB 권한·브리지 없음
 
 platform_capabilities()는 컴파일된 백엔드 지원 범위이며 Channel::capabilities()는 해당 채널의 기능이다. WASM은 backend=wasm_virtual을 반환한다. 가상 파일 성공을 물리 저장장치 접근으로 간주하지 않는다. 영속 저장은 별도 호스트 마운트/동기화 구성이 필요하다. 브라우저 pthread 구성은 기존 COOP/COEP 계약을 따른다.
 

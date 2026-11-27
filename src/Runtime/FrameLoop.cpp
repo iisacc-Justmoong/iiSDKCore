@@ -116,6 +116,7 @@ struct FrameLoop::Impl final {
     ++statistics.schedule_rebuilds;
   }
   void phase(FramePhase phase, FrameContext context, FrameReport &report) {
+    if (events.state() != LoopState::ready) return;
     context.phase = phase;
     context.fixed_tick = fixed_tick;
     context.fixed_elapsed = fixed_elapsed;
@@ -126,6 +127,7 @@ struct FrameLoop::Impl final {
       if (!valid(item.id) ||
           (context.paused && item.options.clock == TickClock::scaled))
         continue;
+      // A previous tick, or a producer, can change the loop state mid-phase.
       if (events.state() != LoopState::ready) break;
       auto &entry = entries[item.id.slot];
       const auto clock = fixed_phase(phase) ? fixed_elapsed :

@@ -10,14 +10,14 @@
   },
   "source": {
     "path": "docs/performance.md",
-    "sha256": "8b1e6a55a08cf9f3d59c7da184a1410ecbd06ad2c13f1988387842ebd4dde13a",
-    "bytes": 1689,
-    "line_count": 26,
+    "sha256": "de64cfb0c56fed24dd1ab4269ab0bddc68b28984935d711c4298e798d1e5b8ee",
+    "bytes": 10126,
+    "line_count": 55,
     "encoding": "utf-8",
-    "language": "en"
+    "language": "ko"
   },
   "document": {
-    "title": "Runtime performance contracts",
+    "title": "런타임 성능 계약",
     "role": "guide",
     "authority": "markdown_source"
   },
@@ -27,9 +27,9 @@
       "kind": "heading",
       "start_line": 1,
       "end_line": 1,
-      "raw": "# Runtime performance contracts\n",
+      "raw": "# 런타임 성능 계약\n",
       "level": 1,
-      "title": "Runtime performance contracts"
+      "title": "런타임 성능 계약"
     },
     {
       "id": "b000002",
@@ -40,52 +40,390 @@
     },
     {
       "id": "b000003",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 3,
-      "end_line": 10,
-      "raw": "The event loop keeps a dense private index of live reservations. Steady-state\nreadiness, deadlines and dispatch inspect live slots rather than the configured\nmaximum capacity. Ordinary task retirement does not rescan real-time utilization;\nreal-time admission/retirement still recompute the exact reserved sum. The extra\nindex and per-slot position use two size_t values per capacity slot. Capacity,\nbackpressure, generational token identity, FIFO within priority, the 4:2:1 weighted\npriority wheel and real-time EDF order remain unchanged. User captures still\nretire outside loop locks. Stop retains its bounded one-time capacity traversal.\n"
+      "end_line": 3,
+      "raw": "## 프레임과 작업 디스패치\n",
+      "level": 2,
+      "title": "프레임과 작업 디스패치"
     },
     {
       "id": "b000004",
       "kind": "blank",
-      "start_line": 11,
-      "end_line": 11,
+      "start_line": 4,
+      "end_line": 4,
       "raw": "\n"
     },
     {
       "id": "b000005",
       "kind": "paragraph",
-      "start_line": 12,
-      "end_line": 16,
-      "raw": "Normal dispatch collects the oldest eligible task per priority in one pass, then\nadvances the same priority wheel. Callback cancellation and slot reuse cannot\nchange FIFO order. The runtime regression covers a sparsely populated 65,536-slot\nloop, non-tail cancellations, reused slots, mixed priorities and future deadlines.\nExisting I/O, host, real-time, cleanup and concurrency tests remain applicable.\n"
+      "start_line": 5,
+      "end_line": 5,
+      "raw": "`EventLoop::state()`는 `std::atomic<LoopState>` 미러를 잠금 없이 읽는다. 상태 전이와 리비전 갱신은 작업 큐 잠금으로 직렬화하고, 갱신을 마친 뒤 원자 미러에 게시한다. `FrameLoop`는 위상 진입과 콜백 실행 직전에 이 값을 확인하므로 프레임 중간의 중단과 종료를 반영한다.\n"
     },
     {
       "id": "b000006",
       "kind": "blank",
-      "start_line": 17,
-      "end_line": 17,
+      "start_line": 6,
+      "end_line": 6,
       "raw": "\n"
     },
     {
       "id": "b000007",
       "kind": "paragraph",
-      "start_line": 18,
-      "end_line": 22,
-      "raw": "UTF-8 validation skips ASCII runs in alignment-safe eight-byte loads. Native byte\norder does not affect the high-bit test; non-ASCII scalar validation keeps its\noverlong, surrogate, truncation and range rejection. Tests compare all 65,536\npossible two-byte inputs with UTF-16 conversion and cover invalid sequences across\nword boundaries and embedded NUL. No platform SIMD extension or Qt is required.\n"
+      "start_line": 7,
+      "end_line": 7,
+      "raw": "일회성 작업은 잠금 밖에서 실행하고 캡처를 파괴한다. 슬롯은 캡처가 정리될 때까지 점유 상태이다. 완료 집계, 슬롯 반환, 다음 작업 선택은 같은 임계 구역에서 처리한다. 최초 스케줄링 시각을 펌프 시간 예산의 기준으로 삼고, 일반 작업의 각 순회 상단에서 한 번 읽은 시각을 예산 검사와 후보 선택에 함께 사용한다. 주기·실시간 작업과 I/O 재시도에 필요한 완료 시각은 다음 순회에도 재사용한다. 준비 인덱스는 우선순위별 FIFO와 4:2:1 선택 비율을 보존한다. 실행 가능한 실시간 예약은 마감 순으로 선택한다. [런타임 설계와 계약](runtime.md)\n"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 23,
-      "end_line": 23,
+      "start_line": 8,
+      "end_line": 8,
       "raw": "\n"
     },
     {
       "id": "b000009",
       "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "`request_stop()`은 한 잠금에서 종료 상태를 게시하고 대기 슬롯의 스케줄과 캡처를 분리한다. 진행 중인 I/O 스냅샷에 분리한 슬롯이 포함되면 배치 전체가 그 스냅샷을 한 번 기다린다. 잠금 밖에서 캡처를 파괴한 뒤 두 번째 잠금에서 슬롯을 일괄 반환한다. 캡처 소멸자가 제거 중인 자기 루프의 작업을 기다리면 `TaskToken::wait()`는 `false`를 반환한다. [객체 제거 계약](cleanup.md)\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 11,
+      "end_line": 11,
+      "raw": "`TaskToken`은 실행기 종류별 정적 연산 표를 공유한다. 제출 시 슬롯 세대, 약한 실행기 참조, 연산 표를 함께 초기화한다. `Contracts` 테스트는 64비트에서 토큰 48바이트와 `Submission` 56바이트를 검사한다. 32비트에서는 토큰 32바이트와 ABI 정렬에 따른 `Submission` 36바이트 또는 40바이트를 검사한다. 호스트에 신호를 보내야 하는 제출만 호스트 소유 참조를 복사한다. 공개 `Task`는 복사 가능한 `std::function<void()>`이다. 정적 연산 표를 도입하기 전 바이너리를 사용하는 소비자는 헤더와 라이브러리를 짝으로 갱신해 재빌드해야 한다.\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "heading",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "## 채널 준비 확인\n",
+      "level": 2,
+      "title": "채널 준비 확인"
+    },
+    {
+      "id": "b000014",
+      "kind": "blank",
+      "start_line": 14,
+      "end_line": 14,
+      "raw": "\n"
+    },
+    {
+      "id": "b000015",
+      "kind": "paragraph",
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "준비 확인은 스냅샷 생성, 0ms 채널 폴링, 결과 반영의 세 단계로 진행한다. 스냅샷 생성과 결과 반영은 루프 잠금 안에서, 채널 대기는 잠금 밖에서 수행한다. 결과는 루프의 상태 전이 리비전과 대기 슬롯 세대가 스냅샷과 일치할 때 반영한다. I/O 기한과 재시도 시각은 일반 타이머와 별도로 인덱싱한다. 호스트에 준비 감시가 있으면 I/O 리비전이나 예정 시각에 따라 확인하며, 직접 구동하는 `poll()`은 호출할 때마다 검사할 수 있다.\n"
+    },
+    {
+      "id": "b000016",
+      "kind": "blank",
+      "start_line": 16,
+      "end_line": 16,
+      "raw": "\n"
+    },
+    {
+      "id": "b000017",
+      "kind": "paragraph",
+      "start_line": 17,
+      "end_line": 17,
+      "raw": "스냅샷 이후에 접수된 감시나 재시도는 다음 준비 검사 대상이다. `run()`은 네이티브 대기에 들어가기 전에 이 리비전을 다시 확인한다. 전송이 `would_block` 또는 `busy`로 끝난 뒤 재큐잉 조건을 잠금 안에서 판정하며, 그 사이 취소 신호가 도착한 전송은 현재 펌프에서 `cancelled`로 한 번 완료한다.\n"
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 18,
+      "end_line": 18,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 19,
+      "end_line": 19,
+      "raw": "대기 중인 I/O를 취소하면 해당 채널을 포함한 준비 확인이 참조를 반환하고, 제거 시점에 설치되어 있던 네이티브 대기의 핸들 참조가 풀릴 때까지 기다린다. 그 후 콜백 캡처와 슬롯을 정리한다. 이후 설치된 대기는 이전 요청의 취소 장벽에 포함되지 않는다. [이벤트 루프 I/O](loop-io.md)\n"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 20,
+      "end_line": 20,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "heading",
+      "start_line": 21,
+      "end_line": 21,
+      "raw": "## 청크 큐\n",
+      "level": 2,
+      "title": "청크 큐"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "paragraph",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "CPU와 장치 작업자는 각자의 실행 가능 슬롯 큐에서 다음 항목을 O(1)에 선택한다. 아직 가져갈 청크가 있는 슬롯은 같은 레인의 큐 뒤로 보내고, 일시정지·취소·실패 또는 마지막 청크 할당 때 큐에서 제거한다. 작업 가용성의 `notify_one`은 제출·재개로 슬롯이 실행 가능해질 때 발생한다. 알림 수는 대기 작업자 수와 새로 처리할 수 있는 청크 수로 제한하며, 장치 레인에는 장치별 청크 한도를 반영한다. 상태 변경 대기자는 해당 티켓의 리비전 변경을 별도 조건변수에서 통지받는다. 종료는 활성 작업과 인터럽트가 모두 슬롯을 반환할 때까지 기다린다. [청크 큐](chunk-queue.md)\n"
+    },
+    {
+      "id": "b000024",
+      "kind": "blank",
       "start_line": 24,
+      "end_line": 24,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "heading",
+      "start_line": 25,
+      "end_line": 25,
+      "raw": "## 부하 분산\n",
+      "level": 2,
+      "title": "부하 분산"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 26,
       "end_line": 26,
-      "raw": "Measured results and module-wide source review evidence are recorded under\n`SDK/build/performance-20261020/`. These method measurements do not establish\nwhole-application frame rate or memory consumption.\n"
+      "raw": "\n"
+    },
+    {
+      "id": "b000027",
+      "kind": "paragraph",
+      "start_line": 27,
+      "end_line": 27,
+      "raw": "접수한 작업과 예약의 티켓, 예약을 통해 전달하는 콜백 저장소와 각 공유 제어 블록은 같은 분산기 메모리 풀에서 재사용한다. 전달이 살아 있는 동안 예약 티켓과 풀의 수명을 함께 유지한다. 검증 실패와 용량 초과 요청에는 티켓을 만들지 않는다. 유휴 배리어는 대기자가 있고 분산기 또는 대상의 처리 중 건수가 0이 될 때 통지한다.\n"
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 28,
+      "end_line": 28,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 29,
+      "end_line": 29,
+      "raw": "`iiSDKCore.Reuse.Tickets`는 일반·정렬 할당을 함께 센다. 준비된 예약과 거절 요청을 각각 1만 번 반복할 때 추가 할당이 0회여야 한다. 동기 실행기에서 직접 제출과 예약 전달을 각각 1만 번 반복하고, 각각의 할당 수를 `TaskScope` 단독 제출과 비교해 티켓과 전달 저장소의 추가 할당이 0회인지 확인한다.\n"
+    },
+    {
+      "id": "b000030",
+      "kind": "blank",
+      "start_line": 30,
+      "end_line": 30,
+      "raw": "\n"
+    },
+    {
+      "id": "b000031",
+      "kind": "paragraph",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "`flow_hash`는 대상 등록 시 계산한 해시 시드와 용량을 복사하고, 가중치 점수를 잠금 밖에서 계산한다. 접수 시 대상 구성이 같음을 확인하고, 최신 상태·잔여 용량·요청 조건으로 선택한다. 점수 공식과 대상 ID에 따른 동률 규칙을 보존한다. [부하 분산](load-balancer.md)\n"
+    },
+    {
+      "id": "b000032",
+      "kind": "blank",
+      "start_line": 32,
+      "end_line": 32,
+      "raw": "\n"
+    },
+    {
+      "id": "b000033",
+      "kind": "heading",
+      "start_line": 33,
+      "end_line": 33,
+      "raw": "## 동적 값 변환\n",
+      "level": 2,
+      "title": "동적 값 변환"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 34,
+      "end_line": 34,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "paragraph",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "`DynamicValue`는 원본 타입을 한 번 판별하고 정수를 부호 있는 값과 부호 없는 값으로 정규화한다. 실수의 문자열 변환에는 원래 정밀도를 사용한다. 빌드가 배포 대상에서 실수 `std::from_chars` 또는 `std::to_chars`를 사용할 수 있는지 각각 검사한다. 각 기능 매크로의 값이 0이면 해당 연산에 클래식 로케일의 스트림을 사용한다. `ValueConversion`은 빌드가 선택한 경로를, `ValueCompatibility`는 두 기능을 0으로 강제한 경로를 검증한다. 두 테스트는 소수점에 쉼표를 쓰는 로케일에서 부호 있는 0, 비정규 실수, 유한 범위 끝값의 왕복과 오류 분류를 검사한다. [동적 타입과 명시적 캐스팅](dynamic-value.md)\n"
+    },
+    {
+      "id": "b000036",
+      "kind": "blank",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "heading",
+      "start_line": 37,
+      "end_line": 37,
+      "raw": "## 빌드 경계 검사\n",
+      "level": 2,
+      "title": "빌드 경계 검사"
+    },
+    {
+      "id": "b000038",
+      "kind": "blank",
+      "start_line": 38,
+      "end_line": 38,
+      "raw": "\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "paragraph",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "`iiSDKCoreFoundationBoundary`는 테스트 활성화 여부와 관계없이 Core와 Observation의 선행 타깃이다. 소스와 소스 목록, 패키지 설정, 검사 스크립트와 구성별 링크 명세가 바뀌면 다시 검사한다. 검사를 통과하면 구성별 스탬프를 기록한다. 알려진 폐기 생성 헤더가 다시 나타나면 CMake 재구성에서 해당 헤더를 정리한다. 실제 검사 입력과 스탬프가 유효한 증분 빌드에서는 Python 검사를 건너뛴다. 파일 변경 감지는 빌드 생성기가 지원하는 시각 해상도를 따른다. `FoundationBoundaryIncremental`은 격리된 테스트 비활성 빌드에서 이 조건들과 검사 실패 시의 스탬프 보존을 재현한다. 교차 빌드에서는 상위 구성의 도구체인 파일과 WASM 빌드 옵션을 전달한다. [기반 아키텍처](foundation-architecture.md)\n"
+    },
+    {
+      "id": "b000040",
+      "kind": "blank",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "heading",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "## 검증 범위\n",
+      "level": 2,
+      "title": "검증 범위"
+    },
+    {
+      "id": "b000042",
+      "kind": "blank",
+      "start_line": 42,
+      "end_line": 42,
+      "raw": "\n"
+    },
+    {
+      "id": "b000043",
+      "kind": "paragraph",
+      "start_line": 43,
+      "end_line": 43,
+      "raw": "회귀 테스트는 65,536개 슬롯으로 구성한 희소 루프, 우선순위와 캡처 반환, 실시간 예약, 프레임 중 상태 변경, I/O 취소와 슬롯 재사용, CPU·장치 레인 병행, 가중치 해시 및 실수 문자열 왕복을 다룬다. `iiSDKCore.Reuse`는 준비된 슬롯과 부하 분산 예약의 반복 할당을 계측한다.\n"
+    },
+    {
+      "id": "b000044",
+      "kind": "blank",
+      "start_line": 44,
+      "end_line": 44,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "paragraph",
+      "start_line": 45,
+      "end_line": 45,
+      "raw": "`iiSDKCore.EventScheduler`는 시험 전용 훅으로 64틱 프레임의 루프 뮤텍스 획득 0회와 64개 일반 콜백의 스케줄러 시계 조회 64회를 검사한다. 종료 테스트는 빈 루프에서 루프 뮤텍스 획득 1회, 대기 작업 1개와 256개에서 각각 2회를 요구한다. 네이티브 구성은 파이프를 사용해 중단·재개, 스냅샷 이후의 감시 접수와 재큐잉 직전의 취소를 검사한다. WASM은 가상 파일과 호스트가 구동하는 펌프를 사용하며, 실제 파일 전송 뒤 시험 전용 훅으로 `would_block`을 주입해 재시도 경로를 검증한다. 워커를 사용할 수 있는 구성은 진행 중인 스냅샷과 종료 요청의 경합도 검사한다.\n"
+    },
+    {
+      "id": "b000046",
+      "kind": "blank",
+      "start_line": 46,
+      "end_line": 46,
+      "raw": "\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "paragraph",
+      "start_line": 47,
+      "end_line": 47,
+      "raw": "UTF-8 검사는 정렬 제약 없이 8바이트씩 읽어 ASCII 구간을 건너뛴다. UTF-16 변환과 비교하는 65,536개 2바이트 입력 및 워드 경계를 가로지르는 잘못된 시퀀스와 NUL도 검증한다. 2026-10-20의 별도 측정과 소스 검토 근거는 `SDK/build/performance-20261020/`에 기록했다.\n"
+    },
+    {
+      "id": "b000048",
+      "kind": "blank",
+      "start_line": 48,
+      "end_line": 48,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "kind": "heading",
+      "start_line": 49,
+      "end_line": 49,
+      "raw": "## Windows x64 및 WASM 회귀 (2026-11-19)\n",
+      "level": 2,
+      "title": "Windows x64 및 WASM 회귀 (2026-11-19)"
+    },
+    {
+      "id": "b000050",
+      "kind": "blank",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "\n"
+    },
+    {
+      "id": "b000051",
+      "kind": "paragraph",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "Windows x64 Release는 MinGW-w64 GCC 16.2.0으로 PE32+ 테스트 실행 파일과 Core DLL을 빌드하고 macOS arm64의 Wine 11.0에서 실행했다. F1~F9 CTest 22개와 Windows용 CPython 3.13.10의 청크 큐 검사 1개가 통과했다. MinGW의 `min`·`max` 검사는 충돌하는 libstdc++ 표준 헤더를 먼저 읽은 다음 매크로를 활성화한 상태에서 Core 공개 헤더를 컴파일한다.\n"
+    },
+    {
+      "id": "b000052",
+      "kind": "blank",
+      "start_line": 52,
+      "end_line": 52,
+      "raw": "\n"
+    },
+    {
+      "id": "b000053",
+      "kind": "paragraph",
+      "start_line": 53,
+      "end_line": 53,
+      "raw": "WASM Release는 Emscripten 3.1.56으로 Core를 정적 링크하고 Node.js 24.19.0에서 실행했다. pthread 활성 구성은 21개, 비활성 구성은 18개가 통과했다. 비활성 구성은 C++과 C에서 청크 큐 생성 실패를 확인한다. Windows x64와 pthread WASM에서는 청크 큐의 다중 작업자, 일시정지, 재개, 취소를 실행했다. [청크 큐](chunk-queue.md)\n"
+    },
+    {
+      "id": "b000054",
+      "kind": "blank",
+      "start_line": 54,
+      "end_line": 54,
+      "raw": "\n"
+    },
+    {
+      "id": "b000055",
+      "kind": "paragraph",
+      "start_line": 55,
+      "end_line": 55,
+      "raw": "1만 회 할당 계수는 `TaskScope` 기준값과 직접 제출, 예약 전달에서 Windows x64가 각각 40,000회, 두 WASM 구성이 각각 20,000회였다. 세 구성 모두 티켓으로 인한 추가 할당과 준비된 예약의 반복 할당이 0회였다. 증분 경계 검사에는 각 구성의 도구체인을 유지하고 임시 빌드를 로컬 볼륨에 두었다.\n"
     }
   ],
   "outline": [
@@ -93,30 +431,151 @@
       "block_id": "b000001",
       "parent_id": null,
       "level": 1,
-      "title": "Runtime performance contracts",
-      "anchor": "runtime-performance-contracts",
+      "title": "런타임 성능 계약",
+      "anchor": "런타임-성능-계약",
       "start_line": 1
+    },
+    {
+      "block_id": "b000003",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "프레임과 작업 디스패치",
+      "anchor": "프레임과-작업-디스패치",
+      "start_line": 3
+    },
+    {
+      "block_id": "b000013",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "채널 준비 확인",
+      "anchor": "채널-준비-확인",
+      "start_line": 13
+    },
+    {
+      "block_id": "b000021",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "청크 큐",
+      "anchor": "청크-큐",
+      "start_line": 21
+    },
+    {
+      "block_id": "b000025",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "부하 분산",
+      "anchor": "부하-분산",
+      "start_line": 25
+    },
+    {
+      "block_id": "b000033",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "동적 값 변환",
+      "anchor": "동적-값-변환",
+      "start_line": 33
+    },
+    {
+      "block_id": "b000037",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "빌드 경계 검사",
+      "anchor": "빌드-경계-검사",
+      "start_line": 37
+    },
+    {
+      "block_id": "b000041",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "검증 범위",
+      "anchor": "검증-범위",
+      "start_line": 41
+    },
+    {
+      "block_id": "b000049",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Windows x64 및 WASM 회귀 (2026-11-19)",
+      "anchor": "windows-x64-및-wasm-회귀-2026-11-19",
+      "start_line": 49
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
         "block_id": "b000007",
-        "line": 22,
-        "text": "word boundaries and embedded NUL. No platform SIMD extension or Qt is required.",
+        "line": 7,
+        "text": "일회성 작업은 잠금 밖에서 실행하고 캡처를 파괴한다. 슬롯은 캡처가 정리될 때까지 점유 상태이다. 완료 집계, 슬롯 반환, 다음 작업 선택은 같은 임계 구역에서 처리한다. 최초 스케줄링 시각을 펌프 시간 예산의 기준으로 삼고, 일반 작업의 각 순회 상단에서 한 번 읽은 시각을 예산 검사와 후보 선택에 함께 사용한다. 주기·실시간 작업과 I/O 재시도에 필요한 완료 시각은 다음 순회에도 재사용한다. 준비 인덱스는 우선순위별 FIFO와 4:2:1 선택 비율을 보존한다. 실행 가능한 실시간 예약은 마감 순으로 선택한다. [런타임 설계와 계약](runtime.md)",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000009",
-        "line": 25,
-        "text": "`SDK/build/performance-20261020/`. These method measurements do not establish",
+        "block_id": "b000011",
+        "line": 11,
+        "text": "`TaskToken`은 실행기 종류별 정적 연산 표를 공유한다. 제출 시 슬롯 세대, 약한 실행기 참조, 연산 표를 함께 초기화한다. `Contracts` 테스트는 64비트에서 토큰 48바이트와 `Submission` 56바이트를 검사한다. 32비트에서는 토큰 32바이트와 ABI 정렬에 따른 `Submission` 36바이트 또는 40바이트를 검사한다. 호스트에 신호를 보내야 하는 제출만 호스트 소유 참조를 복사한다. 공개 `Task`는 복사 가능한 `std::function<void()>`이다. 정적 연산 표를 도입하기 전 바이너리를 사용하는 소비자는 헤더와 라이브러리를 짝으로 갱신해 재빌드해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }
     ],
     "commands": [],
-    "links": [],
+    "links": [
+      {
+        "block_id": "b000007",
+        "label": "런타임 설계와 계약",
+        "target": "runtime.md",
+        "kind": "relative",
+        "line": 7
+      },
+      {
+        "block_id": "b000009",
+        "label": "객체 제거 계약",
+        "target": "cleanup.md",
+        "kind": "relative",
+        "line": 9
+      },
+      {
+        "block_id": "b000019",
+        "label": "이벤트 루프 I/O",
+        "target": "loop-io.md",
+        "kind": "relative",
+        "line": 19
+      },
+      {
+        "block_id": "b000023",
+        "label": "청크 큐",
+        "target": "chunk-queue.md",
+        "kind": "relative",
+        "line": 23
+      },
+      {
+        "block_id": "b000031",
+        "label": "부하 분산",
+        "target": "load-balancer.md",
+        "kind": "relative",
+        "line": 31
+      },
+      {
+        "block_id": "b000035",
+        "label": "동적 타입과 명시적 캐스팅",
+        "target": "dynamic-value.md",
+        "kind": "relative",
+        "line": 35
+      },
+      {
+        "block_id": "b000039",
+        "label": "기반 아키텍처",
+        "target": "foundation-architecture.md",
+        "kind": "relative",
+        "line": 39
+      },
+      {
+        "block_id": "b000053",
+        "label": "청크 큐",
+        "target": "chunk-queue.md",
+        "kind": "relative",
+        "line": 53
+      }
+    ],
     "tables": []
   },
   "provenance": {
