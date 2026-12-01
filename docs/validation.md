@@ -574,7 +574,7 @@ WASM 도구 체인에서 std::stop_token 지원 부재를 확인하여, 모든 �
 - `build/ios-simulator/build/*.app/`: 시뮬레이터에서 실행한 바이너리.
 - `build/android-arm64/build/`: Android 교차 빌드 결과물.
 
-생성물과 로그는 git에 포함하지 않는다. `.github/workflows/runtime.yml`은 macOS/Windows/Linux 공유·정적 빌드와 소비자 실행, iOS 라이브러리, Android 4개 ABI 교차 빌드, WASM 공통 테스트를 재현한다. 원격 CI 성공이나 모든 Linux 배포판/CPU 지원을 미리 선언하지 않는다.
+생성물과 로그는 git에 포함하지 않는다. 원격 CI 성공이나 모든 Linux 배포판/CPU 지원을 미리 선언하지 않는다.
 
 ASan/UBSan 재현:
 

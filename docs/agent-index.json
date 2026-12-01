@@ -21,7 +21,7 @@
       "document_id": "urn:iisacc:document:c4cc3f62c42314fe707ad91646a9947e21d7d651facd95057761306badbfc84a",
       "source": "README.md",
       "agent_json": "docs/Entrypoints/README.agent.json",
-      "source_sha256": "854642b77d5bfb09788ca58eda433c62a4968de2cf10c8ae2580e1f793e93fcf",
+      "source_sha256": "638fead396aa46c0f37de027b5be13511407dbeec826d69b339d6d4b7fb4cb30",
       "role": "overview"
     },
     {
@@ -385,7 +385,7 @@
       "document_id": "urn:iisacc:document:9a4441f8cba07c43510725cc92a9a50ca6c84177bab8c8e29ce3c04058f48385",
       "source": "docs/validation.md",
       "agent_json": "docs/validation.agent.json",
-      "source_sha256": "202552872c855d7ac37918004d69377f51f979d058ea97a6237c3d5d9ea0ad45",
+      "source_sha256": "236cf8ca5af5f4c4237366920ff0f218f68304b581d39aecb3b128f0a1dcfc57",
       "role": "guide"
     },
     {
@@ -411,7 +411,7 @@
     "source_authority": "markdown"
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

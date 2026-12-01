@@ -10,8 +10,8 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "854642b77d5bfb09788ca58eda433c62a4968de2cf10c8ae2580e1f793e93fcf",
-    "bytes": 22397,
+    "sha256": "638fead396aa46c0f37de027b5be13511407dbeec826d69b339d6d4b7fb4cb30",
+    "bytes": 22405,
     "line_count": 198,
     "encoding": "utf-8",
     "language": "ko"
@@ -133,53 +133,60 @@
       "id": "b000016",
       "kind": "blank",
       "start_line": 42,
-      "end_line": 43,
-      "raw": "\n\n"
+      "end_line": 42,
+      "raw": "\n"
     },
     {
       "id": "b000017",
+      "kind": "blank",
+      "start_line": 43,
+      "end_line": 43,
+      "raw": "\n"
+    },
+    {
+      "id": "b000018",
       "kind": "paragraph",
       "start_line": 44,
       "end_line": 44,
       "raw": "iiSDKCore is the C++23 foundation runtime for iiSDK applications and games. Version 0.18.0 adds typed live query streams with per-subscriber selection, bounded delivery and explicit removal. Native resource packs, aligned immutable views, content deduplication and read-only OS memory mapping from 0.17 remain available. The external-host integration from 0.16 and native process/pipe/environment support from 0.15 remain available. USB/HID, BLE, PCM and live MIDI implementations belong to the independent [iiDeviceMultimedia](../iiDeviceMultimedia/README.md) module. Core does not link its device/media frameworks or Linux libudev/D-Bus/ALSA dependencies. See [native resources](docs/resources.md), [host integration](docs/host-loop.md), [app/game frames](docs/frame-loop.md) and the [extraction boundary](docs/device-extraction.md).\n"
     },
     {
-      "id": "b000018",
+      "id": "b000019",
       "kind": "blank",
       "start_line": 45,
       "end_line": 45,
       "raw": "\n"
     },
     {
-      "id": "b000019",
       "kind": "paragraph",
       "start_line": 46,
       "end_line": 52,
-      "raw": "The foundation has no feature-SDK dependency. `iiSDKCore::Contracts` supplies\nstandard-only UTF-8/bytes/structured-value and execution contracts;\n`iiSDKCore::Runtime` provides the existing native runtime. File creation, atomic\npublication and file presentation live in the optional\n[iiFileProvider CoreIO adapter](../iiFileProvider/CoreIO/README.md), above both\nindependent libraries. See the [foundation architecture](docs/foundation-architecture.md)\nfor package selection, ownership and the 0.12 migration.\n"
+      "raw": "The foundation has no feature-SDK dependency. `iiSDKCore::Contracts` supplies\nstandard-only UTF-8/bytes/structured-value and execution contracts;\n`iiSDKCore::Runtime` provides the existing native runtime. File creation, atomic\npublication and file presentation live in the optional\n[iiFileProvider CoreIO adapter](../iiFileProvider/example/CoreIO/README.md), above both\nindependent libraries. See the [foundation architecture](docs/foundation-architecture.md)\nfor package selection, ownership and the 0.12 migration.\n",
+      "id": "b000020"
     },
     {
-      "id": "b000020",
+      "id": "b000021",
       "kind": "blank",
       "start_line": 53,
       "end_line": 53,
       "raw": "\n"
     },
     {
-      "id": "b000021",
+      "id": "b000022",
       "kind": "html",
       "start_line": 54,
       "end_line": 54,
       "raw": "<a id=\"제공-기능\"></a>\n"
     },
     {
-      "id": "b000022",
+      "id": "b000023",
       "kind": "blank",
       "start_line": 55,
       "end_line": 55,
       "raw": "\n"
     },
     {
-      "id": "b000023",
+      "id": "b000024",
       "kind": "heading",
       "start_line": 56,
       "end_line": 56,
@@ -188,14 +195,14 @@
       "title": "Provided Features"
     },
     {
-      "id": "b000024",
+      "id": "b000025",
       "kind": "blank",
       "start_line": 57,
       "end_line": 57,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000026",
       "kind": "list",
       "start_line": 58,
       "end_line": 65,
@@ -244,14 +251,14 @@
       ]
     },
     {
-      "id": "b000026",
+      "id": "b000027",
       "kind": "blank",
       "start_line": 66,
       "end_line": 66,
       "raw": "\n"
     },
     {
-      "id": "b000027",
+      "id": "b000028",
       "kind": "list",
       "start_line": 67,
       "end_line": 67,
@@ -265,14 +272,14 @@
       ]
     },
     {
-      "id": "b000028",
+      "id": "b000029",
       "kind": "blank",
       "start_line": 68,
       "end_line": 68,
       "raw": "\n"
     },
     {
-      "id": "b000029",
+      "id": "b000030",
       "kind": "list",
       "start_line": 69,
       "end_line": 72,
@@ -301,14 +308,14 @@
       ]
     },
     {
-      "id": "b000030",
+      "id": "b000031",
       "kind": "blank",
       "start_line": 73,
       "end_line": 73,
       "raw": "\n"
     },
     {
-      "id": "b000031",
+      "id": "b000032",
       "kind": "list",
       "start_line": 74,
       "end_line": 74,
@@ -322,14 +329,14 @@
       ]
     },
     {
-      "id": "b000032",
+      "id": "b000033",
       "kind": "blank",
       "start_line": 75,
       "end_line": 75,
       "raw": "\n"
     },
     {
-      "id": "b000033",
+      "id": "b000034",
       "kind": "list",
       "start_line": 76,
       "end_line": 76,
@@ -343,14 +350,14 @@
       ]
     },
     {
-      "id": "b000034",
+      "id": "b000035",
       "kind": "blank",
       "start_line": 77,
       "end_line": 77,
       "raw": "\n"
     },
     {
-      "id": "b000035",
+      "id": "b000036",
       "kind": "list",
       "start_line": 78,
       "end_line": 78,
@@ -364,14 +371,14 @@
       ]
     },
     {
-      "id": "b000036",
+      "id": "b000037",
       "kind": "blank",
       "start_line": 79,
       "end_line": 79,
       "raw": "\n"
     },
     {
-      "id": "b000037",
+      "id": "b000038",
       "kind": "list",
       "start_line": 80,
       "end_line": 80,
@@ -385,14 +392,14 @@
       ]
     },
     {
-      "id": "b000038",
+      "id": "b000039",
       "kind": "blank",
       "start_line": 81,
       "end_line": 81,
       "raw": "\n"
     },
     {
-      "id": "b000039",
+      "id": "b000040",
       "kind": "list",
       "start_line": 82,
       "end_line": 99,
@@ -491,42 +498,42 @@
       ]
     },
     {
-      "id": "b000040",
+      "id": "b000041",
       "kind": "blank",
       "start_line": 100,
       "end_line": 100,
       "raw": "\n"
     },
     {
-      "id": "b000041",
+      "id": "b000042",
       "kind": "paragraph",
       "start_line": 101,
       "end_line": 101,
       "raw": "Public objects are composed of instances and callbacks without inheritance. Dependent objects receive references, and data is passed as values or explicit references. Pointers are required for RAII ownership within the implementation and at the browser C ABI boundary, but they are not exposed as a consumer ownership API.\n"
     },
     {
-      "id": "b000042",
+      "id": "b000043",
       "kind": "blank",
       "start_line": 102,
       "end_line": 102,
       "raw": "\n"
     },
     {
-      "id": "b000043",
+      "id": "b000044",
       "kind": "html",
       "start_line": 103,
       "end_line": 103,
       "raw": "<a id=\"최소-사용-예\"></a>\n"
     },
     {
-      "id": "b000044",
+      "id": "b000045",
       "kind": "blank",
       "start_line": 104,
       "end_line": 104,
       "raw": "\n"
     },
     {
-      "id": "b000045",
+      "id": "b000046",
       "kind": "heading",
       "start_line": 105,
       "end_line": 105,
@@ -535,14 +542,14 @@
       "title": "Minimal usage example"
     },
     {
-      "id": "b000046",
+      "id": "b000047",
       "kind": "blank",
       "start_line": 106,
       "end_line": 106,
       "raw": "\n"
     },
     {
-      "id": "b000047",
+      "id": "b000048",
       "kind": "fenced_code",
       "start_line": 107,
       "end_line": 123,
@@ -552,56 +559,56 @@
       "closed": true
     },
     {
-      "id": "b000048",
+      "id": "b000049",
       "kind": "blank",
       "start_line": 124,
       "end_line": 124,
       "raw": "\n"
     },
     {
-      "id": "b000049",
+      "id": "b000050",
       "kind": "paragraph",
       "start_line": 125,
       "end_line": 125,
       "raw": "Executable [live example](examples/live.cpp)processes 120 samples in the same loop with a periodic producer and consumer. The same file is built as a native executable or WASM HTML.\n"
     },
     {
-      "id": "b000050",
+      "id": "b000051",
       "kind": "blank",
       "start_line": 126,
       "end_line": 126,
       "raw": "\n"
     },
     {
-      "id": "b000051",
+      "id": "b000052",
       "kind": "paragraph",
       "start_line": 127,
       "end_line": 127,
       "raw": "`./build/iiSDKCorePropertiesExample` adds a gain property and a scale method to a single Device instance after creation and queries only the required values. Changes do not propagate to other instances created with the same schema.\n"
     },
     {
-      "id": "b000052",
+      "id": "b000053",
       "kind": "blank",
       "start_line": 128,
       "end_line": 128,
       "raw": "\n"
     },
     {
-      "id": "b000053",
+      "id": "b000054",
       "kind": "html",
       "start_line": 129,
       "end_line": 129,
       "raw": "<a id=\"빌드\"></a>\n"
     },
     {
-      "id": "b000054",
+      "id": "b000055",
       "kind": "blank",
       "start_line": 130,
       "end_line": 130,
       "raw": "\n"
     },
     {
-      "id": "b000055",
+      "id": "b000056",
       "kind": "heading",
       "start_line": 131,
       "end_line": 131,
@@ -610,28 +617,28 @@
       "title": "Build"
     },
     {
-      "id": "b000056",
+      "id": "b000057",
       "kind": "blank",
       "start_line": 132,
       "end_line": 132,
       "raw": "\n"
     },
     {
-      "id": "b000057",
+      "id": "b000058",
       "kind": "paragraph",
       "start_line": 133,
       "end_line": 133,
       "raw": "CMake 3.31 or later, a C++23 compiler and standard platform threading are required. Core no longer requires Linux device development packages, Apple media frameworks or Windows C++/WinRT device projections. Those requirements belong to iiDeviceMultimedia. Generated files stay under `build/`.\n"
     },
     {
-      "id": "b000058",
+      "id": "b000059",
       "kind": "blank",
       "start_line": 134,
       "end_line": 134,
       "raw": "\n"
     },
     {
-      "id": "b000059",
+      "id": "b000060",
       "kind": "fenced_code",
       "start_line": 135,
       "end_line": 141,
@@ -641,42 +648,42 @@
       "closed": true
     },
     {
-      "id": "b000060",
+      "id": "b000061",
       "kind": "blank",
       "start_line": 142,
       "end_line": 142,
       "raw": "\n"
     },
     {
-      "id": "b000061",
+      "id": "b000062",
       "kind": "paragraph",
       "start_line": 143,
       "end_line": 143,
       "raw": "Consumers are connected with `find_package(iiSDKCore 0.13 CONFIG REQUIRED)` and `iiSDKCore::iiSDKCore`. C++23 and thread dependencies are propagated from the target. `BUILD_SHARED_LIBS=OFF` can be selected for static libraries. iOS and Emscripten generate static libraries. Existing `hello()` is kept. Headers must be included via `<iiSDKCore/...>` path to avoid conflicts with other SDKs.\n"
     },
     {
-      "id": "b000062",
+      "id": "b000063",
       "kind": "blank",
       "start_line": 144,
       "end_line": 144,
       "raw": "\n"
     },
     {
-      "id": "b000063",
+      "id": "b000064",
       "kind": "paragraph",
       "start_line": 145,
       "end_line": 145,
       "raw": "Package search, header usage, linking, and actual shared library loading are verified by public function call tests and the following separate installation consumers.\n"
     },
     {
-      "id": "b000064",
+      "id": "b000065",
       "kind": "blank",
       "start_line": 146,
       "end_line": 146,
       "raw": "\n"
     },
     {
-      "id": "b000065",
+      "id": "b000066",
       "kind": "fenced_code",
       "start_line": 147,
       "end_line": 152,
@@ -686,42 +693,42 @@
       "closed": true
     },
     {
-      "id": "b000066",
+      "id": "b000067",
       "kind": "blank",
       "start_line": 153,
       "end_line": 153,
       "raw": "\n"
     },
     {
-      "id": "b000067",
+      "id": "b000068",
       "kind": "paragraph",
       "start_line": 154,
       "end_line": 154,
       "raw": "In the Windows multi-config generator, add `--config Release` for build/install and `-C Release` for CTest, and put `bin` of the installation path into `PATH` when running shared library consumers.\n"
     },
     {
-      "id": "b000068",
+      "id": "b000069",
       "kind": "blank",
       "start_line": 155,
       "end_line": 155,
       "raw": "\n"
     },
     {
-      "id": "b000069",
+      "id": "b000070",
       "kind": "html",
       "start_line": 156,
       "end_line": 156,
       "raw": "<a id=\"플랫폼과-범위\"></a>\n"
     },
     {
-      "id": "b000070",
+      "id": "b000071",
       "kind": "blank",
       "start_line": 157,
       "end_line": 157,
       "raw": "\n"
     },
     {
-      "id": "b000071",
+      "id": "b000072",
       "kind": "heading",
       "start_line": 158,
       "end_line": 158,
@@ -730,14 +737,14 @@
       "title": "Platform and scope"
     },
     {
-      "id": "b000072",
+      "id": "b000073",
       "kind": "blank",
       "start_line": 159,
       "end_line": 159,
       "raw": "\n"
     },
     {
-      "id": "b000073",
+      "id": "b000074",
       "start_line": 160,
       "end_line": 163,
       "raw": "- Target: macOS / Windows / Linux; Execution mode: A native C++ executable or library. A standalone `run()` or the host's `poll()`\n- Target: iOS; Execution mode: Native static library. UIKit host calls `poll()`, independent worker threads are `run()` possible\n- Target: Android; Execution mode: NDK library. Activity/ NativeActivity host calls `poll()` or `run()` from worker thread\n- Target: WASM; Execution mode: Default pthread ON. Application worker uses Runtime/Thread and browser main thread uses BrowserLoop / `poll()`\n",
@@ -766,70 +773,70 @@
       ]
     },
     {
-      "id": "b000074",
+      "id": "b000075",
       "kind": "blank",
       "start_line": 164,
       "end_line": 164,
       "raw": "\n"
     },
     {
-      "id": "b000075",
+      "id": "b000076",
       "kind": "paragraph",
       "start_line": 165,
       "end_line": 165,
       "raw": "Linux Core has no X11/Wayland, libudev, D-Bus or ALSA package dependency. Native device/media backends and their platform requirements are in [iiDeviceMultimedia](../iiDeviceMultimedia/docs/hardware.md). Actual platform execution and build evidence are recorded separately in [validation](docs/validation.md).\n"
     },
     {
-      "id": "b000076",
+      "id": "b000077",
       "kind": "blank",
       "start_line": 166,
       "end_line": 166,
       "raw": "\n"
     },
     {
-      "id": "b000077",
+      "id": "b000078",
       "kind": "paragraph",
       "start_line": 167,
       "end_line": 167,
       "raw": "This runtime operates in native **user space**, and WASM follows its host execution environment. The time budget is cooperative and does not guarantee hard real-time execution. Files, serial ports, and accessible POSIX character devices/FIFOs can use the same EventLoop for readiness detection, input, and output. POSIX `run()` waits on multiple channels and a wake pipe; host-driven `poll()` probes readiness without a sleeping kernel wait. The independent iiDeviceMultimedia 0.2 package supplies device discovery, media and device protocols through its own ii::device API and explicit poll(). Neither module depends on the other; an application can call that poll from its Core EventLoop timer. GUI entry points, windows, rendering, app packaging, audio synthesis/effects, and manufacturer-specific command meanings remain host or upper-module responsibilities. Slow filesystem or driver calls can still delay dispatch; AsyncIO retains worker isolation for those calls. See [event loop I/O](docs/loop-io.md) for platform and lifetime limits.\n"
     },
     {
-      "id": "b000078",
+      "id": "b000079",
       "kind": "blank",
       "start_line": 168,
       "end_line": 168,
       "raw": "\n"
     },
     {
-      "id": "b000079",
+      "id": "b000080",
       "kind": "paragraph",
       "start_line": 169,
       "end_line": 169,
       "raw": "Detailed semantics and cross-build are defined in [runtime design](docs/runtime.md), project principles are defined in [AGENT .md](AGENT.md). IDE  settings, build artifacts, and empty design directories are not included in the repository.\n"
     },
     {
-      "id": "b000080",
+      "id": "b000081",
       "kind": "blank",
       "start_line": 170,
       "end_line": 170,
       "raw": "\n"
     },
     {
-      "id": "b000081",
+      "id": "b000082",
       "kind": "paragraph",
       "start_line": 171,
       "end_line": 171,
       "raw": "Communication between objects is configured according to [query contract](docs/query.md). [object communication example](examples/query.cpp)has the Controller passing `SetLevel{42}` to `device.audio.output.set_level` and requesting only one value with `ReadDevice{.audio = {.output = {.level = true}}}` . The response also maintains the `audio.output.level`  structure, omitting name, object reference, and unselected sibling fields. It is executed with `./build/iiSDKCoreQueryExample` .\n"
     },
     {
-      "id": "b000082",
+      "id": "b000083",
       "kind": "blank",
       "start_line": 172,
       "end_line": 172,
       "raw": "\n"
     },
     {
-      "id": "b000083",
+      "id": "b000084",
       "kind": "heading",
       "start_line": 173,
       "end_line": 173,
@@ -838,28 +845,28 @@
       "title": "Source layout"
     },
     {
-      "id": "b000084",
+      "id": "b000085",
       "kind": "blank",
       "start_line": 174,
       "end_line": 174,
       "raw": "\n"
     },
     {
-      "id": "b000085",
+      "id": "b000086",
       "kind": "paragraph",
       "start_line": 175,
       "end_line": 175,
       "raw": "Implementation files and their headers live together under `src/`. Existing feature and platform subdirectories retain their responsibilities. Build configuration, tests, documentation, resources, and maintenance scripts remain at the project root. Configure and build using the repository-local `build/` directory.\n"
     },
     {
-      "id": "b000086",
+      "id": "b000087",
       "kind": "blank",
       "start_line": 176,
       "end_line": 176,
       "raw": "\n"
     },
     {
-      "id": "b000087",
+      "id": "b000088",
       "kind": "heading",
       "start_line": 177,
       "end_line": 177,
@@ -868,42 +875,42 @@
       "title": "License"
     },
     {
-      "id": "b000088",
+      "id": "b000089",
       "kind": "blank",
       "start_line": 178,
       "end_line": 178,
       "raw": "\n"
     },
     {
-      "id": "b000089",
+      "id": "b000090",
       "kind": "paragraph",
       "start_line": 179,
       "end_line": 179,
       "raw": "SPDX-License-Identifier: MIT\n"
     },
     {
-      "id": "b000090",
+      "id": "b000091",
       "kind": "blank",
       "start_line": 180,
       "end_line": 180,
       "raw": "\n"
     },
     {
-      "id": "b000091",
+      "id": "b000092",
       "kind": "paragraph",
       "start_line": 181,
       "end_line": 183,
       "raw": "The original code and documentation in this repository are licensed under the\n[MIT License](LICENSE). Third-party code, libraries, fonts, tools, and model\nweights retain their respective licenses.\n"
     },
     {
-      "id": "b000092",
+      "id": "b000093",
       "kind": "blank",
       "start_line": 184,
       "end_line": 184,
       "raw": "\n"
     },
     {
-      "id": "b000093",
+      "id": "b000094",
       "kind": "heading",
       "start_line": 185,
       "end_line": 185,
@@ -912,49 +919,49 @@
       "title": "Freestanding Embedded component"
     },
     {
-      "id": "b000094",
+      "id": "b000095",
       "kind": "blank",
       "start_line": 186,
       "end_line": 186,
       "raw": "\n"
     },
     {
-      "id": "b000095",
+      "id": "b000096",
       "kind": "paragraph",
       "start_line": 187,
       "end_line": 187,
       "raw": "`iiSDKCore::Embedded` provides bounded native C++23 callbacks, timers, cancellation and dispatch budgets without allocation, threads, OS services or an interpreter. `IISDKCORE_EMBEDDED_ONLY=ON` builds this component with the mandatory architecture policy check. See [the Embedded contract](docs/embedded.md).\n"
     },
     {
-      "id": "b000096",
+      "id": "b000097",
       "kind": "blank",
       "start_line": 188,
       "end_line": 188,
       "raw": "\n"
     },
     {
-      "id": "b000097",
+      "id": "b000098",
       "kind": "paragraph",
       "start_line": 189,
       "end_line": 189,
       "raw": "Runtime examples are opt-in: configure with `-DIISDKCORE_BUILD_EXAMPLES=ON` to build them. The default build contains the module and enabled tests.\n"
     },
     {
-      "id": "b000098",
+      "id": "b000099",
       "kind": "blank",
       "start_line": 190,
       "end_line": 190,
       "raw": "\n"
     },
     {
-      "id": "b000099",
+      "id": "b000100",
       "kind": "html",
       "start_line": 191,
       "end_line": 191,
       "raw": "<!-- workspace-docs:readme:start -->\n"
     },
     {
-      "id": "b000100",
+      "id": "b000101",
       "kind": "heading",
       "start_line": 192,
       "end_line": 192,
@@ -963,14 +970,14 @@
       "title": "Documentation entry points"
     },
     {
-      "id": "b000101",
+      "id": "b000102",
       "kind": "blank",
       "start_line": 193,
       "end_line": 193,
       "raw": "\n"
     },
     {
-      "id": "b000102",
+      "id": "b000103",
       "kind": "list",
       "start_line": 194,
       "end_line": 197,
@@ -999,7 +1006,7 @@
       ]
     },
     {
-      "id": "b000103",
+      "id": "b000104",
       "kind": "html",
       "start_line": 198,
       "end_line": 198,
@@ -1016,7 +1023,7 @@
       "start_line": 1
     },
     {
-      "block_id": "b000023",
+      "block_id": "b000024",
       "parent_id": "b000001",
       "level": 2,
       "title": "Provided Features",
@@ -1024,7 +1031,7 @@
       "start_line": 56
     },
     {
-      "block_id": "b000045",
+      "block_id": "b000046",
       "parent_id": "b000001",
       "level": 2,
       "title": "Minimal usage example",
@@ -1032,7 +1039,7 @@
       "start_line": 105
     },
     {
-      "block_id": "b000055",
+      "block_id": "b000056",
       "parent_id": "b000001",
       "level": 2,
       "title": "Build",
@@ -1040,7 +1047,7 @@
       "start_line": 131
     },
     {
-      "block_id": "b000071",
+      "block_id": "b000072",
       "parent_id": "b000001",
       "level": 2,
       "title": "Platform and scope",
@@ -1048,7 +1055,7 @@
       "start_line": 158
     },
     {
-      "block_id": "b000083",
+      "block_id": "b000084",
       "parent_id": "b000001",
       "level": 2,
       "title": "Source layout",
@@ -1056,7 +1063,7 @@
       "start_line": 173
     },
     {
-      "block_id": "b000087",
+      "block_id": "b000088",
       "parent_id": "b000001",
       "level": 2,
       "title": "License",
@@ -1064,7 +1071,7 @@
       "start_line": 177
     },
     {
-      "block_id": "b000093",
+      "block_id": "b000094",
       "parent_id": "b000001",
       "level": 2,
       "title": "Freestanding Embedded component",
@@ -1072,7 +1079,7 @@
       "start_line": 185
     },
     {
-      "block_id": "b000100",
+      "block_id": "b000101",
       "parent_id": "b000001",
       "level": 2,
       "title": "Documentation entry points",
@@ -1083,70 +1090,119 @@
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000025",
+        "block_id": "b000011",
+        "line": 32,
+        "text": "back overshoot for native app/game animation. These are Values-only C++23 math;",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000018",
+        "line": 44,
+        "text": "iiSDKCore is the C++23 foundation runtime for iiSDK applications and games. Version 0.18.0 adds typed live query streams with per-subscriber selection, bounded delivery and explicit removal. Native resource packs, aligned immutable views, content deduplication and read-only OS memory mapping from 0.17 remain available. The external-host integration from 0.16 and native process/pipe/environment support from 0.15 remain available. USB/HID, BLE, PCM and live MIDI implementations belong to the independent [iiDeviceMultimedia](../iiDeviceMultimedia/README.md) module. Core does not link its device/media frameworks or Linux libudev/D-Bus/ALSA dependencies. See [native resources](docs/resources.md), [host integration](docs/host-loop.md), [app/game frames](docs/frame-loop.md) and the [extraction boundary](docs/device-extraction.md).",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000020",
+        "line": 47,
+        "text": "standard-only UTF-8/bytes/structured-value and execution contracts;",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000026",
         "line": 60,
         "text": "- [Concurrent computations](docs/concurrent.md): instance-owned `Concurrent` work on existing Runtime workers, `Future`/`Promise` results and progress, cooperative cancellation and suspension, coalescing `FutureWatcher` delivery, explicit `FutureSynchronizer` waits, configurable `TaskBuilder`, ordered parallel map/filter and sequential reductions. Inputs are owned standard vectors; Qt and global thread pools are not required. See the [runnable example](examples/concurrent.cpp).",
         "basis": "lexical_match",
         "context": "list"
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000030",
+        "line": 69,
+        "text": "- [Native processes](docs/process.md): literal argument vectors, child-only environment/cwd, binary stdin/stdout/stderr Channels, bounded capture and streaming sinks, exit/signal/deadline/cancellation results and owned-tree cleanup. iiSDKBuilder uses this common API while FileProvider owns logs.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000034",
+        "line": 76,
+        "text": "- [Implicit sharing](docs/implicit-sharing.md): normal value copies share storage; `SharedValue::modify` automatically separates writes and reuses unique private data for noexcept edits. Published snapshots and weak aliases remain immutable. An optional standard-only serialization bridge persists logical data and restores a fresh sharing owner. Shared values also compose with DynamicValue and typed runtime queries.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000038",
+        "line": 80,
+        "text": "- [Modern core families](docs/modern-core.md): typed keyframe/easing timelines and timed playback; cancellable parallel transforms with ordered standard futures; immutable shared snapshots with transactional copy-on-write; versioned native/static plugins; serial event filtering. Atomic file replacement is provided by the separate storage adapter. Standard containers, ranges, PMR memory resources and synchronization are used directly. The `iiSDKCore::Values` target supports independent use of standard-only value, time and animation primitives without linking the runtime.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000040",
         "line": 82,
         "text": "- Device/media I/O is consumed separately through `iiDeviceMultimedia::iiDeviceMultimedia`. Generic Core APIs do not depend on that package. The device package is also independent of Core. Applications own their connection using device poll(); see [composition and migration](docs/device-extraction.md).",
         "basis": "lexical_match",
         "context": "list"
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "line": 83,
         "text": "- Multiple inheritance is forbidden in project records. Public SDK classes and value records are `final`, and a mandatory build check also rejects multiple bases and expanding base packs in source and preprocessed declarations. Extend objects through composition. The host build requires Python 3.9 or later; installed runtime consumers do not. See the [inheritance policy](docs/inheritance.md).",
         "basis": "lexical_match",
         "context": "list"
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "line": 93,
         "text": "- `QueryPort<Request, Response>` : Queries between objects that pass only required inputs and selected response fields. Passing the entire object is an explicit option, and it supports synchronous/queued delivery, value/void responses, and closed receiver/handling failures. Removal cancels queued completions and waits for active delivery.",
         "basis": "lexical_match",
         "context": "list"
       },
       {
-        "block_id": "b000041",
+        "block_id": "b000042",
         "line": 101,
         "text": "Public objects are composed of instances and callbacks without inheritance. Dependent objects receive references, and data is passed as values or explicit references. Pointers are required for RAII ownership within the implementation and at the browser C ABI boundary, but they are not exposed as a consumer ownership API.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000051",
+        "block_id": "b000052",
         "line": 127,
         "text": "`./build/iiSDKCorePropertiesExample` adds a gain property and a scale method to a single Device instance after creation and queries only the required values. Changes do not propagate to other instances created with the same schema.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000057",
+        "block_id": "b000058",
         "line": 133,
         "text": "CMake 3.31 or later, a C++23 compiler and standard platform threading are required. Core no longer requires Linux device development packages, Apple media frameworks or Windows C++/WinRT device projections. Those requirements belong to iiDeviceMultimedia. Generated files stay under `build/`.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000061",
+        "block_id": "b000062",
         "line": 143,
         "text": "Consumers are connected with `find_package(iiSDKCore 0.13 CONFIG REQUIRED)` and `iiSDKCore::iiSDKCore`. C++23 and thread dependencies are propagated from the target. `BUILD_SHARED_LIBS=OFF` can be selected for static libraries. iOS and Emscripten generate static libraries. Existing `hello()` is kept. Headers must be included via `<iiSDKCore/...>` path to avoid conflicts with other SDKs.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000082",
+        "line": 171,
+        "text": "Communication between objects is configured according to [query contract](docs/query.md). [object communication example](examples/query.cpp)has the Controller passing `SetLevel{42}` to `device.audio.output.set_level` and requesting only one value with `ReadDevice{.audio = {.output = {.level = true}}}` . The response also maintains the `audio.output.level`  structure, omitting name, object reference, and unselected sibling fields. It is executed with `./build/iiSDKCoreQueryExample` .",
         "basis": "lexical_match",
         "context": "paragraph"
       }
     ],
     "commands": [
       {
-        "block_id": "b000059",
+        "block_id": "b000060",
         "language": "sh",
         "code": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\n./build/iiSDKCoreLive\ncmake --install build --prefix \"$PWD/build/stage\"\n"
       },
       {
-        "block_id": "b000065",
+        "block_id": "b000066",
         "language": "sh",
         "code": "cmake -S tests/consumer -B build/consumer/build \\\n  -DCMAKE_PREFIX_PATH=\"$PWD/build/stage\"\ncmake --build build/consumer/build\nctest --test-dir build/consumer/build --output-on-failure\n"
       }
@@ -1195,427 +1251,427 @@
         "line": 35
       },
       {
-        "block_id": "b000017",
+        "block_id": "b000018",
         "label": "iiDeviceMultimedia",
         "target": "../iiDeviceMultimedia/README.md",
         "kind": "relative",
         "line": 44
       },
       {
-        "block_id": "b000017",
+        "block_id": "b000018",
         "label": "native resources",
         "target": "docs/resources.md",
         "kind": "relative",
         "line": 44
       },
       {
-        "block_id": "b000017",
+        "block_id": "b000018",
         "label": "host integration",
         "target": "docs/host-loop.md",
         "kind": "relative",
         "line": 44
       },
       {
-        "block_id": "b000017",
+        "block_id": "b000018",
         "label": "app/game frames",
         "target": "docs/frame-loop.md",
         "kind": "relative",
         "line": 44
       },
       {
-        "block_id": "b000017",
+        "block_id": "b000018",
         "label": "extraction boundary",
         "target": "docs/device-extraction.md",
         "kind": "relative",
         "line": 44
       },
       {
-        "block_id": "b000019",
+        "block_id": "b000020",
         "label": "iiFileProvider CoreIO adapter",
-        "target": "../iiFileProvider/CoreIO/README.md",
+        "target": "../iiFileProvider/example/CoreIO/README.md",
         "kind": "relative",
         "line": 50
       },
       {
-        "block_id": "b000019",
+        "block_id": "b000020",
         "label": "foundation architecture",
         "target": "docs/foundation-architecture.md",
         "kind": "relative",
         "line": 51
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "Elastic compute resources",
         "target": "docs/elastic-compute.md",
         "kind": "relative",
         "line": 58
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "Session and object lifetimes",
         "target": "docs/session-lifetime.md",
         "kind": "relative",
         "line": 59
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "Concurrent computations",
         "target": "docs/concurrent.md",
         "kind": "relative",
         "line": 60
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "runnable example",
         "target": "examples/concurrent.cpp",
         "kind": "relative",
         "line": 60
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "Native compute load balancing",
         "target": "docs/load-balancer.md",
         "kind": "relative",
         "line": 61
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "two-Runtime example",
         "target": "examples/load_balancer.cpp",
         "kind": "relative",
         "line": 61
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "Application and Classic load routing",
         "target": "docs/load-routing.md",
         "kind": "relative",
         "line": 62
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "iiNetwork",
         "target": "../iiNetwork/docs/LoadBalancer.md",
         "kind": "relative",
         "line": 62
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "runnable example",
         "target": "example/load_routing.cpp",
         "kind": "relative",
         "line": 62
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "Dynamic compute routing",
         "target": "docs/compute-router.md",
         "kind": "relative",
         "line": 63
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "runnable example",
         "target": "example/compute_router.cpp",
         "kind": "relative",
         "line": 63
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "Selective live query streams",
         "target": "docs/query-stream.md",
         "kind": "relative",
         "line": 64
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "Native resources",
         "target": "docs/resources.md",
         "kind": "relative",
         "line": 65
       },
       {
-        "block_id": "b000027",
+        "block_id": "b000028",
         "label": "External hosts",
         "target": "docs/host-loop.md",
         "kind": "relative",
         "line": 67
       },
       {
-        "block_id": "b000029",
+        "block_id": "b000030",
         "label": "Native processes",
         "target": "docs/process.md",
         "kind": "relative",
         "line": 69
       },
       {
-        "block_id": "b000029",
+        "block_id": "b000030",
         "label": "Text boundaries",
         "target": "docs/text.md",
         "kind": "relative",
         "line": 70
       },
       {
-        "block_id": "b000029",
+        "block_id": "b000030",
         "label": "Tracked operations",
         "target": "docs/operation.md",
         "kind": "relative",
         "line": 71
       },
       {
-        "block_id": "b000029",
+        "block_id": "b000030",
         "label": "Qt migration P0",
         "target": "docs/qt-migration-p0.md",
         "kind": "relative",
         "line": 72
       },
       {
-        "block_id": "b000029",
+        "block_id": "b000030",
         "label": "iiJson",
         "target": "../iiJson/README.md",
         "kind": "relative",
         "line": 72
       },
       {
-        "block_id": "b000029",
+        "block_id": "b000030",
         "label": "iiCSMIDI",
         "target": "../iiCSMIDI/README.md",
         "kind": "relative",
         "line": 72
       },
       {
-        "block_id": "b000031",
+        "block_id": "b000032",
         "label": "contract",
         "target": "docs/frame-loop.md",
         "kind": "relative",
         "line": 74
       },
       {
-        "block_id": "b000031",
+        "block_id": "b000032",
         "label": "app/game example",
         "target": "examples/frame_loop.cpp",
         "kind": "relative",
         "line": 74
       },
       {
-        "block_id": "b000033",
+        "block_id": "b000034",
         "label": "Implicit sharing",
         "target": "docs/implicit-sharing.md",
         "kind": "relative",
         "line": 76
       },
       {
-        "block_id": "b000035",
+        "block_id": "b000036",
         "label": "Data type serialization",
         "target": "docs/serialization.md",
         "kind": "relative",
         "line": 78
       },
       {
-        "block_id": "b000037",
+        "block_id": "b000038",
         "label": "Modern core families",
         "target": "docs/modern-core.md",
         "kind": "relative",
         "line": 80
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "composition and migration",
         "target": "docs/device-extraction.md",
         "kind": "relative",
         "line": 82
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "inheritance policy",
         "target": "docs/inheritance.md",
         "kind": "relative",
         "line": 83
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "event loop I/O",
         "target": "docs/loop-io.md",
         "kind": "relative",
         "line": 84
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "cleanup contract",
         "target": "docs/cleanup.md",
         "kind": "relative",
         "line": 85
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "based object contract",
         "target": "docs/foundations.md",
         "kind": "relative",
         "line": 86
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "sensor value asynchronous processing example",
         "target": "examples/foundations.cpp",
         "kind": "relative",
         "line": 86
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "I/O contract",
         "target": "docs/io.md",
         "kind": "relative",
         "line": 87
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "dynamic type contract",
         "target": "docs/dynamic-value.md",
         "kind": "relative",
         "line": 88
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "runtime contract",
         "target": "docs/parallel-runtime.md",
         "kind": "relative",
         "line": 89
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "object asynchronous example",
         "target": "examples/parallel.cpp",
         "kind": "relative",
         "line": 89
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "thread contract",
         "target": "docs/thread.md",
         "kind": "relative",
         "line": 90
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "query execution example",
         "target": "examples/thread.cpp",
         "kind": "relative",
         "line": 90
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "Dynamic property contracts",
         "target": "docs/object-properties.md",
         "kind": "relative",
         "line": 91
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "execution examples",
         "target": "examples/properties.cpp",
         "kind": "relative",
         "line": 91
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "Tree contracts and implementation examples",
         "target": "docs/member-tree.md",
         "kind": "relative",
         "line": 92
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "peer lifetime and execution contract",
         "target": "docs/query.md#대등한-양방향-연결",
         "kind": "relative",
         "line": 94
       },
       {
-        "block_id": "b000049",
+        "block_id": "b000050",
         "label": "live example",
         "target": "examples/live.cpp",
         "kind": "relative",
         "line": 125
       },
       {
-        "block_id": "b000075",
+        "block_id": "b000076",
         "label": "iiDeviceMultimedia",
         "target": "../iiDeviceMultimedia/docs/hardware.md",
         "kind": "relative",
         "line": 165
       },
       {
-        "block_id": "b000075",
+        "block_id": "b000076",
         "label": "validation",
         "target": "docs/validation.md",
         "kind": "relative",
         "line": 165
       },
       {
-        "block_id": "b000077",
+        "block_id": "b000078",
         "label": "event loop I/O",
         "target": "docs/loop-io.md",
         "kind": "relative",
         "line": 167
       },
       {
-        "block_id": "b000079",
+        "block_id": "b000080",
         "label": "runtime design",
         "target": "docs/runtime.md",
         "kind": "relative",
         "line": 169
       },
       {
-        "block_id": "b000079",
+        "block_id": "b000080",
         "label": "AGENT .md",
         "target": "AGENT.md",
         "kind": "relative",
         "line": 169
       },
       {
-        "block_id": "b000081",
+        "block_id": "b000082",
         "label": "query contract",
         "target": "docs/query.md",
         "kind": "relative",
         "line": 171
       },
       {
-        "block_id": "b000081",
+        "block_id": "b000082",
         "label": "object communication example",
         "target": "examples/query.cpp",
         "kind": "relative",
         "line": 171
       },
       {
-        "block_id": "b000091",
+        "block_id": "b000092",
         "label": "MIT License",
         "target": "LICENSE",
         "kind": "relative",
         "line": 182
       },
       {
-        "block_id": "b000095",
+        "block_id": "b000096",
         "label": "the Embedded contract",
         "target": "docs/embedded.md",
         "kind": "relative",
         "line": 187
       },
       {
-        "block_id": "b000102",
+        "block_id": "b000103",
         "label": "AGENT.md",
         "target": "AGENT.md",
         "kind": "relative",
         "line": 195
       },
       {
-        "block_id": "b000102",
+        "block_id": "b000103",
         "label": "documentation index",
         "target": "docs/README.md",
         "kind": "relative",
         "line": 196
       },
       {
-        "block_id": "b000102",
+        "block_id": "b000103",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
@@ -1625,7 +1681,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

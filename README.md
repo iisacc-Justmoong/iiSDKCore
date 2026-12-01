@@ -47,7 +47,7 @@ The foundation has no feature-SDK dependency. `iiSDKCore::Contracts` supplies
 standard-only UTF-8/bytes/structured-value and execution contracts;
 `iiSDKCore::Runtime` provides the existing native runtime. File creation, atomic
 publication and file presentation live in the optional
-[iiFileProvider CoreIO adapter](../iiFileProvider/CoreIO/README.md), above both
+[iiFileProvider CoreIO adapter](../iiFileProvider/example/CoreIO/README.md), above both
 independent libraries. See the [foundation architecture](docs/foundation-architecture.md)
 for package selection, ownership and the 0.12 migration.
 
