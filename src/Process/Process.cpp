@@ -79,6 +79,12 @@ bool same_key(std::string_view a,std::string_view b) {
     return CompareStringOrdinal(left.data(),static_cast<int>(left.size()),right.data(),static_cast<int>(right.size()),TRUE)==CSTR_EQUAL;
 }
 std::wstring quote(std::wstring_view text) {
+    // Unambiguous arguments need no enclosing quotes. Besides preserving
+    // CRT argv, this lets native utilities that inspect GetCommandLineW
+    // directly recognize ordinary switches. Empty strings and arguments
+    // containing whitespace or quotes still require Windows escaping.
+    if(!text.empty() && text.find_first_of(L" \t\r\n\v\"")==std::wstring_view::npos)
+        return std::wstring(text);
     std::wstring value=L"\"";
     std::size_t slashes=0;
     for (auto c:text) {

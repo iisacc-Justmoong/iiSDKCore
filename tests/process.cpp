@@ -139,6 +139,13 @@ void contracts(const std::string& fixture) {
     const std::vector<std::string> args{"","quoted \" \\ ending\\","; $() & | < > 끝"};
     std::string expected; for(const auto& a:args) expected+=std::to_string(a.size())+":"+a+"\n";
     check(text(basic.output)==expected,"empty arguments quoting Unicode and shell literals preserved");
+#if defined(_WIN32)
+    // Exercise the raw command line as well as CRT argv: certain native tools
+    // reject redundant quotes even when the arguments contain no whitespace.
+    auto plain=run(launch(fixture,{"plain-native-options","C:","/scan"}));
+    check(plain.exit.reason==ExitReason::exited && plain.exit.code==0,
+          "unambiguous native Windows options are not needlessly quoted");
+#endif
     check(run(launch(fixture,{"exit","42"})).exit.code==42,"nonzero exit is an outcome");
 #if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !(defined(__APPLE__) && TARGET_OS_IPHONE)
     for(auto target:{SignalTarget::child,SignalTarget::group}) {

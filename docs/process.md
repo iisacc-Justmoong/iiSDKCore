@@ -52,7 +52,10 @@ Windows searches child cwd followed by its PATH, adding `.exe` for a bare name.
 An executable containing a directory is resolved in child cwd. Arguments are
 passed literally: shell substitutions, redirection, globbing and `.bat`/script
 command parsing are not performed. Windows quoting follows the CRT argv rules;
-a child with a custom command-line parser owns that different interpretation.
+empty arguments and arguments containing whitespace or quotes are escaped and
+quoted, while unambiguous arguments are left unquoted. This avoids adding
+quotes to ordinary native command switches, without guaranteeing the behavior
+of every child with a custom command-line parser.
 No ENOEXEC shell fallback is used. Windows retains the original argv[0].
 
 ## Ownership, exits and cancellation
@@ -88,8 +91,8 @@ Linux에서는 pidfd를 사용한다. Windows에서는 프로세스 핸들 종�
 호출자가 다른 I/O 방식을 선택하거나 같은 자식에 명시적으로 다시 요청할 수 있다.
 `CommunicationOptions`의 공개 데이터 구성이 바뀌었으므로 C++ 소비자는 Core와
 함께 다시 빌드해야 한다.
-iiSDKBuilder는 현재 Windows에서 일반 명령 실행과 HLS 프런트엔드에 한해 20ms
-확인을 명시적으로 요청한다. 이는 현재 파이프 구현을 위한 호환 정책이며
+iiSDKBuilder의 일반 실행·HLS와 닫힌 핸들 검증용 fixture는 Windows에서
+20ms 확인을 명시적으로 요청한다. 이는 현재 파이프 구현을 위한 호환 정책이며
 이벤트 기반 Windows 파이프를 구현했다는 뜻은 아니다.
 
 Destruction and move-assignment retire the previous owned tree, reap the direct

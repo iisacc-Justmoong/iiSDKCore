@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/process.md",
-    "sha256": "7022f3e156d872f364272571edac12d1c7afcfe242f3aa9b7693ebf7f715d94c",
-    "bytes": 15216,
-    "line_count": 224,
+    "sha256": "d975a19f32aa159eb7689e9eb70d3158d3c63a329fe96b1eea94e7293488c6ba",
+    "bytes": 15414,
+    "line_count": 227,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -114,24 +114,24 @@
       "raw": "\n"
     },
     {
-      "id": "b000013",
       "kind": "paragraph",
       "start_line": 49,
-      "end_line": 56,
-      "raw": "Executable lookup uses the child's effective PATH and cwd. POSIX uses\n`/usr/bin:/bin` if PATH is absent; an empty PATH component searches child cwd.\nWindows searches child cwd followed by its PATH, adding `.exe` for a bare name.\nAn executable containing a directory is resolved in child cwd. Arguments are\npassed literally: shell substitutions, redirection, globbing and `.bat`/script\ncommand parsing are not performed. Windows quoting follows the CRT argv rules;\na child with a custom command-line parser owns that different interpretation.\nNo ENOEXEC shell fallback is used. Windows retains the original argv[0].\n"
+      "end_line": 59,
+      "raw": "Executable lookup uses the child's effective PATH and cwd. POSIX uses\n`/usr/bin:/bin` if PATH is absent; an empty PATH component searches child cwd.\nWindows searches child cwd followed by its PATH, adding `.exe` for a bare name.\nAn executable containing a directory is resolved in child cwd. Arguments are\npassed literally: shell substitutions, redirection, globbing and `.bat`/script\ncommand parsing are not performed. Windows quoting follows the CRT argv rules;\nempty arguments and arguments containing whitespace or quotes are escaped and\nquoted, while unambiguous arguments are left unquoted. This avoids adding\nquotes to ordinary native command switches, without guaranteeing the behavior\nof every child with a custom command-line parser.\nNo ENOEXEC shell fallback is used. Windows retains the original argv[0].\n",
+      "id": "b000013"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 57,
-      "end_line": 57,
+      "start_line": 60,
+      "end_line": 60,
       "raw": "\n"
     },
     {
       "id": "b000015",
       "kind": "heading",
-      "start_line": 58,
-      "end_line": 58,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "## Ownership, exits and cancellation\n",
       "level": 2,
       "title": "Ownership, exits and cancellation"
@@ -139,85 +139,85 @@
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 62,
+      "end_line": 62,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 60,
-      "end_line": 67,
+      "start_line": 63,
+      "end_line": 70,
       "raw": "`Process` is a move-only RAII owner. The implementation keeps identity until\ncleanup: a POSIX child is observed with WNOWAIT, remaining group members are\nkilled, and only then is the direct child reaped. Windows creates a suspended\nchild, assigns it to a kill-on-close Job Object before resume, and uses an exact\ninherited-handle whitelist. Unrelated inheritable descriptors/handles are not\npassed to the child. Closed host stdin/stdout/stderr are supported when the\ncorresponding child stream is piped or discarded; explicit inheritance of an\ninvalid host stream fails.\n"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 68,
-      "end_line": 68,
+      "start_line": 71,
+      "end_line": 71,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "paragraph",
-      "start_line": 69,
-      "end_line": 77,
+      "start_line": 72,
+      "end_line": 80,
       "raw": "`poll()` and `wait_for()` return an optional stable terminal `Exit`.\n`wait_for()` timing out returns no exit and leaves the child running; it does not\ndrain pipes. `cancel()` kills the owned tree and waits/reaps the direct child;\nrepeated calls return the original exit. `communicate()` cancellation/deadline\nreturns partial output and `cancelled`/`timed_out`. Nonzero normal exits and POSIX\nsignal exits are outcomes, while validation/spawn/wait/pipe failures are\n`core::Error`, retaining a `system_error` exception cause for native failures.\nWindows exit codes retain all 32 bits. `id()` is diagnostic, not a transferable\nownership capability. An already observed exit wins over later cancellation.\n"
     },
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 78,
-      "end_line": 78,
+      "start_line": 81,
+      "end_line": 81,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 79,
-      "end_line": 93,
-      "raw": "macOS에서는 프로세스 종료 알림과 파이프 준비 이벤트를 네이티브 대기로 결합하고,\nLinux에서는 pidfd를 사용한다. Windows에서는 프로세스 핸들 종료를 기다린다.\n통신 취소는 대기 중인 실행을 직접 깨운다. 종료 알림을 만들 수 없고 자식이 아직\n실행 중이면 대기나 통신은 오류를 반환하며, 짧은 간격의 반복 조회로 대체하지 않는다.\n`wait_for` 실패는 소유 프로세스를 계속 실행한 상태로 둔다. `communicate`가 이미\n통신을 인수한 뒤 실패하면 기존 오류 계약에 따라 소유 트리를 정리한다.\n명시적인 `poll()`과 0초 대기는 한 번만 상태를 확인한다. Windows의 기존 비동기 미지원\n파이프를 `communicate`로 사용하려면 `CommunicationOptions::polling_interval`에 양의\n주기를 명시한다. 지정하지 않으면 통신을 시작하지 않고 `unsupported`를 반환하므로\n호출자가 다른 I/O 방식을 선택하거나 같은 자식에 명시적으로 다시 요청할 수 있다.\n`CommunicationOptions`의 공개 데이터 구성이 바뀌었으므로 C++ 소비자는 Core와\n함께 다시 빌드해야 한다.\niiSDKBuilder는 현재 Windows에서 일반 명령 실행과 HLS 프런트엔드에 한해 20ms\n확인을 명시적으로 요청한다. 이는 현재 파이프 구현을 위한 호환 정책이며\n이벤트 기반 Windows 파이프를 구현했다는 뜻은 아니다.\n"
+      "start_line": 82,
+      "end_line": 96,
+      "raw": "macOS에서는 프로세스 종료 알림과 파이프 준비 이벤트를 네이티브 대기로 결합하고,\nLinux에서는 pidfd를 사용한다. Windows에서는 프로세스 핸들 종료를 기다린다.\n통신 취소는 대기 중인 실행을 직접 깨운다. 종료 알림을 만들 수 없고 자식이 아직\n실행 중이면 대기나 통신은 오류를 반환하며, 짧은 간격의 반복 조회로 대체하지 않는다.\n`wait_for` 실패는 소유 프로세스를 계속 실행한 상태로 둔다. `communicate`가 이미\n통신을 인수한 뒤 실패하면 기존 오류 계약에 따라 소유 트리를 정리한다.\n명시적인 `poll()`과 0초 대기는 한 번만 상태를 확인한다. Windows의 기존 비동기 미지원\n파이프를 `communicate`로 사용하려면 `CommunicationOptions::polling_interval`에 양의\n주기를 명시한다. 지정하지 않으면 통신을 시작하지 않고 `unsupported`를 반환하므로\n호출자가 다른 I/O 방식을 선택하거나 같은 자식에 명시적으로 다시 요청할 수 있다.\n`CommunicationOptions`의 공개 데이터 구성이 바뀌었으므로 C++ 소비자는 Core와\n함께 다시 빌드해야 한다.\niiSDKBuilder의 일반 실행·HLS와 닫힌 핸들 검증용 fixture는 Windows에서\n20ms 확인을 명시적으로 요청한다. 이는 현재 파이프 구현을 위한 호환 정책이며\n이벤트 기반 Windows 파이프를 구현했다는 뜻은 아니다.\n"
     },
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 94,
-      "end_line": 94,
+      "start_line": 97,
+      "end_line": 97,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 95,
-      "end_line": 104,
+      "start_line": 98,
+      "end_line": 107,
       "raw": "Destruction and move-assignment retire the previous owned tree, reap the direct\nchild and close all standard-channel aliases. A normal root exit also kills\nremaining owned descendants: this is a structured lifetime, not detached launch.\nThere is no detach or graceful-termination promise. SIGKILL/TerminateJobObject\nis deliberate for builder cancellation, and does not roll back external effects.\nA POSIX descendant that deliberately leaves the process group is outside this\ncontract; this is not a security sandbox. Orphan descendant reaping belongs to\nthe OS; Core reaps its direct child. The host must not use SIGCHLD=SIG_IGN,\nSA_NOCLDWAIT, or competing waits to reap Core-owned children. If identity was\nlost, Core reports the wait failure and never signals a possibly reused PID.\n"
     },
     {
       "id": "b000024",
       "kind": "blank",
-      "start_line": 105,
-      "end_line": 105,
+      "start_line": 108,
+      "end_line": 108,
       "raw": "\n"
     },
     {
       "id": "b000025",
       "kind": "paragraph",
-      "start_line": 106,
-      "end_line": 112,
+      "start_line": 109,
+      "end_line": 115,
       "raw": "Control calls serialize internally. Only one `communicate()` can run at a time;\nconcurrent admission returns `busy`. Object movement/destruction must not race\nmember calls. Cancel and drain externally submitted Channel waits/transfers\nbefore removing their Process owner; an active Channel operation can return\nbusy to close. Pipe transfers belong to one consumer: do not drain through\nChannel/EventLoop while communicate is using the same endpoint. Callback code\nmust not reenter communication or destroy the process owner.\n"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 113,
-      "end_line": 113,
+      "start_line": 116,
+      "end_line": 116,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "heading",
-      "start_line": 114,
-      "end_line": 114,
+      "start_line": 117,
+      "end_line": 117,
       "raw": "## Pipes, bounded capture and runtime composition\n",
       "level": 2,
       "title": "Pipes, bounded capture and runtime composition"
@@ -225,85 +225,85 @@
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 115,
-      "end_line": 115,
+      "start_line": 118,
+      "end_line": 118,
       "raw": "\n"
     },
     {
       "id": "b000029",
       "kind": "paragraph",
-      "start_line": 116,
-      "end_line": 122,
+      "start_line": 119,
+      "end_line": 125,
       "raw": "Defaults are three pipes. Input can instead be closed (the OS null input) or\ninherited; stdout/stderr can be discarded or inherited; stderr can merge into\nstdout's actual OS endpoint. An unpiped/merged endpoint returns an empty Channel.\n`input()/output()/error()` are owning Channel aliases. Closing one closes all\naliases, including the owner, and explicit pipe closure during communication is\nan error. Native handles remain in the implementation or the explicit platform\nextension `io::NativePipe::adopt`.\n"
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 123,
-      "end_line": 123,
+      "start_line": 126,
+      "end_line": 126,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 124,
-      "end_line": 139,
+      "start_line": 127,
+      "end_line": 142,
       "raw": "NativePipe takes ownership even on validation/allocation failure, verifies a\npipe/FIFO, and configures nonblocking transfers. It cannot adopt a regular file;\nNativeFile retains its regular-file-only contract. A pipe is nonseekable and\nnonflushable, with partial transfer, would_block, EOF and closed-peer results.\nPOSIX writes suppress newly generated SIGPIPE without changing the host's signal\nhandler or consuming a previously pending signal. Windows uses byte-mode named\npipes with PIPE_NOWAIT. Read readiness includes EOF. Windows writable readiness\nis an advisory probe; a following nonblocking write can still return would_block.\nAlready nonblocking byte-mode read handles are adopted without changing their\nmode. This supports read-only server handles without FILE_WRITE_ATTRIBUTES;\nhandles that still require a mode change must have the Windows access rights\nrequired by SetNamedPipeHandleState. The native ownership regression checks\nread-only adoption, would-block, transfer and handle retirement on Windows.\nThe Windows process handle-accounting test first exercises one real missing-file\nspawn error to warm process-global error-handling resources, then requires the\nexact same handle count after repeated successful and rejected launches.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 140,
-      "end_line": 140,
+      "start_line": 143,
+      "end_line": 143,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 141,
-      "end_line": 150,
+      "start_line": 144,
+      "end_line": 153,
       "raw": "`communicate` pumps stdin/stdout/stderr fairly on the calling thread, closes input\nat the end of the supplied bytes, and drains outputs through EOF. Binary NUL is\npreserved. Each capture defaults to 8 MiB, with explicit truncation flags; limits\nof zero disable capture. The optional synchronous sink still receives every\nchunk after capture fills. Input_closed_early records a peer closing stdin before\nall bytes were sent. A throwing sink or allocation failure retires/reaps the tree\nbefore returning an error with its exception cause. Sink code must return\npromptly; Core cannot preempt application callback code. After root cleanup,\nexternal escaped pipe holders have a two-second EOF drain limit, then failure\nis reported rather than hanging indefinitely or claiming complete capture.\n"
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 151,
-      "end_line": 151,
+      "start_line": 154,
+      "end_line": 154,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 152,
-      "end_line": 157,
+      "start_line": 155,
+      "end_line": 160,
       "raw": "No thread is created by Process. Run blocking communication on an existing\nRuntime worker, compose with OperationOwner/TaskScope, or drive the pipe Channels\nthrough EventLoop::watch/read/write. Do not block a GUI dispatch thread. The\nexisting read/write buffer ownership and readiness cancellation contracts apply.\nA process wait alone can block a full-pipe writer: use communicate or concurrently\npump all enabled endpoints. Process destruction is the terminal resource boundary.\n"
     },
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 158,
-      "end_line": 158,
+      "start_line": 161,
+      "end_line": 161,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 159,
-      "end_line": 162,
+      "start_line": 162,
+      "end_line": 165,
       "raw": "Core creates pipe handles and opens OS null devices; it never creates application\nlog/document files. Builder's streaming log is owned and presented by\n`iiFileProvider::native::OutputFile`. Its sink sets capture limits to zero, so\nbuild output does not accumulate in Core memory.\n"
     },
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 163,
-      "end_line": 163,
+      "start_line": 166,
+      "end_line": 166,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "heading",
-      "start_line": 164,
-      "end_line": 164,
+      "start_line": 167,
+      "end_line": 167,
       "raw": "## Platform contract and evidence\n",
       "level": 2,
       "title": "Platform contract and evidence"
@@ -311,14 +311,14 @@
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 165,
-      "end_line": 165,
+      "start_line": 168,
+      "end_line": 168,
       "raw": "\n"
     },
     {
       "id": "b000041",
-      "start_line": 166,
-      "end_line": 171,
+      "start_line": 169,
+      "end_line": 174,
       "raw": "- Target: macOS 10.15+; Compiled implementation: posix_spawn, child cwd file action, CLOEXEC_DEFAULT, process group, waitid/waitpid\n- Target: Linux; Compiled implementation: POSIX spawn when libc exposes child cwd and closefrom file actions (for example glibc 2.34+); otherwise capabilities are false\n- Target: Windows; Compiled implementation: CreateProcessW, Unicode environment/cwd, named byte pipes, exact handle whitelist, owned Job Object\n- Target: Android; Compiled implementation: Same native POSIX path when NDK API level exposes cwd actions and CLOEXEC_DEFAULT (API 34+); lower configured API reports unsupported\n- Target: iOS; Compiled implementation: Process launch and process pipes report unsupported; no interpreter bridge\n- Target: WASM; Compiled implementation: Process launch and process pipes report unsupported, including under Node; no host child_process bridge\n",
       "kind": "list",
       "items": [
@@ -357,57 +357,57 @@
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 172,
-      "end_line": 172,
+      "start_line": 175,
+      "end_line": 175,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 173,
-      "end_line": 176,
+      "start_line": 176,
+      "end_line": 179,
       "raw": "Capability is a compiled OS-API contract, not proof that a sandbox/permission\npolicy permits a particular executable. Cross-compilation is distinct from\nexecution. Actual local, sanitizer and installed-consumer results are recorded\nin [validation](validation.md).\n"
     },
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 177,
-      "end_line": 177,
+      "start_line": 180,
+      "end_line": 180,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "paragraph",
-      "start_line": 178,
-      "end_line": 182,
+      "start_line": 181,
+      "end_line": 185,
       "raw": "Implementation references: [Microsoft redirected child I/O](https://learn.microsoft.com/en-us/windows/win32/procthread/creating-a-child-process-with-redirected-input-and-output),\n[Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects),\n[pipe wait modes](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-type-read-and-wait-modes),\nand the target SDK's spawn.h/unistd.h/wait.h declarations. The build checks\nactual POSIX extension availability instead of substituting a shell runtime.\n"
     },
     {
       "id": "b000046",
-      "kind": "blank",
-      "start_line": 183,
-      "end_line": 183,
-      "raw": "\n"
-    },
-    {
-      "id": "b000047",
-      "kind": "paragraph",
-      "start_line": 184,
-      "end_line": 185,
-      "raw": "The communicate input view remains borrowed for the complete call. An\nasynchronously submitted caller must capture owning input bytes for that lifetime.\n"
-    },
-    {
-      "id": "b000048",
       "kind": "blank",
       "start_line": 186,
       "end_line": 186,
       "raw": "\n"
     },
     {
+      "id": "b000047",
+      "kind": "paragraph",
+      "start_line": 187,
+      "end_line": 188,
+      "raw": "The communicate input view remains borrowed for the complete call. An\nasynchronously submitted caller must capture owning input bytes for that lifetime.\n"
+    },
+    {
+      "id": "b000048",
+      "kind": "blank",
+      "start_line": 189,
+      "end_line": 189,
+      "raw": "\n"
+    },
+    {
       "id": "b000049",
       "kind": "heading",
-      "start_line": 187,
-      "end_line": 187,
+      "start_line": 190,
+      "end_line": 190,
       "raw": "## 빠른 자식 종료와 출력 감시 취소\n",
       "level": 2,
       "title": "빠른 자식 종료와 출력 감시 취소"
@@ -415,29 +415,29 @@
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 188,
-      "end_line": 188,
+      "start_line": 191,
+      "end_line": 191,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 189,
-      "end_line": 189,
+      "start_line": 192,
+      "end_line": 192,
       "raw": "출력을 관측한 콜백이 취소를 요청하는 동안 자식이 먼저 종료할 수 있다. Darwin에서는 `waitid`가 실행 중을 반환한 직후 그룹이 좀비만 남은 상태가 되어 `killpg`가 `EPERM`을 반환할 수 있다. 이 경우 재사용되지 않은 소유 PID를 유지한 채 모든 그룹 구성원이 종료되었음을 확인해야 한다. 초기 관측이 실행 중이었다는 이유만으로 이 확인을 생략하지 않는다. 살아 있는 구성원, 열거 실패, 다른 권한 오류는 계속 오류로 반환한다. `tests/process.cpp`는 즉시 종료 자식의 첫 출력에서 취소하는 사례를 64회 검증한다.\n"
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 190,
-      "end_line": 190,
+      "start_line": 193,
+      "end_line": 193,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "heading",
-      "start_line": 191,
-      "end_line": 191,
+      "start_line": 194,
+      "end_line": 194,
       "raw": "## Owned native signal delivery\n",
       "level": 2,
       "title": "Owned native signal delivery"
@@ -445,57 +445,57 @@
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 192,
-      "end_line": 192,
+      "start_line": 195,
+      "end_line": 195,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 193,
-      "end_line": 200,
+      "start_line": 196,
+      "end_line": 203,
       "raw": "`Process::send_signal(number, SignalTarget::child)` sends a positive native POSIX\nsignal to the owned direct child; `SignalTarget::group` targets its original\nowned process group. The call checks that the child has not already been reaped\nwhile holding the same control lock as cancellation. The host must not reap the\nchild independently. A successful return means the OS accepted the signal; it\ndoes not mean the child handled it or exited. Observe `poll`, `wait_for`, or\n`communicate` separately. A group signal reaches members still in that group;\nprocesses that moved to another group are outside that particular signal target.\n"
     },
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 201,
-      "end_line": 201,
+      "start_line": 204,
+      "end_line": 204,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "paragraph",
-      "start_line": 202,
-      "end_line": 207,
+      "start_line": 205,
+      "end_line": 210,
       "raw": "`ComputeRouter::route_process` returns a `RoutedProcess` whose `send_signal`\nuses the live owned child rather than its diagnostic PID. Before launch or\nafter the child ceases to be live it reports an error. Arbitrary POSIX signals\nare unsupported on Windows and on targets without native process launch. The\nexisting Windows `cancel()` still terminates the owned Job Object tree; Windows\nconsole control events do not provide a general equivalent to POSIX signals.\n"
     },
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 208,
-      "end_line": 208,
+      "start_line": 211,
+      "end_line": 211,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "paragraph",
-      "start_line": 209,
-      "end_line": 219,
+      "start_line": 212,
+      "end_line": 222,
       "raw": "The C bridge `<iiSDKCore/Process/ProcessC.h>` and Python\n`Library.start_process(arguments)` expose the same owned-child signal,\nwait and tree cancellation boundary. This narrow bridge closes stdin and\ndiscards stdout and stderr; applications requiring pipes, cwd, environment or\nstreaming use the full C++ `Process` API. Python `send_signal(number,\ngroup=True)` selects the owned group. `wait(seconds)` returns `None` on timeout\nor a stable exit record; a concurrent signal is allowed while another thread\nwaits. `close()` cancels the owned tree, wakes concurrent waiters and only then\nreleases the owner. The diagnostic `id` is not a capability to signal any\nunowned process. An older native library without this bridge reports\n`unsupported` rather than opening an arbitrary PID.\n"
     },
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 220,
-      "end_line": 220,
+      "start_line": 223,
+      "end_line": 223,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 221,
-      "end_line": 224,
+      "start_line": 224,
+      "end_line": 227,
       "raw": "A stopped child remains owned and signalable. On macOS, `waitid` can return a\nstopped-child notification even when only exits were requested, so Core checks\n`si_code` before declaring an exit or reaping. Cancellation of a stopped child\nstill sends the termination signal and waits for the owned tree to retire.\n"
     }
   ],
@@ -522,7 +522,7 @@
       "level": 2,
       "title": "Ownership, exits and cancellation",
       "anchor": "ownership-exits-and-cancellation",
-      "start_line": 58
+      "start_line": 61
     },
     {
       "block_id": "b000027",
@@ -530,7 +530,7 @@
       "level": 2,
       "title": "Pipes, bounded capture and runtime composition",
       "anchor": "pipes-bounded-capture-and-runtime-composition",
-      "start_line": 114
+      "start_line": 117
     },
     {
       "block_id": "b000039",
@@ -538,7 +538,7 @@
       "level": 2,
       "title": "Platform contract and evidence",
       "anchor": "platform-contract-and-evidence",
-      "start_line": 164
+      "start_line": 167
     },
     {
       "block_id": "b000049",
@@ -546,7 +546,7 @@
       "level": 2,
       "title": "빠른 자식 종료와 출력 감시 취소",
       "anchor": "빠른-자식-종료와-출력-감시-취소",
-      "start_line": 187
+      "start_line": 190
     },
     {
       "block_id": "b000053",
@@ -554,7 +554,7 @@
       "level": 2,
       "title": "Owned native signal delivery",
       "anchor": "owned-native-signal-delivery",
-      "start_line": 191
+      "start_line": 194
     }
   ],
   "indexes": {
@@ -574,114 +574,170 @@
         "context": "paragraph"
       },
       {
+        "block_id": "b000017",
+        "line": 63,
+        "text": "`Process` is a move-only RAII owner. The implementation keeps identity until",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000017",
+        "line": 65,
+        "text": "killed, and only then is the direct child reaped. Windows creates a suspended",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000021",
-        "line": 82,
+        "line": 85,
         "text": "실행 중이면 대기나 통신은 오류를 반환하며, 짧은 간격의 반복 조회로 대체하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000021",
-        "line": 90,
+        "line": 93,
         "text": "함께 다시 빌드해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000023",
-        "line": 102,
+        "line": 105,
         "text": "the OS; Core reaps its direct child. The host must not use SIGCHLD=SIG_IGN,",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000023",
-        "line": 104,
+        "line": 107,
         "text": "lost, Core reports the wait failure and never signals a possibly reused PID.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000025",
-        "line": 107,
-        "text": "concurrent admission returns `busy`. Object movement/destruction must not race",
+        "line": 109,
+        "text": "Control calls serialize internally. Only one `communicate()` can run at a time;",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000025",
         "line": 110,
+        "text": "concurrent admission returns `busy`. Object movement/destruction must not race",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000025",
+        "line": 113,
         "text": "busy to close. Pipe transfers belong to one consumer: do not drain through",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000025",
-        "line": 112,
+        "line": 115,
         "text": "must not reenter communication or destroy the process owner.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000031",
-        "line": 134,
+        "line": 129,
+        "text": "NativeFile retains its regular-file-only contract. A pipe is nonseekable and",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000031",
+        "line": 136,
+        "text": "mode. This supports read-only server handles without FILE_WRITE_ATTRIBUTES;",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000031",
+        "line": 137,
         "text": "handles that still require a mode change must have the Windows access rights",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000031",
-        "line": 135,
+        "line": 138,
         "text": "required by SetNamedPipeHandleState. The native ownership regression checks",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
+        "block_id": "b000031",
+        "line": 139,
+        "text": "read-only adoption, would-block, transfer and handle retirement on Windows.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000033",
-        "line": 147,
+        "line": 150,
         "text": "before returning an error with its exception cause. Sink code must return",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000035",
-        "line": 154,
+        "line": 157,
         "text": "through EventLoop::watch/read/write. Do not block a GUI dispatch thread. The",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000037",
-        "line": 159,
+        "line": 162,
         "text": "Core creates pipe handles and opens OS null devices; it never creates application",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000047",
-        "line": 185,
+        "line": 188,
         "text": "asynchronously submitted caller must capture owning input bytes for that lifetime.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000051",
-        "line": 189,
+        "line": 192,
         "text": "출력을 관측한 콜백이 취소를 요청하는 동안 자식이 먼저 종료할 수 있다. Darwin에서는 `waitid`가 실행 중을 반환한 직후 그룹이 좀비만 남은 상태가 되어 `killpg`가 `EPERM`을 반환할 수 있다. 이 경우 재사용되지 않은 소유 PID를 유지한 채 모든 그룹 구성원이 종료되었음을 확인해야 한다. 초기 관측이 실행 중이었다는 이유만으로 이 확인을 생략하지 않는다. 살아 있는 구성원, 열거 실패, 다른 권한 오류는 계속 오류로 반환한다. `tests/process.cpp`는 즉시 종료 자식의 첫 출력에서 취소하는 사례를 64회 검증한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000055",
-        "line": 196,
+        "line": 199,
         "text": "while holding the same control lock as cancellation. The host must not reap the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000057",
-        "line": 207,
+        "line": 210,
         "text": "console control events do not provide a general equivalent to POSIX signals.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000059",
+        "line": 219,
+        "text": "waits. `close()` cancels the owned tree, wakes concurrent waiters and only then",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000061",
+        "line": 225,
+        "text": "stopped-child notification even when only exits were requested, so Core checks",
         "basis": "lexical_match",
         "context": "paragraph"
       }
@@ -693,34 +749,34 @@
         "label": "validation",
         "target": "validation.md",
         "kind": "relative",
-        "line": 176
+        "line": 179
       },
       {
         "block_id": "b000045",
         "label": "Microsoft redirected child I/O",
         "target": "https://learn.microsoft.com/en-us/windows/win32/procthread/creating-a-child-process-with-redirected-input-and-output",
         "kind": "external",
-        "line": 178
+        "line": 181
       },
       {
         "block_id": "b000045",
         "label": "Job Objects",
         "target": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
         "kind": "external",
-        "line": 179
+        "line": 182
       },
       {
         "block_id": "b000045",
         "label": "pipe wait modes",
         "target": "https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-type-read-and-wait-modes",
         "kind": "external",
-        "line": 180
+        "line": 183
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "codex-lossless-projection",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

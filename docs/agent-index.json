@@ -287,7 +287,7 @@
       "document_id": "urn:iisacc:document:17056c6bc11af547f0814368229417124d2ccb9b76fac5f100fe286c14dd8c08",
       "source": "docs/process.md",
       "agent_json": "docs/process.agent.json",
-      "source_sha256": "7022f3e156d872f364272571edac12d1c7afcfe242f3aa9b7693ebf7f715d94c",
+      "source_sha256": "d975a19f32aa159eb7689e9eb70d3158d3c63a329fe96b1eea94e7293488c6ba",
       "role": "guide"
     },
     {

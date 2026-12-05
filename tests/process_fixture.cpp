@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 #include <iiSDKCore/Process/Process.h>
@@ -39,11 +40,26 @@ int run(std::vector<std::string> args) {
 #endif
         ii::process::Launch launch; launch.arguments={args.front(),"echo","safe descriptors"};
         auto child=ii::process::Process::start(launch); if(!child) return 91;
-        auto result=child->communicate(); if(!result) return 92;
+        ii::process::CommunicationOptions options;
+#if defined(_WIN32)
+        // Windows process pipes require explicit polling. The fixture tests
+        // closed host handles, not an implicit readiness policy.
+        options.polling_interval=std::chrono::milliseconds(20);
+#endif
+        auto result=child->communicate({},options); if(!result) return 92;
         const auto& bytes=result->output;
         return result->exit.code==0 && std::string(reinterpret_cast<const char*>(bytes.data()),bytes.size())=="safe descriptors"?0:90;
     }
     if(mode=="echo") { for(std::size_t i=2;i<args.size();++i) std::cout<<args[i]; return 0; }
+#if defined(_WIN32)
+    // Some native Windows utilities parse the raw command line rather than
+    // the CRT's argv. The caller supplies safe, unambiguous arguments; the
+    // executable path itself may still require quoting.
+    if(mode=="plain-native-options") {
+        const std::wstring_view command=GetCommandLineW();
+        return command.ends_with(L" plain-native-options C: /scan") ? 0 : 96;
+    }
+#endif
     if(mode=="delayed-output") {
         std::cout<<'R'<<std::flush;
         if (std::cin.get()!='g') return 97;
