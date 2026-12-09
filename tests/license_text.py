@@ -31,7 +31,10 @@ def canonical_bytes(data):
 
 def license_bytes(path):
     data = canonical_bytes(Path(path).read_bytes())
-    if hashlib.sha256(data).hexdigest() != EXPECTED_LICENSE_SHA256:
+    # Preserve the existing copyright line while validating the complete Apache text.
+    copyright_prefix = b"Copyright (c) 2026 iisacc\n"
+    grant = data[len(copyright_prefix):] if data.startswith(copyright_prefix) else data
+    if hashlib.sha256(grant).hexdigest() != EXPECTED_LICENSE_SHA256:
         fail("LICENSE is not the Apache-2.0 text: " + str(path))
     text = data.decode("utf-8")
     for phrase in REQUIRED_PHRASES:
@@ -79,7 +82,7 @@ def assert_sources(source, config):
 def assert_install(build, cmake, datadir, configuration):
     source = Path(__file__).resolve().parents[1]
     original = canonical_bytes((source / "LICENSE").read_bytes())
-    with tempfile.TemporaryDirectory(prefix="iisdkcore-license-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="iisdkcore-license-", dir=Path(build)) as temporary:
         stage = Path(temporary)
         subprocess.run([cmake, "--install", build, "--prefix", str(stage), "--config", configuration], check=True)
         installed_license = stage / datadir / "iiSDKCore" / "LICENSE"

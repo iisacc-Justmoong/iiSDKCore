@@ -474,8 +474,6 @@ OperationOwner·Operation은 기존 TaskScope·실행기를 조합한다. 접수
 
 이 저장소의 iiSDKCore 모듈은 Apache License 2.0이다. 자사 코드, 문서, 도구, 테스트가 포함된다. 저작권 표시는 `Copyright (c) 2026 iisacc`이고 고지는 루트 `NOTICE`에 있다. 사람용 한국어 설명은 [docs/License.md](docs/License.md)이다.
 
-iisacc 제품은 GNU Affero General Public License(AGPL-3.0-or-later)이다.
-
 제3자와 벤더 코드는 원래 라이선스를 유지한다. 문서 재편 중에도 그 라이선스와 외부 원본은 보존한다.
 
 <!-- workspace-docs:agent:start -->
@@ -495,3 +493,10 @@ Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 �
 python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiSDKCore
 ```
 <!-- workspace-docs:agent:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 00:36 KST · 공통 기반 라이선스와 문서 충돌 동기화
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T00:36:05+09:00 | 공통 기반 라이선스와 문서 충돌 동기화.
