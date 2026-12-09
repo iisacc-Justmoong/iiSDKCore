@@ -157,12 +157,10 @@ In the Windows multi-config generator, add `--config Release` for build/install 
 
 ## Platform and scope
 
-|Target|Execution mode|
-|---|---|
-| macOS / Windows / Linux |A native C++ executable or library. A standalone `run()` or the host's `poll()`|
-| iOS |Native static library. UIKit host calls `poll()`, independent worker threads are `run()` possible|
-| Android |NDK library. Activity/ NativeActivity host calls `poll()` or `run()` from worker thread|
-| WASM |Default pthread ON. Application worker uses Runtime/Thread and browser main thread uses BrowserLoop / `poll()`|
+- macOS / Windows / Linux: a native C++ executable or library, using standalone `run()` or the host's `poll()`.
+- iOS: a native static library; the UIKit host calls `poll()`, and an independent worker can use `run()`.
+- Android: an NDK library; the Activity or NativeActivity host calls `poll()` or uses `run()` from a worker thread.
+- WASM: pthreads are enabled by default; the application worker uses Runtime/Thread, and the browser main thread uses BrowserLoop or `poll()`.
 
 Linux Core has no X11/Wayland, libudev, D-Bus or ALSA package dependency. Native device/media backends and their platform requirements are in [iiDeviceMultimedia](../iiDeviceMultimedia/docs/hardware.md). Actual platform execution and build evidence are recorded separately in [validation](docs/validation.md).
 
@@ -180,9 +178,14 @@ Implementation files and their headers live together under `src/`. Existing feat
 
 SPDX-License-Identifier: Apache-2.0
 
-The original code and documentation in this repository are licensed under the
-[Apache License 2.0](LICENSE). Third-party code, libraries, fonts, tools, and model
-weights retain their respective licenses.
+iiSDKCore is an iiSDK module and is licensed under the
+[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).
+The copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this
+distribution is in [NOTICE](NOTICE). The Korean statement of the same policy
+is [docs/License.md](docs/License.md).
+
+Third-party and vendored code, libraries, fonts, tools, and model weights
+keep their original licenses.
 
 ## Freestanding Embedded component
 
@@ -198,3 +201,10 @@ Runtime examples are opt-in: configure with `-DIISDKCORE_BUILD_EXAMPLES=ON` to b
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 00:36 KST · 공통 기반 라이선스와 문서 충돌 동기화
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T00:36:05+09:00 | 공통 기반 라이선스와 문서 충돌 동기화.

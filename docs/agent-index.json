@@ -14,50 +14,8 @@
       "document_id": "urn:iisacc:document:f6be27107a2b986b25b99162a857a062824a078f264daafc5fee293733c24c2f",
       "source": "AGENT.md",
       "agent_json": "docs/entrypoints/AGENT.agent.json",
-      "source_sha256": "159cd453f536de672cb4c7375fc37f7c85a04a637e66efe5c9c921da2b496bfe",
+      "source_sha256": "98f570707c0f6c68c01f69aa7fd8074aa33ad63dfea581bd850c01c0f9a37aec",
       "role": "instructions"
-    },
-    {
-      "document_id": "urn:iisacc:document:c4cc3f62c42314fe707ad91646a9947e21d7d651facd95057761306badbfc84a",
-      "source": "README.md",
-      "agent_json": "docs/entrypoints/README.agent.json",
-      "source_sha256": "9ae1e7e9b1e439fdac333e57c75a086e4cc15713746570700b601b61356c80aa",
-      "role": "overview"
-    },
-    {
-      "document_id": "urn:iisacc:document:a2ecd6f824b420d9a1bc94a3af7ab84dbb5c1af5bbaa6a5b059d48329b75de5a",
-      "source": "docs/DynamicLinking.md",
-      "agent_json": "docs/DynamicLinking.agent.json",
-      "source_sha256": "bc2fdc0c7675d7a17327c884659e063fae9c3f4eea0afe5739cf1d166b242b71",
-      "role": "guide"
-    },
-    {
-      "document_id": "urn:iisacc:document:ffe2b59bba57a8e7594973a9c6fc1e789d76fc971291d2af7ecf270e69a71eaa",
-      "source": "docs/FILE_PROVIDER.md",
-      "agent_json": "docs/FILE_PROVIDER.agent.json",
-      "source_sha256": "39952bca6f346edc983cf73a92972f2a92e9ba28cec5916ef79791343aed5bae",
-      "role": "guide"
-    },
-    {
-      "document_id": "urn:iisacc:document:12a4031ce7c5aab849c57d9b5c84e2cb278a22ed6799a3f6632c7e0f5b9ece0c",
-      "source": "docs/README.md",
-      "agent_json": "docs/README.agent.json",
-      "source_sha256": "bb210a05ec8edc08cb1ec8745e746ebad65625cae16c97e0c9099368eb7726ea",
-      "role": "overview"
-    },
-    {
-      "document_id": "urn:iisacc:document:8a1acb409d040e24559483b8858da5e5cb7016207e51eec24e352fece6584d55",
-      "source": "docs/Windows.md",
-      "agent_json": "docs/Windows.agent.json",
-      "source_sha256": "e626cbee0762410d59dc1a2c2fb60dc9506b47b2ab86471a7a81fac0728611b9",
-      "role": "guide"
-    },
-    {
-      "document_id": "urn:iisacc:document:8346204760d3deb23cc8551a47df0403068e85b2bea18dc36a14bb52de17aa62",
-      "source": "docs/WindowsBuildAndRun.md",
-      "agent_json": "docs/WindowsBuildAndRun.agent.json",
-      "source_sha256": "783cb8933446293c65642921336711641daf80ec10b4896610bd22c24cf87861",
-      "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:ea3b93ff74ef4f02253a1b7f951ff13d15877ee6b77f8a2e70b40da6587cd5ca",
@@ -130,6 +88,13 @@
       "role": "guide"
     },
     {
+      "document_id": "urn:iisacc:document:a2ecd6f824b420d9a1bc94a3af7ab84dbb5c1af5bbaa6a5b059d48329b75de5a",
+      "source": "docs/DynamicLinking.md",
+      "agent_json": "docs/DynamicLinking.agent.json",
+      "source_sha256": "bc2fdc0c7675d7a17327c884659e063fae9c3f4eea0afe5739cf1d166b242b71",
+      "role": "guide"
+    },
+    {
       "document_id": "urn:iisacc:document:6e4a219b15223394e6906642c7f485cc631baaf039c167ccb75722692adb42a7",
       "source": "docs/easing.md",
       "agent_json": "docs/easing.agent.json",
@@ -148,6 +113,13 @@
       "source": "docs/embedded.md",
       "agent_json": "docs/embedded.agent.json",
       "source_sha256": "b2e3d5f3cde58fd0d23d2608aa4b9f476b8f28c83e4843a5973235f10c64e81c",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:ffe2b59bba57a8e7594973a9c6fc1e789d76fc971291d2af7ecf270e69a71eaa",
+      "source": "docs/FILE_PROVIDER.md",
+      "agent_json": "docs/FILE_PROVIDER.agent.json",
+      "source_sha256": "39952bca6f346edc983cf73a92972f2a92e9ba28cec5916ef79791343aed5bae",
       "role": "guide"
     },
     {
@@ -204,6 +176,13 @@
       "source": "docs/io.md",
       "agent_json": "docs/io.agent.json",
       "source_sha256": "888b3894896add65ce6761154ce82fe9df88aa437f54ac66774d4347412286f9",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:21c1f0c9d2ea347b1abd719732d607b06fd2a38039cba26c4369a5e5c1e6b301",
+      "source": "docs/License.md",
+      "agent_json": "docs/License.agent.json",
+      "source_sha256": "9b6f2969168531cfe6d535ab4b7d80a76014ece0a362fa34ea77d3a42db8285e",
       "role": "guide"
     },
     {
@@ -326,6 +305,13 @@
       "role": "guide"
     },
     {
+      "document_id": "urn:iisacc:document:12a4031ce7c5aab849c57d9b5c84e2cb278a22ed6799a3f6632c7e0f5b9ece0c",
+      "source": "docs/README.md",
+      "agent_json": "docs/README.agent.json",
+      "source_sha256": "b8e4db4b506d982703796c4a87121130857ca68dc4ff0bef73898a0affff0531",
+      "role": "overview"
+    },
+    {
       "document_id": "urn:iisacc:document:c162d12e7d5473708980e2d388e858c57162a034ee5b25f0144161126f465d19",
       "source": "docs/realtime.md",
       "agent_json": "docs/realtime.agent.json",
@@ -396,10 +382,31 @@
       "role": "reference"
     },
     {
+      "document_id": "urn:iisacc:document:8a1acb409d040e24559483b8858da5e5cb7016207e51eec24e352fece6584d55",
+      "source": "docs/Windows.md",
+      "agent_json": "docs/Windows.agent.json",
+      "source_sha256": "e626cbee0762410d59dc1a2c2fb60dc9506b47b2ab86471a7a81fac0728611b9",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:8346204760d3deb23cc8551a47df0403068e85b2bea18dc36a14bb52de17aa62",
+      "source": "docs/WindowsBuildAndRun.md",
+      "agent_json": "docs/WindowsBuildAndRun.agent.json",
+      "source_sha256": "783cb8933446293c65642921336711641daf80ec10b4896610bd22c24cf87861",
+      "role": "guide"
+    },
+    {
       "document_id": "urn:iisacc:document:8c0ab58338529e8059b142ddc64f2556cf272013b137d305ffd0a6fe89d8c608",
       "source": "example/README.md",
       "agent_json": "docs/mirrors/example/README.agent.json",
       "source_sha256": "3a44ef629e465e8c3db18116ddf68fa9cfc12b01efc284eabb33964a39a125f8",
+      "role": "overview"
+    },
+    {
+      "document_id": "urn:iisacc:document:c4cc3f62c42314fe707ad91646a9947e21d7d651facd95057761306badbfc84a",
+      "source": "README.md",
+      "agent_json": "docs/entrypoints/README.agent.json",
+      "source_sha256": "525d460ddb5b517b121475db84e34ea0a5ff9cf4c3f1df9e17e3b9679909e127",
       "role": "overview"
     }
   ],
@@ -411,7 +418,7 @@
     "source_authority": "markdown"
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true
