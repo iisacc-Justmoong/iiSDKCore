@@ -10,8 +10,8 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "638fead396aa46c0f37de027b5be13511407dbeec826d69b339d6d4b7fb4cb30",
-    "bytes": 22405,
+    "sha256": "f56fd1ebba95c6104a7cd87db1470e410877f64e83ce14470c82f2a16e2e47cd",
+    "bytes": 22419,
     "line_count": 198,
     "encoding": "utf-8",
     "language": "ko"
@@ -882,11 +882,11 @@
       "raw": "\n"
     },
     {
-      "id": "b000090",
       "kind": "paragraph",
       "start_line": 179,
       "end_line": 179,
-      "raw": "SPDX-License-Identifier: MIT\n"
+      "raw": "SPDX-License-Identifier: Apache-2.0\n",
+      "id": "b000090"
     },
     {
       "id": "b000091",
@@ -896,11 +896,11 @@
       "raw": "\n"
     },
     {
-      "id": "b000092",
       "kind": "paragraph",
       "start_line": 181,
       "end_line": 183,
-      "raw": "The original code and documentation in this repository are licensed under the\n[MIT License](LICENSE). Third-party code, libraries, fonts, tools, and model\nweights retain their respective licenses.\n"
+      "raw": "The original code and documentation in this repository are licensed under the\n[Apache License 2.0](LICENSE). Third-party code, libraries, fonts, tools, and model\nweights retain their respective licenses.\n",
+      "id": "b000092"
     },
     {
       "id": "b000093",
@@ -1644,7 +1644,7 @@
       },
       {
         "block_id": "b000092",
-        "label": "MIT License",
+        "label": "Apache License 2.0",
         "target": "LICENSE",
         "kind": "relative",
         "line": 182
