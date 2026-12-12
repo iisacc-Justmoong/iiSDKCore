@@ -84,7 +84,7 @@
       "document_id": "urn:iisacc:document:17afbe057089940b93ca5059671448844a3957f229747c8f4a7df5848320a753",
       "source": "docs/compute-router.md",
       "agent_json": "docs/compute-router.agent.json",
-      "source_sha256": "f3054442d2eba7c318df44fad9ded21a7c5e3bed4a6e9ebd757d7cb22a43f61b",
+      "source_sha256": "d34b4c2db2d24a03d153002a668b625ed61516cc363d4875f75d360112b64245",
       "role": "guide"
     },
     {
@@ -259,7 +259,7 @@
       "document_id": "urn:iisacc:document:38efb25df60a12db8c002be9a8e22f5f39cdead5c377b10f096db01cc1031add",
       "source": "docs/observable.md",
       "agent_json": "docs/observable.agent.json",
-      "source_sha256": "1682265b5b8dddd252cdc532dec743af60ca90c2934f67887a6ea1d23436156d",
+      "source_sha256": "161f525e3c0a45c83b3d1fb2aff570a2634f63d0ea6f421007d5afb4b7754ae4",
       "role": "guide"
     },
     {

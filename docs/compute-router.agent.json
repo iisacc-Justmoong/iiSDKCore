@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/compute-router.md",
-    "sha256": "f3054442d2eba7c318df44fad9ded21a7c5e3bed4a6e9ebd757d7cb22a43f61b",
-    "bytes": 13352,
-    "line_count": 166,
+    "sha256": "d34b4c2db2d24a03d153002a668b625ed61516cc363d4875f75d360112b64245",
+    "bytes": 13565,
+    "line_count": 169,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -327,64 +327,64 @@
       "id": "b000039",
       "kind": "paragraph",
       "start_line": 116,
-      "end_line": 119,
-      "raw": "route_process(scope, Launch, input, CommunicationOptions, ComputeRequest)는 자원을\n예약한 뒤 선택한 기존 워커에서 Process.start/communicate를 실행한다. Launch·입력·\n콜백은 작업이 소유하며 셸을 거치지 않는다. RoutedProcess는 placement, 진단용 native_id,\nOperation<Communication>의 상태·결과·취소·완료 전달을 제공한다.\n"
+      "end_line": 117,
+      "raw": "Windows의 비동기화되지 않은 프로세스 파이프를 라우팅할 때는 호출자가\n`CommunicationOptions::polling_interval`을 명시한다. 다른 플랫폼의 기존 대기 정책은 유지한다.\n"
     },
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 120,
-      "end_line": 120,
+      "start_line": 118,
+      "end_line": 118,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "paragraph",
-      "start_line": 121,
-      "end_line": 124,
-      "raw": "Operation 취소, Router 소유자 종료, 대상 취소와 communication.stop을 합친 협력적 중단\n경계를 사용한다. 마감도 같은 단조 시간축이다. 자식 트리를 중단하고 direct child를 reap한\n뒤 예약을 반환한다. 정상 exit 0은 완료, 비정상 exit/신호·spawn/I/O 오류는 실패,\n취소·마감·소유자 제거는 취소 카운터이다.\n"
+      "start_line": 119,
+      "end_line": 122,
+      "raw": "route_process(scope, Launch, input, CommunicationOptions, ComputeRequest)는 자원을\n예약한 뒤 선택한 기존 워커에서 Process.start/communicate를 실행한다. Launch·입력·\n콜백은 작업이 소유하며 셸을 거치지 않는다. RoutedProcess는 placement, 진단용 native_id,\nOperation<Communication>의 상태·결과·취소·완료 전달을 제공한다.\n"
     },
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 125,
-      "end_line": 125,
+      "start_line": 123,
+      "end_line": 123,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 126,
-      "end_line": 130,
-      "raw": "Operation 성공은 Communication 결과 확보를 뜻하므로 자식 exit.code/reason도 확인한다.\n취소한 자식의 부분 출력도 값으로 보존할 수 있다. owner_removed는 소유자 종료를 구분한다.\n실제 launch 뒤 SideEffects는 possible이며 외부 효과를 롤백하지 않는다. PID만으로\n취소하지 않는다. launch 없는 플랫폼은 기존 Process의 unsupported 결과를 보존한다.\n실행 중 프로세스를 다른 호스트로 전송하는 RPC는 제공하지 않는다.\n"
+      "start_line": 124,
+      "end_line": 127,
+      "raw": "Operation 취소, Router 소유자 종료, 대상 취소와 communication.stop을 합친 협력적 중단\n경계를 사용한다. 마감도 같은 단조 시간축이다. 자식 트리를 중단하고 direct child를 reap한\n뒤 예약을 반환한다. 정상 exit 0은 완료, 비정상 exit/신호·spawn/I/O 오류는 실패,\n취소·마감·소유자 제거는 취소 카운터이다.\n"
     },
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 131,
-      "end_line": 131,
+      "start_line": 128,
+      "end_line": 128,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "paragraph",
-      "start_line": 132,
-      "end_line": 135,
-      "raw": "close(cancel_pending)은 OperationOwner와 일반 작업 범위의 중단을 먼저 요청한 뒤 대상\n취소·실행·캡처 장벽을 완료한다. close(drain)은 외부 예약을 확인하고 소유한 내부 작업과\n자식 프로세스 완료를 기다린다. 다른 소비자의 Runtime 작업은 취소하지 않는다.\nwork_failed는 실패가 기록된 정리 완료 결과이다. 소멸 전 다른 종료 오류를 해결해야 한다.\n"
+      "start_line": 129,
+      "end_line": 133,
+      "raw": "Operation 성공은 Communication 결과 확보를 뜻하므로 자식 exit.code/reason도 확인한다.\n취소한 자식의 부분 출력도 값으로 보존할 수 있다. owner_removed는 소유자 종료를 구분한다.\n실제 launch 뒤 SideEffects는 possible이며 외부 효과를 롤백하지 않는다. PID만으로\n취소하지 않는다. launch 없는 플랫폼은 기존 Process의 unsupported 결과를 보존한다.\n실행 중 프로세스를 다른 호스트로 전송하는 RPC는 제공하지 않는다.\n"
     },
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 136,
-      "end_line": 136,
+      "start_line": 134,
+      "end_line": 134,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 137,
+      "start_line": 135,
       "end_line": 138,
-      "raw": "실행 예제는 example/compute_router.cpp, 동적 할당·한도 축소·실제 워커 관측·타이머·\n동시 재설정·자식 프로세스 출력/중단 검사는 tests/compute_router.cpp이다.\n"
+      "raw": "close(cancel_pending)은 OperationOwner와 일반 작업 범위의 중단을 먼저 요청한 뒤 대상\n취소·실행·캡처 장벽을 완료한다. close(drain)은 외부 예약을 확인하고 소유한 내부 작업과\n자식 프로세스 완료를 기다린다. 다른 소비자의 Runtime 작업은 취소하지 않는다.\nwork_failed는 실패가 기록된 정리 완료 결과이다. 소멸 전 다른 종료 오류를 해결해야 한다.\n"
     },
     {
       "id": "b000048",
@@ -395,26 +395,40 @@
     },
     {
       "id": "b000049",
-      "kind": "heading",
+      "kind": "paragraph",
       "start_line": 140,
-      "end_line": 140,
+      "end_line": 141,
+      "raw": "실행 예제는 example/compute_router.cpp, 동적 할당·한도 축소·실제 워커 관측·타이머·\n동시 재설정·자식 프로세스 출력/중단 검사는 tests/compute_router.cpp이다.\n"
+    },
+    {
+      "id": "b000050",
+      "kind": "blank",
+      "start_line": 142,
+      "end_line": 142,
+      "raw": "\n"
+    },
+    {
+      "id": "b000051",
+      "kind": "heading",
+      "start_line": 143,
+      "end_line": 143,
       "raw": "## 2026-10-25 검증\n",
       "level": 2,
       "title": "2026-10-25 검증"
     },
     {
-      "id": "b000050",
+      "id": "b000052",
       "kind": "blank",
-      "start_line": 141,
-      "end_line": 141,
+      "start_line": 144,
+      "end_line": 144,
       "raw": "\n"
     },
     {
-      "id": "b000051",
-      "start_line": 142,
-      "end_line": 147,
-      "raw": "- 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 62/62 통과\n- 범위: 설치한 Core 0.20 패키지 소비자; 결과: 23/23 통과\n- 범위: 기존 iiNetwork 0.6 패키지 + Core 0.20 소비자; 결과: 31/31 통과\n- 범위: ASan/UBSan ComputeRouter·LoadBalancer·LoadRouting·Operation; 결과: 4/4 통과\n- 범위: TSan 같은 소유·라우팅 계약; 결과: 4/4 통과, 경합 보고 없음\n- 범위: Windows x64·Linux arm64·WASM32 pthread 엄격 문법 검사; 결과: 구현·기존 분산기·검사·예제 4종 × 3대상, 12/12 통과\n",
+      "id": "b000053",
       "kind": "list",
+      "start_line": 145,
+      "end_line": 150,
+      "raw": "- 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 62/62 통과\n- 범위: 설치한 Core 0.20 패키지 소비자; 결과: 23/23 통과\n- 범위: 기존 iiNetwork 0.6 패키지 + Core 0.20 소비자; 결과: 31/31 통과\n- 범위: ASan/UBSan ComputeRouter·LoadBalancer·LoadRouting·Operation; 결과: 4/4 통과\n- 범위: TSan 같은 소유·라우팅 계약; 결과: 4/4 통과, 경합 보고 없음\n- 범위: Windows x64·Linux arm64·WASM32 pthread 엄격 문법 검사; 결과: 구현·기존 분산기·검사·예제 4종 × 3대상, 12/12 통과\n",
       "items": [
         {
           "marker": "-",
@@ -449,61 +463,61 @@
       ]
     },
     {
-      "id": "b000052",
-      "kind": "blank",
-      "start_line": 148,
-      "end_line": 148,
-      "raw": "\n"
-    },
-    {
-      "id": "b000053",
-      "kind": "paragraph",
-      "start_line": 149,
-      "end_line": 152,
-      "raw": "실제 Runtime에 넣은 외부 작업이 바쁜 동안 다른 풀을 선택하는지, 영역 이동·범위 변경\n전후의 예약이 원래 예산으로 반환되는지, 한도 축소의 overcommit 표시와 만료 관측 배제를\n검사했다. 세 생산자의 900개 예약을 관측·대상 이동과 동시에 완료했다. 실제 자식의 출력,\nOperation 취소, 마감, 소유자 제거, spawn 실패의 결과와 최종 자원 반환도 확인했다.\n"
-    },
-    {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 153,
-      "end_line": 153,
+      "start_line": 151,
+      "end_line": 151,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 154,
-      "end_line": 158,
-      "raw": "교차 검사는 -fsyntax-only이며 링크나 대상 기기 실행이 아니다. 설치 검증 패키지는\nbuild/compute-router-20261025/stage/iiSDKCore, XML·로그와 최종 verification.json은\nbuild/compute-router-20261025에 둔다. iiNetwork의 로컬 소켓 fixture는 macOS의 경로\n길이 제한을 넘지 않도록 해당 저장소 build/cr20/build에서 검증했다. Network 소스나\n프로토콜의 검사를 완화하지 않았다. 기본 설치본과 실행 중 앱은 교체하지 않았다.\n"
+      "start_line": 152,
+      "end_line": 155,
+      "raw": "실제 Runtime에 넣은 외부 작업이 바쁜 동안 다른 풀을 선택하는지, 영역 이동·범위 변경\n전후의 예약이 원래 예산으로 반환되는지, 한도 축소의 overcommit 표시와 만료 관측 배제를\n검사했다. 세 생산자의 900개 예약을 관측·대상 이동과 동시에 완료했다. 실제 자식의 출력,\nOperation 취소, 마감, 소유자 제거, spawn 실패의 결과와 최종 자원 반환도 확인했다.\n"
     },
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 159,
-      "end_line": 159,
+      "start_line": 156,
+      "end_line": 156,
       "raw": "\n"
     },
     {
       "id": "b000057",
+      "kind": "paragraph",
+      "start_line": 157,
+      "end_line": 161,
+      "raw": "교차 검사는 -fsyntax-only이며 링크나 대상 기기 실행이 아니다. 설치 검증 패키지는\nbuild/compute-router-20261025/stage/iiSDKCore, XML·로그와 최종 verification.json은\nbuild/compute-router-20261025에 둔다. iiNetwork의 로컬 소켓 fixture는 macOS의 경로\n길이 제한을 넘지 않도록 해당 저장소 build/cr20/build에서 검증했다. Network 소스나\n프로토콜의 검사를 완화하지 않았다. 기본 설치본과 실행 중 앱은 교체하지 않았다.\n"
+    },
+    {
+      "id": "b000058",
+      "kind": "blank",
+      "start_line": 162,
+      "end_line": 162,
+      "raw": "\n"
+    },
+    {
+      "id": "b000059",
       "kind": "heading",
-      "start_line": 160,
-      "end_line": 160,
+      "start_line": 163,
+      "end_line": 163,
       "raw": "## 소유한 자식에 네이티브 신호 전달\n",
       "level": 2,
       "title": "소유한 자식에 네이티브 신호 전달"
     },
     {
-      "id": "b000058",
+      "id": "b000060",
       "kind": "blank",
-      "start_line": 161,
-      "end_line": 161,
+      "start_line": 164,
+      "end_line": 164,
       "raw": "\n"
     },
     {
-      "id": "b000059",
+      "id": "b000061",
       "kind": "paragraph",
-      "start_line": 162,
-      "end_line": 166,
+      "start_line": 165,
+      "end_line": 169,
       "raw": "`RoutedProcess::send_signal`은 실행 중인 소유 자식에 `Process::send_signal`을 연결한다.\nPOSIX에서는 자식 또는 생성한 프로세스 그룹을 선택해 네이티브 신호 번호를 보낸다.\n성공은 OS의 신호 접수이며 종료 완료는 `operation()`의 결과로 따로 확인한다. 자식이 아직\n시작되지 않았거나 끝났으면 오류다. Windows의 임의 POSIX 신호 전달은 미지원이며 기존\n작업 취소는 소유 Job Object 트리를 종료한다. PID만 저장해 재사용하지 않는다.\n"
     }
   ],
@@ -549,20 +563,20 @@
       "start_line": 114
     },
     {
-      "block_id": "b000049",
+      "block_id": "b000051",
       "parent_id": "b000001",
       "level": 2,
       "title": "2026-10-25 검증",
       "anchor": "2026-10-25-검증",
-      "start_line": 140
+      "start_line": 143
     },
     {
-      "block_id": "b000057",
+      "block_id": "b000059",
       "parent_id": "b000001",
       "level": 2,
       "title": "소유한 자식에 네이티브 신호 전달",
       "anchor": "소유한-자식에-네이티브-신호-전달",
-      "start_line": 160
+      "start_line": 163
     }
   ],
   "indexes": {
@@ -645,43 +659,43 @@
         "context": "paragraph"
       },
       {
-        "block_id": "b000043",
-        "line": 128,
+        "block_id": "b000045",
+        "line": 131,
         "text": "실제 launch 뒤 SideEffects는 possible이며 외부 효과를 롤백하지 않는다. PID만으로",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000043",
-        "line": 129,
+        "block_id": "b000045",
+        "line": 132,
         "text": "취소하지 않는다. launch 없는 플랫폼은 기존 Process의 unsupported 결과를 보존한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000043",
-        "line": 130,
+        "block_id": "b000045",
+        "line": 133,
         "text": "실행 중 프로세스를 다른 호스트로 전송하는 RPC는 제공하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000045",
-        "line": 134,
+        "block_id": "b000047",
+        "line": 137,
         "text": "자식 프로세스 완료를 기다린다. 다른 소비자의 Runtime 작업은 취소하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000045",
-        "line": 135,
+        "block_id": "b000047",
+        "line": 138,
         "text": "work_failed는 실패가 기록된 정리 완료 결과이다. 소멸 전 다른 종료 오류를 해결해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000059",
-        "line": 166,
+        "block_id": "b000061",
+        "line": 169,
         "text": "작업 취소는 소유 Job Object 트리를 종료한다. PID만 저장해 재사용하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -692,7 +706,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "codex-lossless-projection",
+    "generator": "workspace-docs",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

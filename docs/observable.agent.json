@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/observable.md",
-    "sha256": "1682265b5b8dddd252cdc532dec743af60ca90c2934f67887a6ea1d23436156d",
-    "bytes": 8125,
-    "line_count": 98,
+    "sha256": "161f525e3c0a45c83b3d1fb2aff570a2634f63d0ea6f421007d5afb4b7754ae4",
+    "bytes": 8314,
+    "line_count": 100,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -184,35 +184,35 @@
       "id": "b000023",
       "kind": "paragraph",
       "start_line": 54,
-      "end_line": 58,
-      "raw": "수집은 현재 스레드의 가장 안쪽 범위에만 전달한다. 콜렉터 자체가 읽은 값은 다시 수집하지\n않으며 `pause(function)`은 동기 하위 호출의 수집을 명시적으로 가린다. 함수나 콜렉터가\n예외를 던져도 이전 범위를 복구한다. 반환값·참조·C++ 복사 생략을 유지하며, 범위나 새\n작업 스레드를 반환·생성하지 않는다. 작업자 스레드로 수집 환경을 자동 전달하지 않는다.\n범위 깊이는 최대 64개이며 초과는 실행 전에 `length_error`로 거부한다.\n"
+      "end_line": 60,
+      "raw": "수집은 현재 스레드의 가장 안쪽 범위에만 전달한다. 콜렉터 자체가 읽은 값은 다시 수집하지\n않으며 `pause(function)`은 동기 하위 호출의 수집을 명시적으로 가린다. 함수나 콜렉터가\n예외를 던져도 이전 범위를 복구한다. 반환값·참조·C++ 복사 생략을 유지하며, 범위나 새\n작업 스레드를 반환·생성하지 않는다. 작업자 스레드로 수집 환경을 자동 전달하지 않는다.\n범위 깊이는 최대 64개이며 초과는 실행 전에 `length_error`로 거부한다.\n모듈 경계를 지나는 테스트의 예외 전달은 C++ 연결 규약을 사용한다. C 연결 규약을 가진\n함수를 통해 C++ 예외가 전달된다고 가정하지 않는다.\n"
     },
     {
       "id": "b000024",
       "kind": "blank",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "\n"
     },
     {
       "id": "b000025",
       "kind": "paragraph",
-      "start_line": 60,
-      "end_line": 64,
+      "start_line": 62,
+      "end_line": 66,
       "raw": "이 수집기는 전역 객체 등록소나 변경 통지 버스가 아니다. 명시적으로 연 동기 범위에서만\n작동하고 일반 멤버 대입·외부 라이브러리의 임의 내부 상태는 추적하지 않는다. 실제 구독,\n중복 제거·의존성 교체·재계산·실패 처리와 실행 영역 연결은 소비자가 소유한다.\n`iiSDKCore.ObservableReads.*`는 실제 getter, 중첩·중지·예외·수명·이동·스레드·깊이·\n비이동 값 반환을 검사한다.\n"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 65,
-      "end_line": 65,
+      "start_line": 67,
+      "end_line": 67,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "heading",
-      "start_line": 66,
-      "end_line": 66,
+      "start_line": 68,
+      "end_line": 68,
       "raw": "### 공유 관측 실행부\n",
       "level": 3,
       "title": "공유 관측 실행부"
@@ -220,29 +220,29 @@
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 67,
-      "end_line": 67,
-      "raw": "\n"
-    },
-    {
-      "id": "b000029",
-      "kind": "paragraph",
-      "start_line": 68,
-      "end_line": 68,
-      "raw": "관측을 사용하는 소비자는 `iiSDKCore::Observation`을 명시적으로 연결한다.\n"
-    },
-    {
-      "id": "b000030",
-      "kind": "blank",
       "start_line": 69,
       "end_line": 69,
       "raw": "\n"
     },
     {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 70,
+      "end_line": 70,
+      "raw": "관측을 사용하는 소비자는 `iiSDKCore::Observation`을 명시적으로 연결한다.\n"
+    },
+    {
+      "id": "b000030",
+      "kind": "blank",
+      "start_line": 71,
+      "end_line": 71,
+      "raw": "\n"
+    },
+    {
       "id": "b000031",
       "kind": "fenced_code",
-      "start_line": 70,
-      "end_line": 73,
+      "start_line": 72,
+      "end_line": 75,
       "raw": "```cmake\nfind_package(iiSDKCore CONFIG REQUIRED COMPONENTS Observation)\ntarget_link_libraries(model PRIVATE iiSDKCore::Observation)\n```\n",
       "language": "cmake",
       "code": "find_package(iiSDKCore CONFIG REQUIRED COMPONENTS Observation)\ntarget_link_libraries(model PRIVATE iiSDKCore::Observation)\n",
@@ -251,57 +251,57 @@
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 74,
-      "end_line": 74,
+      "start_line": 76,
+      "end_line": 76,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 75,
-      "end_line": 80,
+      "start_line": 77,
+      "end_line": 82,
       "raw": "이 작은 표준 C++ 실행부가 스레드별 수집 포인터·깊이·진입·복구를 소유한다. 앱과 숨김\n공유모듈은 같은 실행부를 사용하므로 모듈마다 별도 TLS가 만들어지지 않는다. Hosted\nmacOS·Windows·Linux·Android에서는 공유 라이브러리로 구성하고, 정적 등록을 사용하는\niOS·WASM에서는 단일 실행 이미지에 정적으로 연결한다. `BUILD_SHARED_LIBS=OFF`로 큰\nRuntime을 정적으로 빌드해도 hosted 관측 실행부는 공유한다. 동적 모델과 앱이 서로 다른\nCore 패키지 사본을 사용하지 않도록 배포할 때 이 의존성도 함께 포함해야 한다.\n"
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 81,
-      "end_line": 81,
+      "start_line": 83,
+      "end_line": 83,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 82,
-      "end_line": 86,
+      "start_line": 84,
+      "end_line": 88,
       "raw": "`Observation`은 `Contracts`와 C++ 표준 라이브러리만 참조한다. 작업자 Runtime·Threads\n패키지·GUI·제품 모델을 요구하지 않는다. `Runtime`은 관측 실행부를 공개 의존성으로\n포함하며, `Contracts`만 찾는 소비자에게는 관측 라이브러리도 가져오지 않는다. 관측\n헤더의 값 계약은 읽을 수 있으나 `Observable::get()`·읽기 수집을 실행하려면 해당\n구현 타깃을 연결해야 한다. 구현이 없는 예전 Core 패키지는 LVUI 구성 단계에서 거부한다.\n"
     },
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 87,
-      "end_line": 87,
+      "start_line": 89,
+      "end_line": 89,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 88,
-      "end_line": 93,
+      "start_line": 90,
+      "end_line": 95,
       "raw": "이전 헤더의 `inline thread_local` 방식에서는 반환값 6→10은 정상이나 모듈 내부 수집이\n비활성이 되어 읽기·통지 0건인 문제를 재현했다. 당시 기록은\n`build/observation-module-before-20261026.log`와 `build/lvui-methods-boundary/`에 보존한다.\n수집 1건·변경 통지 1건의 기존 수용 조건을 유지하며 `iiSDKCore.ObservableModuleBoundary`\n및 중첩·예외·스레드·깊이·종료 검사에서 공통 실행부를 검증한다. 설치·재배치 소비자는\n같은 숨김 모듈과 헤더 전용 Contracts의 독립성을 각각 확인한다.\n"
     },
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 94,
-      "end_line": 94,
+      "start_line": 96,
+      "end_line": 96,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 95,
-      "end_line": 98,
+      "start_line": 97,
+      "end_line": 100,
       "raw": "공유 모듈 검사 소스는 `std::string`, `std::to_string`, `std::move`에 필요한\n표준 헤더를 직접 포함한다. 과거 Windows MSVC CI에서 문자열 헤더의 간접 포함에\n의존해 테스트 타깃의 컴파일이 실패했기 때문이다. 이 소스 수정은 새 Windows\n빌드나 테스트 실행의 성공 기록이 아니다.\n"
     }
   ],
@@ -328,7 +328,7 @@
       "level": 3,
       "title": "공유 관측 실행부",
       "anchor": "공유-관측-실행부",
-      "start_line": 66
+      "start_line": 68
     }
   ],
   "indexes": {
@@ -397,29 +397,36 @@
         "context": "paragraph"
       },
       {
+        "block_id": "b000023",
+        "line": 60,
+        "text": "함수를 통해 C++ 예외가 전달된다고 가정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000025",
-        "line": 61,
+        "line": 63,
         "text": "작동하고 일반 멤버 대입·외부 라이브러리의 임의 내부 상태는 추적하지 않는다. 실제 구독,",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000033",
-        "line": 80,
+        "line": 82,
         "text": "Core 패키지 사본을 사용하지 않도록 배포할 때 이 의존성도 함께 포함해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000035",
-        "line": 83,
+        "line": 85,
         "text": "패키지·GUI·제품 모델을 요구하지 않는다. `Runtime`은 관측 실행부를 공개 의존성으로",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000035",
-        "line": 86,
+        "line": 88,
         "text": "구현 타깃을 연결해야 한다. 구현이 없는 예전 Core 패키지는 LVUI 구성 단계에서 거부한다.",
         "basis": "lexical_match",
         "context": "paragraph"

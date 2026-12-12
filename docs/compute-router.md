@@ -113,6 +113,9 @@ ComputeLease는 접수 당시 placement를 보존하는 move-only 예약이다. 
 
 ## 실제 자식 프로세스
 
+Windows의 비동기화되지 않은 프로세스 파이프를 라우팅할 때는 호출자가
+`CommunicationOptions::polling_interval`을 명시한다. 다른 플랫폼의 기존 대기 정책은 유지한다.
+
 route_process(scope, Launch, input, CommunicationOptions, ComputeRequest)는 자원을
 예약한 뒤 선택한 기존 워커에서 Process.start/communicate를 실행한다. Launch·입력·
 콜백은 작업이 소유하며 셸을 거치지 않는다. RoutedProcess는 placement, 진단용 native_id,

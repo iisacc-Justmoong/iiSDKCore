@@ -15,6 +15,13 @@ using namespace ii::runtime;
 using namespace std::chrono_literals;
 namespace {
 void check(bool value,const char* message) { if(!value) throw std::runtime_error(message); }
+ii::process::CommunicationOptions process_options() {
+    ii::process::CommunicationOptions options;
+#if defined(_WIN32)
+    options.polling_interval=20ms;
+#endif
+    return options;
+}
 template<class Predicate> void until(Predicate done) {
     const auto deadline=Clock::now()+5s;
     while(!done() && Clock::now()<deadline) std::this_thread::sleep_for(1ms);
@@ -282,7 +289,7 @@ void native_processes(const std::string& fixture) {
     const auto zone=router.add_zone({.name="native-processes"}).value();
     const auto id=router.add_target(runtime,zone,{.load={.capacity=16}}).value();
     ii::process::Launch launch; launch.arguments={fixture,"echo","routed"}; launch.input=ii::process::Input::closed;
-    auto child=router.route_process(router.default_scope(),launch).value();
+    auto child=router.route_process(router.default_scope(),launch,{},process_options()).value();
     check(child.operation().wait_for(5s)==OperationWait::ready,"routed process completes");
     auto result=child.operation().result();
     check(result && result->value && result->value->exit.code==0 && child.native_id()!=0 && child.placement().target==id,"process result retains native identity and placement");
@@ -302,20 +309,20 @@ void native_processes(const std::string& fixture) {
     check(!signaled.send_signal(SIGUSR1),"router signaled a completed child");
 #endif
     launch.arguments={fixture,"sleep"};
-    auto cancelled=router.route_process(router.default_scope(),launch).value();
+    auto cancelled=router.route_process(router.default_scope(),launch,{},process_options()).value();
     until([&]{return cancelled.native_id()!=0;});
     check(cancelled.operation().cancel() && cancelled.operation().wait_for(5s)==OperationWait::ready,"operation cancellation reaches a live child");
     const auto cancelled_result=cancelled.operation().result();
     check(cancelled_result && cancelled_result->value && cancelled_result->value->exit.reason==ii::process::ExitReason::cancelled,
           "cancellation retains the actual process exit result");
-    ii::process::CommunicationOptions timed_options;
+    auto timed_options=process_options();
     timed_options.deadline=ii::core::Deadline::after(50ms);
     auto timed=router.route_process(router.default_scope(),launch,{},timed_options).value();
     check(timed.operation().wait_for(5s)==OperationWait::ready,"routed process deadline settles");
     const auto timed_result=timed.operation().result();
     check(timed_result && ((timed_result->value && timed_result->value->exit.reason==ii::process::ExitReason::timed_out) ||
           timed_result->status==OperationStatus::timed_out),"deadline applies before or after native launch");
-    auto active=router.route_process(router.default_scope(),launch).value();
+    auto active=router.route_process(router.default_scope(),launch,{},process_options()).value();
     until([&]{return active.native_id()!=0;});
     check(target(router.monitor(),id).active_processes==1,"active native process is monitored");
     check(bool(router.close()),"router shutdown cancels and reaps owned native processes");
