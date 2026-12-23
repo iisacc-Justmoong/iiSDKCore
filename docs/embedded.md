@@ -25,3 +25,14 @@ loop.cancel(ticket);
 이 구성은 차량 안전 등급이나 RTOS·MCU 드라이버를 인증하지 않는다. 시작 코드, 링커 스크립트, 인터럽트, 주기 시각과 장치 드라이버는 실제 BSP가 소유한다. `tests/embedded.cpp`는 예산, 취소, 슬롯 한도, 반복 타이머 자기 취소와 시각 순환을 검증한다.
 
 MSVC에서는 `/Zc:__cplusplus`가 없어도 C++23을 정확히 인식하도록 `_MSVC_LANG`를 우선 사용한다. 다른 컴파일러에서는 `__cplusplus`를 사용한다. `tests/embedded_language_macro.cpp`는 레거시 `__cplusplus=199711L`과 C++23 `_MSVC_LANG` 조합을 검사한다. [Microsoft 언어 버전 매크로 계약](https://learn.microsoft.com/en-us/cpp/build/reference/zc-cplusplus)을 따른다.
+
+iOS에서 Embedded를 공유 프레임워크로 빌드하는 구성은 고유한 `com.iisacc.iiSDKCoreEmbedded` 번들 식별자를 `Info.plist`에 기록한다. 이는 일반 정적 Embedded 빌드의 실행 계약을 바꾸지 않는다. iiSDKBuilder iOS 기기용 빌드 후 생성된 plist의 식별자 검사가 통과했다. 앱의 실기기 재설치는 별도로 확인해야 한다.
+
+---
+수정: Codex (GPT-6) · 2026-12-15 14:56 KST · iOS Embedded 프레임워크 식별 계약을 기록
+수정: Codex (GPT-6) · 2026-12-15 15:09 KST · iOS Embedded 빌드와 식별자 검사 결과를 기록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-15T14:56:46+09:00 | iOS 공유 Embedded 프레임워크의 식별자 요구를 정의한다.
+- 변경: Codex | 2026-12-15T15:09:26+09:00 | 기기용 Embedded 빌드와 plist 검사 결과를 기록한다.

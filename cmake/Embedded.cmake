@@ -10,7 +10,13 @@ if(_iisdkcore_embedded_type STREQUAL "STATIC")
 else()
     target_compile_definitions(iiSDKCoreEmbedded PRIVATE IISDKCORE_EMBEDDED_BUILD)
     if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-        set_target_properties(iiSDKCoreEmbedded PROPERTIES FRAMEWORK TRUE)
+        set_target_properties(iiSDKCoreEmbedded PROPERTIES FRAMEWORK TRUE
+            MACOSX_FRAMEWORK_IDENTIFIER "com.iisacc.iiSDKCoreEmbedded")
+        if(BUILD_TESTING)
+            add_test(NAME iiSDKCore.Embedded.ios_framework_identifier COMMAND "${CMAKE_COMMAND}"
+                "-DBUNDLE=$<TARGET_BUNDLE_DIR:iiSDKCoreEmbedded>" "-DEXPECTED=com.iisacc.iiSDKCoreEmbedded"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/ios_framework_identifier.cmake")
+        endif()
     elseif(EMSCRIPTEN)
         target_compile_options(iiSDKCoreEmbedded PRIVATE -fPIC)
         target_link_options(iiSDKCoreEmbedded PRIVATE -sSIDE_MODULE=1)

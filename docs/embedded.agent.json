@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/embedded.md",
-    "sha256": "b2e3d5f3cde58fd0d23d2608aa4b9f476b8f28c83e4843a5973235f10c64e81c",
-    "bytes": 3794,
-    "line_count": 27,
+    "sha256": "fbad4770bd5642fb31cca7cf16cfff2a705bbc87b375bffa0b678f7888e68fb5",
+    "bytes": 4658,
+    "line_count": 38,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -159,6 +159,83 @@
       "start_line": 27,
       "end_line": 27,
       "raw": "MSVC에서는 `/Zc:__cplusplus`가 없어도 C++23을 정확히 인식하도록 `_MSVC_LANG`를 우선 사용한다. 다른 컴파일러에서는 `__cplusplus`를 사용한다. `tests/embedded_language_macro.cpp`는 레거시 `__cplusplus=199711L`과 C++23 `_MSVC_LANG` 조합을 검사한다. [Microsoft 언어 버전 매크로 계약](https://learn.microsoft.com/en-us/cpp/build/reference/zc-cplusplus)을 따른다.\n"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 28,
+      "end_line": 28,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 29,
+      "end_line": 29,
+      "raw": "iOS에서 Embedded를 공유 프레임워크로 빌드하는 구성은 고유한 `com.iisacc.iiSDKCoreEmbedded` 번들 식별자를 `Info.plist`에 기록한다. 이는 일반 정적 Embedded 빌드의 실행 계약을 바꾸지 않는다. iiSDKBuilder iOS 기기용 빌드 후 생성된 plist의 식별자 검사가 통과했다. 앱의 실기기 재설치는 별도로 확인해야 한다.\n",
+      "id": "b000021"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 30,
+      "end_line": 30,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "---\n",
+      "id": "b000023"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 32,
+      "end_line": 33,
+      "raw": "수정: Codex (GPT-6) · 2026-12-15 14:56 KST · iOS Embedded 프레임워크 식별 계약을 기록\n수정: Codex (GPT-6) · 2026-12-15 15:09 KST · iOS Embedded 빌드와 식별자 검사 결과를 기록\n",
+      "id": "b000024"
+    },
+    {
+      "id": "b000025",
+      "kind": "blank",
+      "start_line": 34,
+      "end_line": 34,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000026"
+    },
+    {
+      "id": "b000027",
+      "kind": "blank",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 37,
+      "end_line": 38,
+      "raw": "- 변경: Codex | 2026-12-15T14:56:46+09:00 | iOS 공유 Embedded 프레임워크의 식별자 요구를 정의한다.\n- 변경: Codex | 2026-12-15T15:09:26+09:00 | 기기용 Embedded 빌드와 plist 검사 결과를 기록한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T14:56:46+09:00 | iOS 공유 Embedded 프레임워크의 식별자 요구를 정의한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T15:09:26+09:00 | 기기용 Embedded 빌드와 plist 검사 결과를 기록한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000028"
     }
   ],
   "outline": [
@@ -169,6 +246,14 @@
       "title": "C++23 임베디드 실행 기반",
       "anchor": "c23-임베디드-실행-기반",
       "start_line": 1
+    },
+    {
+      "block_id": "b000026",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 35
     }
   ],
   "indexes": {
@@ -207,6 +292,13 @@
         "text": "이 구성은 차량 안전 등급이나 RTOS·MCU 드라이버를 인증하지 않는다. 시작 코드, 링커 스크립트, 인터럽트, 주기 시각과 장치 드라이버는 실제 BSP가 소유한다. `tests/embedded.cpp`는 예산, 취소, 슬롯 한도, 반복 타이머 자기 취소와 시각 순환을 검증한다.",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000021",
+        "line": 29,
+        "text": "iOS에서 Embedded를 공유 프레임워크로 빌드하는 구성은 고유한 `com.iisacc.iiSDKCoreEmbedded` 번들 식별자를 `Info.plist`에 기록한다. 이는 일반 정적 Embedded 빌드의 실행 계약을 바꾸지 않는다. iiSDKBuilder iOS 기기용 빌드 후 생성된 plist의 식별자 검사가 통과했다. 앱의 실기기 재설치는 별도로 확인해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
       }
     ],
     "commands": [],
@@ -222,7 +314,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

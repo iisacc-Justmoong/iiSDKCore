@@ -147,7 +147,7 @@
       "document_id": "urn:iisacc:document:be2d82c139149c4671614b7370bbcf264167ae16d99c88cd7f859cbecc15c0bb",
       "source": "docs/embedded.md",
       "agent_json": "docs/embedded.agent.json",
-      "source_sha256": "b2e3d5f3cde58fd0d23d2608aa4b9f476b8f28c83e4843a5973235f10c64e81c",
+      "source_sha256": "fbad4770bd5642fb31cca7cf16cfff2a705bbc87b375bffa0b678f7888e68fb5",
       "role": "guide"
     },
     {
