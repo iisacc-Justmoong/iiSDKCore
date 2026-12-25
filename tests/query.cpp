@@ -87,7 +87,7 @@ int main() {
         check(receiver.set.send({7}).has_value(), "void query completion");
         check(receiver.read.send({}).value() == 7, "typed synchronous reply");
 
-        EventLoop loop(4);
+        EventLoop loop(4,CallbackFailurePolicy::propagate);
         bool delivered = false;
         SetValue query{42};
         auto submission = receiver.set.post(loop, query, [&](QueryReply<void> reply) {

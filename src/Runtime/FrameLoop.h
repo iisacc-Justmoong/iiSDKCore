@@ -111,7 +111,9 @@ public:
 
 private:
   struct Impl;
-  std::unique_ptr<Impl> impl_;
+  struct Owner;
+  std::unique_ptr<Owner> owner_;
+  static FrameReport advance(const std::shared_ptr<Impl>&,Clock::time_point);
 };
 
 } // namespace ii::runtime

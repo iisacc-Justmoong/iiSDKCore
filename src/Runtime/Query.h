@@ -45,6 +45,8 @@ public:
     QueryPort& operator=(const QueryPort&) = delete;
     QueryPort(QueryPort&&) = delete;
     QueryPort& operator=(QueryPort&&) = delete;
+    // Gate new requests immediately while callbacks retain their receivers.
+    void request_close() const { lifetime_.request_close(); }
     [[nodiscard]] ThreadResult close() const { return lifetime_.close(); }
     [[nodiscard]] ThreadResult try_close() const { return lifetime_.try_close(); }
     [[nodiscard]] bool is_current() const noexcept { return lifetime_.is_current(); }
@@ -54,7 +56,8 @@ public:
         if (executor_ && !executor_->get().is_current())
             return std::unexpected(QueryError{QueryErrorCode::wrong_executor, {}});
         QueryReply<Response> reply=std::unexpected(QueryError{QueryErrorCode::receiver_expired,{}});
-        (void)lifetime_.run([&]{reply=invoke(*state_,request);});
+        auto receiver=state_;
+        (void)lifetime_.run([&]{reply=invoke(*receiver,request);});
         return reply;
     }
 

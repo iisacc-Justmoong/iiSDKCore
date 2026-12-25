@@ -11,7 +11,7 @@
 
 #define IISDKCORE_APPLICATION_CONFIGURATION_TRANSACTION_API 1
 #define IISDKCORE_APPLICATION_BEFORE_DRIVER_API 1
-#define IISDKCORE_APPLICATION_DRIVER_STOPPED_API 1
+#define IISDKCORE_APPLICATION_DRIVER_STOPPED_API 2
 
 namespace ii::runtime {
 class Application;
@@ -54,6 +54,9 @@ public:
     // A native driver may report its host stopped while its OS loop is still
     // running. Call only on the owner thread after native callbacks have drained.
     [[nodiscard]] core::Result<void> driver_stopped();
+    // Use this weak completion when a native shutdown event may outlive
+    // the application handle. A late completion is idempotent.
+    [[nodiscard]] std::function<core::Result<void>()> driver_completion() const;
     [[nodiscard]] Submission post(Task, Priority = Priority::normal);
     [[nodiscard]] EventLoop& event_loop() noexcept;
     // Same native frame phases for applications and games. An external display
@@ -69,7 +72,8 @@ public:
     [[nodiscard]] ApplicationState state() const noexcept;
 private:
     struct Impl;
-    std::unique_ptr<Impl> impl_;
+    struct Owner;
+    std::unique_ptr<Owner> owner_;
 };
 // Implemented by an application translation unit; Core supplies main(), owns
 // Application and calls exec() after this function configures its attachments.

@@ -34,6 +34,8 @@ void mutex_acquired() noexcept;
 void mutex_released() noexcept;
 void clock_sampled() noexcept;
 void after_io_probe();
+void before_reserve();
+bool reject_monitor_start() noexcept;
 void before_io_retry();
 #if defined(__EMSCRIPTEN__)
 void after_io_transfer(io::IOResult&);
@@ -64,7 +66,9 @@ Clock::time_point dispatch_clock() noexcept {
 }
 
 std::atomic<std::uint64_t> next_task_owner{1};
-thread_local std::size_t external_hosts=0;
+// An owner may disappear during delivery, including on a producer thread.
+// Count registrations against the attaching thread, never the retiring one.
+thread_local std::shared_ptr<std::atomic_size_t> external_hosts;
 constexpr std::array wheel{
     Priority::high,   Priority::high,   Priority::high,      Priority::high,
     Priority::normal, Priority::normal, Priority::background};
@@ -104,10 +108,10 @@ thread_local LoopInvocation* LoopInvocation::current=nullptr;
 
 std::uint64_t TaskToken::next_owner() { return next_task_owner.fetch_add(1); }
 
-struct HostLoop::State final {
+struct HostLoop::State final : std::enable_shared_from_this<HostLoop::State> {
   std::weak_ptr<EventLoop::Impl> loop;
   const std::thread::id owner=std::this_thread::get_id();
-  Task wake;
+  std::shared_ptr<Task> wake;
   Thread waiter;
   std::atomic<bool> closing{false};
   mutable std::mutex mutex;
@@ -116,30 +120,32 @@ struct HostLoop::State final {
   bool pending=false;
   std::size_t active=0;
   std::exception_ptr failure;
-  bool registered=false; // Host-owner-only execution-context registration.
+  std::shared_ptr<std::atomic_size_t> registration;
   bool monitor_io=false;
   bool io_waiter_active=false;
   void signal() noexcept {
+    std::shared_ptr<Task> callback;
     {
       std::lock_guard lock(mutex);
       ++statistics.wake_requests;
       if (closing.load() || pending) return;
       pending=true;
+      callback=wake;
       ++active; ++statistics.wake_signals;
     }
     {
       LoopInvocation invocation(this);
-      wake(); // Public constructor admits only noexcept-invocable wake targets.
+      (*callback)(); // A wake may release its own host.
+      callback.reset();
     }
     { std::lock_guard lock(mutex); if (--active==0 && closing.load()) idle.notify_all(); }
   }
   void acknowledge() {
-    std::exception_ptr error;
-    { std::lock_guard lock(mutex); pending=false; error=failure; }
-    if (error) std::rethrow_exception(error);
+    std::lock_guard lock(mutex);
+    pending=false;
   }
   // Caller holds the EventLoop mutex, serializing attachment and I/O admission.
-  void start_monitor(EventLoop::Impl&);
+  bool start_monitor(EventLoop::Impl&);
   void monitor(EventLoop::Impl&);
 };
 
@@ -254,8 +260,8 @@ struct EventLoop::Impl {
     }
     ~DispatchGuard() { impl.dispatching.clear(); }
   };
-  explicit Impl(std::size_t capacity)
-      : slots(std::min(capacity,std::size_t{64})), owner(TaskToken::next_owner()),
+  explicit Impl(std::size_t capacity,CallbackFailurePolicy policy)
+      : failure_policy(policy),slots(std::min(capacity,std::size_t{64})), owner(TaskToken::next_owner()),
         reactor(std::min(capacity,std::size_t{64})) {
     if (capacity == 0)
       throw std::invalid_argument("EventLoop capacity must be positive");
@@ -275,6 +281,9 @@ struct EventLoop::Impl {
     statistics.capacity = capacity;
   }
   bool ensure_free() {
+#if defined(IISDKCORE_EVENT_LOOP_TEST_HOOKS)
+    scheduler_test::before_reserve();
+#endif
     if (!free.empty()) return true;
     const auto old=slots.size();
     if (old>=statistics.capacity) return false;
@@ -385,9 +394,12 @@ struct EventLoop::Impl {
     const bool was_realtime = bool(slot.realtime);
     if (was_realtime) {
       const auto position=std::find(realtime_active.begin(),realtime_active.end(),index);
-      if (position==realtime_active.end()) std::terminate();
-      *position=realtime_active.back();
-      realtime_active.pop_back();
+      // The slot owns its payload even if its scheduling registration
+      // was already removed. Recompute utilization from surviving entries.
+      if (position!=realtime_active.end()) {
+        *position=realtime_active.back();
+        realtime_active.pop_back();
+      } else ++failures;
     }
     if (slot.tracked_io) {
       ++io_revision;
@@ -455,14 +467,26 @@ struct EventLoop::Impl {
     if (io_probing || io_active.empty()) return 0;
     const auto admission_revision=io_probe_revision;
     const auto lifecycle=lifecycle_revision;
+    // Producers can admit more watches while an unlocked probe owns this
+    // vector. Only its next consumer may grow it. No slot has been marked
+    // probing yet, so a storage failure cannot strand a cancellation waiter.
+    try { reserve_pool(io_probes,io_active.size()); }
+    catch (...) {
+      if (failure_policy==CallbackFailurePolicy::propagate) throw;
+      fail_waits(std::current_exception());
+      io_probed_revision=admission_revision;
+      return io_active.size();
+    }
     auto became_ready=snapshot_io(now);
     if (!io_probes.empty()) {
       io_probing=true;
       lock.unlock();
-      const auto failure=poll_io();
+      auto failure=poll_io();
       lock.lock();
       now=Clock::now();
       became_ready+=apply_io(lifecycle,now,failure);
+      // A secondary exception can own an object whose destructor posts work.
+      if (failure) { lock.unlock(); failure=nullptr; lock.lock(); }
     }
     // Only the revision in the snapshot has been examined. Preserve any
     // newer admission, retry or cancellation so the driver checks it too.
@@ -472,7 +496,6 @@ struct EventLoop::Impl {
 
   // Record pending channels and retire purely local results under the mutex.
   std::size_t snapshot_io(Clock::time_point now) {
-    reserve_pool(io_probes,io_active.size());
     std::size_t became_ready = 0;
     for (const auto index : io_active) {
       ++statistics.io_candidates;
@@ -501,7 +524,8 @@ struct EventLoop::Impl {
   std::exception_ptr poll_io() noexcept {
     try {
       for (auto& probe:io_probes) {
-        probe.result=probe.channel.wait(probe.interest,std::chrono::milliseconds(0));
+        try { probe.result=probe.channel.wait(probe.interest,std::chrono::milliseconds(0)); }
+        catch (...) { probe.result=std::unexpected(io::Error{io::ErrorCode::system_error,{}}); }
         probe.channel={};
       }
 #if defined(IISDKCORE_EVENT_LOOP_TEST_HOOKS)
@@ -526,8 +550,16 @@ struct EventLoop::Impl {
         loop.io_probe_finished.notify_all();
       }
     } retire{*this};
-    if (failure) std::rethrow_exception(failure);
+    if (failure && failure_policy==CallbackFailurePolicy::propagate) std::rethrow_exception(failure);
     if (lifecycle!=lifecycle_revision || state_locked()!=LoopState::ready) return 0;
+    if (failure) {
+      ++failures;
+      if (!first_failure) first_failure=failure;
+      // Preserve the original (slot, generation) set. Watches submitted
+      // during poll_io() need a fresh probe of their own, even on failure.
+      for (auto& probe:io_probes)
+        probe.result=std::unexpected(io::Error{io::ErrorCode::system_error,{}});
+    }
     std::size_t became_ready=0;
     for (auto& probe:io_probes) became_ready+=apply_probe(probe,now);
     return became_ready;
@@ -642,6 +674,23 @@ struct EventLoop::Impl {
   LoopCondition io_changed;
   LoopCondition io_probe_finished;
   std::atomic_flag dispatching = ATOMIC_FLAG_INIT;
+  const CallbackFailurePolicy failure_policy;
+  std::uint64_t failures=0;
+  std::exception_ptr first_failure;
+
+  // A failed native wait has no reliable per-descriptor result. Resolve only
+  // pending watches; ready completions, timers and ordinary tasks stay intact.
+  void fail_waits(std::exception_ptr error,std::uint64_t through=std::numeric_limits<std::uint64_t>::max()) {
+    ++failures;
+    if (!first_failure) first_failure=error;
+    io_waits.clear();
+    for (auto index:io_active) {
+      auto& slot=slots[index];
+      if (slot.sequence>through || slot.phase()!=Status::queued || !slot.io || slot.io->ready) continue;
+      slot.io->ready=std::unexpected(io::Error{io::ErrorCode::system_error,{}});
+      schedule(index);
+    }
+  }
   std::deque<Slot> slots;
   std::vector<std::size_t> free;
   std::vector<std::size_t> io_active;
@@ -712,64 +761,88 @@ void HostLoop::State::monitor(EventLoop::Impl& events) {
       }
     }
   } catch (...) {
-    { std::lock_guard lock(mutex); failure=std::current_exception(); }
+    // Do not repeatedly throw a permanently latched error on every UI
+    // acknowledgement. Stop accepting new watches until the host is rebound.
+    {
+      std::lock_guard scheduler(events.mutex);
+      std::lock_guard lock(mutex);
+      failure=std::current_exception();
+      io_waiter_active=false;
+      events.fail_waits(failure);
+    }
     signal();
   }
 }
 
-void HostLoop::State::start_monitor(EventLoop::Impl& events) {
-  if (waiter.joinable()) return;
-  const auto started=waiter.start([state=this,loop=&events](ThreadContext&) { state->monitor(*loop); });
-  if (!started)
-    throw std::runtime_error("HostLoop cannot start its native readiness waiter; disable monitor_io for a manually driven host");
+bool HostLoop::State::start_monitor(EventLoop::Impl& events) {
+  if (waiter.joinable()) { std::lock_guard lock(mutex); return !failure; }
+  // The worker owns both states through its final wake. This permits teardown
+  // from a wake callback without leaving a borrowed scheduler on its stack.
+  auto target=loop.lock();
+  if (!target || target.get()!=&events) return false;
+#if defined(IISDKCORE_EVENT_LOOP_TEST_HOOKS)
+  if (scheduler_test::reject_monitor_start()) return false;
+#endif
+  const auto started=waiter.start([self=shared_from_this(),target](ThreadContext&) {
+    self->monitor(*target);
+  });
+  if (!started) return false;
   std::lock_guard lock(mutex);
   io_waiter_active=true;
+  return true;
 }
 
 std::shared_ptr<HostLoop::State> HostLoop::connect(EventLoop& loop,Task wake,HostLoopOptions options) {
   if (!wake) throw std::invalid_argument("HostLoop requires a wake callback");
   auto state=std::make_shared<State>();
-  state->loop=loop.impl_; state->wake=std::move(wake); state->monitor_io=options.monitor_io;
+  state->loop=loop.impl_; state->wake=std::make_shared<Task>(std::move(wake));
+  if (!external_hosts) external_hosts=std::make_shared<std::atomic_size_t>(0);
+  state->monitor_io=options.monitor_io;
   {
     std::lock_guard lock(loop.impl_->mutex);
     if (loop.impl_->host || loop.impl_->dispatching.test() || loop.impl_->state_locked()==LoopState::stopped)
       throw std::logic_error("HostLoop requires an idle, live, unbound EventLoop");
     loop.impl_->host=state;
     try {
-      if (options.monitor_io && !loop.impl_->io_active.empty()) state->start_monitor(*loop.impl_);
+      if (options.monitor_io && !loop.impl_->io_active.empty() && !state->start_monitor(*loop.impl_))
+        throw std::runtime_error("HostLoop could not attach the existing I/O watches");
     } catch (...) {
       loop.impl_->host.reset();
       throw;
     }
   }
-  state->registered=true; ++external_hosts;
+  state->registration=external_hosts; ++*external_hosts;
   state->signal(); // Include submissions admitted before the host was attached.
   return state;
 }
 core::Result<void> HostLoop::disconnect(std::shared_ptr<State> state) {
+  return disconnect(std::move(state),false);
+}
+core::Result<void> HostLoop::disconnect(std::shared_ptr<State> state, bool retiring) {
   if (!state) return {};
   { std::lock_guard lock(state->mutex); if (!state->statistics.connected) return {}; }
-  if (state->owner!=std::this_thread::get_id())
+  if (!retiring && state->owner!=std::this_thread::get_id())
     return core::fail(core::ErrorCode::wrong_executor,"HostLoop close requires its host thread");
-  if (LoopInvocation::contains(state.get()))
+  const bool inside_wake=LoopInvocation::contains(state.get());
+  if (!retiring && inside_wake)
     return core::fail(core::ErrorCode::busy,"HostLoop cannot detach inside its wake callback");
   const auto events=state->loop.lock();
   if (events) {
     std::lock_guard lock(events->mutex);
-    if (events->dispatching.test()) return core::fail(core::ErrorCode::busy,"HostLoop cannot detach during dispatch");
-    state->closing.store(true);
+    if (!retiring && events->dispatching.test()) return core::fail(core::ErrorCode::busy,"HostLoop cannot detach during dispatch");
+    if (state->closing.exchange(true)) return {};
     events->notify(true);
-  } else state->closing.store(true);
-  Task retired;
+  } else if (state->closing.exchange(true)) return {};
+  std::shared_ptr<Task> retired;
   {
     std::unique_lock lock(state->mutex);
-    state->idle.wait(lock,[&]{return state->active==0;});
+    if (!inside_wake) state->idle.wait(lock,[&]{return state->active==0;});
     retired.swap(state->wake);
     state->statistics.connected=false;
   }
   const auto joined=state->waiter.join();
   { std::lock_guard lock(state->mutex); state->io_waiter_active=false; }
-  if (state->registered) { state->registered=false; --external_hosts; }
+  if (state->registration) { --*state->registration; state->registration.reset(); }
   if (events) {
     std::lock_guard lock(events->mutex);
     if (events->host==state) events->host.reset();
@@ -783,30 +856,39 @@ core::Result<void> HostLoop::disconnect(std::shared_ptr<State> state) {
   return {};
 }
 HostLoop::~HostLoop() {
-  const auto closed=close();
-  if (!closed && (closed.error().code==core::ErrorCode::busy || closed.error().code==core::ErrorCode::wrong_executor))
-    std::terminate();
+  (void)disconnect(state_,true);
 }
 core::Result<void> HostLoop::close() { return disconnect(state_); }
 HostLoopStats HostLoop::stats() const { std::lock_guard lock(state_->mutex); return state_->statistics; }
 bool HostLoop::io_waiter_active() const { std::lock_guard lock(state_->mutex); return state_->io_waiter_active; }
-bool HostLoop::is_current_thread() noexcept { return external_hosts!=0; }
+bool HostLoop::is_current_thread() noexcept { return external_hosts && external_hosts->load()!=0; }
 
 EventLoop::EventLoop(std::size_t capacity)
-    : impl_(std::make_shared<Impl>(capacity)) {}
+    : EventLoop(capacity,CallbackFailurePolicy::isolate) {}
+EventLoop::EventLoop(std::size_t capacity,CallbackFailurePolicy policy)
+    : impl_(std::make_shared<Impl>(capacity,policy)) {}
+CallbackFailurePolicy EventLoop::failure_policy() const noexcept { return impl_->failure_policy; }
+std::uint64_t EventLoop::failure_count() const {
+  std::lock_guard lock(impl_->mutex);
+  return impl_->failures;
+}
+std::exception_ptr EventLoop::take_failure() {
+  std::lock_guard lock(impl_->mutex);
+  return std::exchange(impl_->first_failure,{});
+}
 constinit const TaskToken::Ops EventLoop::token_ops_{
     &EventLoop::cancel_impl, &EventLoop::pending_impl, &EventLoop::wait_impl};
 EventLoop::~EventLoop() {
   request_stop();
-  if (impl_->host) {
-    const auto detached=HostLoop::disconnect(impl_->host);
-    if (!detached && (detached.error().code==core::ErrorCode::busy || detached.error().code==core::ErrorCode::wrong_executor)) std::terminate();
-  }
+  std::shared_ptr<HostLoop::State> host;
+  { std::lock_guard lock(impl_->mutex); host=impl_->host; }
+  (void)HostLoop::disconnect(std::move(host),true);
 }
 
-Submission EventLoop::submit(const std::shared_ptr<Impl>& impl_,Clock::time_point deadline,
+Submission EventLoop::submit(const std::shared_ptr<Impl>& owner,Clock::time_point deadline,
                              Clock::duration interval, Task task,
                              Priority priority, bool signaled_task) {
+  const auto impl_=owner;
   std::unique_lock lock(impl_->mutex);
   auto reject = [&](SubmitError error) {
     ++impl_->statistics.rejected;
@@ -819,11 +901,17 @@ Submission EventLoop::submit(const std::shared_ptr<Impl>& impl_,Clock::time_poin
     return reject(SubmitError::invalid);
   if (impl_->state_locked() == LoopState::stopped)
     return reject(SubmitError::stopped);
-  if (!impl_->ensure_free())
-    return reject(SubmitError::full);
+  // Reserve before moving any user capture or claiming a slot. A failed
+  // allocation may leave spare capacity but no phantom pending work.
   const auto priority_index=static_cast<std::size_t>(priority);
-  impl_->ready[priority_index].reserve_slots(impl_->slots.size());
-  impl_->ready[priority_index].reserve_entries(impl_->normal_pending[priority_index]+1);
+  try {
+    if (!impl_->ensure_free())
+      return reject(SubmitError::full);
+    impl_->ready[priority_index].reserve_slots(impl_->slots.size());
+    impl_->ready[priority_index].reserve_entries(impl_->normal_pending[priority_index]+1);
+  } catch (...) {
+    return reject(SubmitError::unavailable);
+  }
   const auto index = impl_->free.back();
   impl_->free.pop_back();
   auto &slot = impl_->slots[index];
@@ -868,7 +956,8 @@ Submission EventLoop::every(Clock::duration interval, Task task,
                             Priority priority) {
   return submit_every(impl_,interval,std::move(task),priority);
 }
-Submission EventLoop::submit_every(const std::shared_ptr<Impl>& impl_,Clock::duration interval,Task task,Priority priority) {
+Submission EventLoop::submit_every(const std::shared_ptr<Impl>& owner,Clock::duration interval,Task task,Priority priority) {
+  const auto impl_=owner;
   if (interval <= Clock::duration::zero()) {
     std::lock_guard lock(impl_->mutex);
     ++impl_->statistics.rejected;
@@ -884,7 +973,8 @@ Submission EventLoop::realtime(RealtimeSchedule schedule, SliceTask task) {
 Submission EventLoop::on_signal(Task task,Priority priority) {
   return submit(impl_,Clock::time_point::max(),{},std::move(task),priority,true);
 }
-Submission EventLoop::submit_realtime(const std::shared_ptr<Impl>& impl_,RealtimeSchedule schedule,SliceTask task) {
+Submission EventLoop::submit_realtime(const std::shared_ptr<Impl>& owner,RealtimeSchedule schedule,SliceTask task) {
+  const auto impl_=owner;
   std::unique_lock lock(impl_->mutex);
   auto reject = [&](SubmitError error) {
     ++impl_->statistics.rejected;
@@ -900,29 +990,34 @@ Submission EventLoop::submit_realtime(const std::shared_ptr<Impl>& impl_,Realtim
     return reject(SubmitError::invalid);
   if (impl_->state_locked() == LoopState::stopped)
     return reject(SubmitError::stopped);
-  if (!impl_->ensure_free())
-    return reject(SubmitError::full);
-  const auto utilization = impl_->utilization() +
-                           static_cast<long double>(schedule.runtime.count()) /
-                               schedule.period.count();
-  if (utilization > 1.0L)
-    return reject(SubmitError::overloaded);
-  impl_->realtime_timed.reserve_slots(impl_->slots.size());
-  impl_->realtime_ready.reserve_slots(impl_->slots.size());
-  impl_->realtime_timed.reserve_entries(impl_->realtime_active.size()+1);
-  impl_->realtime_ready.reserve_entries(impl_->realtime_active.size()+1);
-  if (impl_->realtime_active.size()==impl_->realtime_active.capacity()) {
-    const auto count=impl_->realtime_active.size();
-    const auto extra=std::min(impl_->slots.size()-count,std::max(std::size_t{1},count));
-    impl_->realtime_active.reserve(count+extra);
-  }
+  long double utilization;
   std::unique_ptr<Impl::RealtimeOperation> operation;
-  if (impl_->realtime_free.empty()) {
-    impl_->reserve_pool(impl_->realtime_free,impl_->realtime_active.size()+1);
-    operation=std::make_unique<Impl::RealtimeOperation>();
-  } else {
-    operation=std::move(impl_->realtime_free.back());
-    impl_->realtime_free.pop_back();
+  try {
+    if (!impl_->ensure_free())
+      return reject(SubmitError::full);
+    utilization = impl_->utilization() +
+                             static_cast<long double>(schedule.runtime.count()) /
+                                 schedule.period.count();
+    if (utilization > 1.0L)
+      return reject(SubmitError::overloaded);
+    impl_->realtime_timed.reserve_slots(impl_->slots.size());
+    impl_->realtime_ready.reserve_slots(impl_->slots.size());
+    impl_->realtime_timed.reserve_entries(impl_->realtime_active.size()+1);
+    impl_->realtime_ready.reserve_entries(impl_->realtime_active.size()+1);
+    if (impl_->realtime_active.size()==impl_->realtime_active.capacity()) {
+      const auto count=impl_->realtime_active.size();
+      const auto extra=std::min(impl_->slots.size()-count,std::max(std::size_t{1},count));
+      impl_->realtime_active.reserve(count+extra);
+    }
+    if (impl_->realtime_free.empty()) {
+      impl_->reserve_pool(impl_->realtime_free,impl_->realtime_active.size()+1);
+      operation=std::make_unique<Impl::RealtimeOperation>();
+    } else {
+      operation=std::move(impl_->realtime_free.back());
+      impl_->realtime_free.pop_back();
+    }
+  } catch (...) {
+    return reject(SubmitError::unavailable);
   }
   const auto index = impl_->free.back();
   impl_->free.pop_back();
@@ -953,34 +1048,41 @@ Submission EventLoop::submit_realtime(const std::shared_ptr<Impl>& impl_,Realtim
 }
 
 Submission
-EventLoop::submit_io(const std::shared_ptr<Impl>& impl_,io::Channel channel, io::Interest interest, IOReady ready,
+EventLoop::submit_io(const std::shared_ptr<Impl>& owner,io::Channel channel, io::Interest interest, IOReady ready,
                      IOCompletion completion,
                      std::variant<std::monostate, io::Read, io::Write> request,
                      IOWatchOptions options) {
+  const auto impl_=owner;
   // Register before taking the loop lock: an already-cancelled token invokes
   // its callback synchronously. The callback can then safely notify the host.
   std::unique_ptr<std::stop_callback<std::function<void()>>> cancellation;
-  if (options.stop.native_token().stop_possible()) {
-    const std::weak_ptr<Impl> weak=impl_;
-    cancellation=std::make_unique<std::stop_callback<std::function<void()>>>(
-        options.stop.native_token(),[weak] {
-          if (const auto state=weak.lock()) {
-            std::shared_ptr<HostLoop::State> host;
-            std::uint64_t epoch;
-            {
-              std::lock_guard guard(state->mutex);
-              host=state->host;
-              state->notify(true);
-              ++state->io_probe_revision;
-              state->reactor.wake_persistent();
-              epoch=state->reactor.prepared_epoch();
+  try {
+    if (options.stop.native_token().stop_possible()) {
+      const std::weak_ptr<Impl> weak=impl_;
+      cancellation=std::make_unique<std::stop_callback<std::function<void()>>>(
+          options.stop.native_token(),[weak] {
+            if (const auto state=weak.lock()) {
+              std::shared_ptr<HostLoop::State> host;
+              std::uint64_t epoch;
+              {
+                std::lock_guard guard(state->mutex);
+                host=state->host;
+                state->notify(true);
+                ++state->io_probe_revision;
+                state->reactor.wake_persistent();
+                epoch=state->reactor.prepared_epoch();
+              }
+              if (host) {
+                state->reactor.synchronize(epoch);
+                host->signal();
+              }
             }
-            if (host) {
-              state->reactor.synchronize(epoch);
-              host->signal();
-            }
-          }
-        });
+          });
+    }
+  } catch (...) {
+    std::lock_guard lock(impl_->mutex);
+    ++impl_->statistics.rejected;
+    return {{},SubmitError::unavailable};
   }
   std::unique_lock lock(impl_->mutex);
   auto reject = [&](SubmitError error) {
@@ -1007,26 +1109,37 @@ EventLoop::submit_io(const std::shared_ptr<Impl>& impl_,io::Channel channel, io:
     return reject(SubmitError::invalid);
   if (impl_->state_locked() == LoopState::stopped)
     return reject(SubmitError::stopped);
-  if (!impl_->ensure_free())
-    return reject(SubmitError::full);
-  if (impl_->host && impl_->host->monitor_io) impl_->host->start_monitor(*impl_);
+  // Native monitor startup, allocation and retry indexing all precede
+  // commitment. Rejection never invokes the completion or takes a slot.
   const auto priority_index=static_cast<std::size_t>(options.priority);
-  impl_->ready[priority_index].reserve_slots(impl_->slots.size());
-  impl_->ready[priority_index].reserve_entries(impl_->normal_pending[priority_index]+1);
-  impl_->reserve_pool(impl_->io_active,impl_->io_active.size()+1);
-  impl_->io_timed.reserve_slots(impl_->slots.size());
-  impl_->io_timed.reserve_entries(impl_->io_active.size()+1);
   std::unique_ptr<Impl::IOOperation> payload;
-  if (impl_->io_free.empty()) {
-    impl_->reserve_pool(impl_->io_free,impl_->io_active.size()+1);
-    payload=std::make_unique<Impl::IOOperation>();
-  } else {
-    payload=std::move(impl_->io_free.back());
-    impl_->io_free.pop_back();
+  std::size_t index;
+  try {
+    if (!impl_->ensure_free())
+      return reject(SubmitError::full);
+    if (impl_->host && impl_->host->monitor_io && !impl_->host->start_monitor(*impl_))
+      return reject(SubmitError::unavailable);
+    impl_->ready[priority_index].reserve_slots(impl_->slots.size());
+    impl_->ready[priority_index].reserve_entries(impl_->normal_pending[priority_index]+1);
+    impl_->reserve_pool(impl_->io_active,impl_->io_active.size()+1);
+    // The reactor consumes the wait list under this same lock. Reserve it
+    // here so that building a wait set never allocates in the driver loop.
+    impl_->reserve_pool(impl_->io_waits,impl_->io_active.size()+1);
+    impl_->io_timed.reserve_slots(impl_->slots.size());
+    impl_->io_timed.reserve_entries(impl_->io_active.size()+1);
+    if (impl_->io_free.empty()) {
+      impl_->reserve_pool(impl_->io_free,impl_->io_active.size()+1);
+      payload=std::make_unique<Impl::IOOperation>();
+    } else {
+      payload=std::move(impl_->io_free.back());
+      impl_->io_free.pop_back();
+    }
+    index = impl_->free.back();
+    if (options.polling_interval && io::detail::needs_explicit_polling(channel.capabilities()))
+      impl_->io_retries.emplace(index,Clock::time_point::min());
+  } catch (...) {
+    return reject(SubmitError::unavailable);
   }
-  const auto index = impl_->free.back();
-  if (options.polling_interval && io::detail::needs_explicit_polling(channel.capabilities()))
-    impl_->io_retries.emplace(index,Clock::time_point::min());
   impl_->free.pop_back();
   auto &slot = impl_->slots[index];
   slot.io=std::move(payload);
@@ -1090,7 +1203,8 @@ Submission EventLoop::write(io::Channel channel, io::Write request,
 }
 
 bool EventLoop::cancel(TaskToken token) {
-  return cancel_impl(impl_.get(), token);
+  const auto state=impl_;
+  return cancel_impl(state.get(), token);
 }
 Submission EventLoop::Sender::post(Task task,Priority priority) const {
   const auto state=state_.lock();
@@ -1137,6 +1251,15 @@ Submission EventLoop::Sender::write(io::Channel channel,io::Write request,IOComp
   const auto state=state_.lock();
   IOWatchOptions options{transfer_timeout(request.timeout),request.stop,priority,request.polling_interval};
   return state ? EventLoop::submit_io(state,std::move(channel),io::Interest::writable,{},std::move(completion),std::move(request),std::move(options)) : Submission{{},SubmitError::stopped};
+}
+bool EventLoop::Sender::report_failure(std::exception_ptr failure) const noexcept {
+  if (!failure) return false;
+  auto state=state_.lock();
+  if (!state) return false;
+  std::lock_guard lock(state->mutex);
+  ++state->failures;
+  if (!state->first_failure) std::swap(state->first_failure,failure);
+  return true;
 }
 bool EventLoop::Sender::cancel(TaskToken token) const {
   const auto state=state_.lock(); return state && EventLoop::cancel_impl(state.get(),token);
@@ -1243,7 +1366,12 @@ bool EventLoop::cancel_impl(void *owner, const TaskToken &token) {
   return true;
 }
 
+// Keep the entry point used by previously compiled consumers.
 std::size_t EventLoop::dispatch(PumpBudget budget) {
+  const auto state=impl_;
+  return dispatch(state,budget);
+}
+std::size_t EventLoop::dispatch(const std::shared_ptr<Impl>& impl_, PumpBudget budget) {
   if (budget.max_callbacks==0 || budget.max_time==Clock::duration::zero()) return 0;
   std::size_t executed = 0, attempts = 0;
   bool manually_checked_io=false;
@@ -1462,15 +1590,25 @@ std::size_t EventLoop::dispatch(PumpBudget budget) {
     // Publish completion under the same lock as slot release and reselection.
     ++impl_->statistics.executed;
     ++executed;
-    if (failure)
-      std::rethrow_exception(failure);
+    if (failure) {
+      ++impl_->failures;
+      if (impl_->failure_policy==CallbackFailurePolicy::propagate) {
+        lock.unlock();
+        std::rethrow_exception(failure);
+      }
+      if (!impl_->first_failure) std::swap(impl_->first_failure,failure);
+      // Exception objects may own user captures and reenter admission.
+      if (failure) { lock.unlock(); failure=nullptr; lock.lock(); }
+      next_sample.reset();
+    }
   }
   return executed;
 }
 
 std::size_t EventLoop::poll(PumpBudget budget) {
   validate_budget(budget);
-  Impl::DispatchGuard guard(*impl_);
+  const auto state=impl_;
+  Impl::DispatchGuard guard(*state);
   std::shared_ptr<HostLoop::State> host;
   std::uint64_t io_revision;
   { std::lock_guard lock(impl_->mutex); host=impl_->host; io_revision=impl_->io_revision; }
@@ -1479,11 +1617,12 @@ std::size_t EventLoop::poll(PumpBudget budget) {
     Impl& state;
     std::uint64_t io_revision;
     ~Changed() { std::lock_guard lock(state.mutex); if (state.io_revision!=io_revision) state.notify(true); }
-  } changed{*impl_,io_revision};
-  return dispatch(budget);
+  } changed{*state,io_revision};
+  return dispatch(state,budget);
 }
 
-void EventLoop::run(PumpBudget budget) {
+void EventLoop::run(PumpBudget budget) { run_impl(impl_,budget); }
+void EventLoop::run_impl(std::shared_ptr<Impl> impl_, PumpBudget budget) {
   {
     std::lock_guard lock(impl_->mutex);
     if (impl_->host) throw std::logic_error("Hosted EventLoop is driven by its external host; blocking run is unavailable");
@@ -1503,7 +1642,7 @@ void EventLoop::run(PumpBudget budget) {
     throw std::invalid_argument("Blocking run requires a positive pump budget");
   Impl::DispatchGuard guard(*impl_);
   for (;;) {
-    dispatch(budget);
+    dispatch(impl_,budget);
     std::unique_lock lock(impl_->mutex);
     if (impl_->state_locked() == LoopState::stopped)
       return;
@@ -1523,16 +1662,24 @@ void EventLoop::run(PumpBudget budget) {
       }
     }
     if (!impl_->io_waits.empty()) {
+      const auto through=impl_->sequence;
       auto timeout = std::chrono::milliseconds::max();
       if (next)
         timeout = std::min(
             timeout,
             std::chrono::ceil<std::chrono::milliseconds>(*next - Clock::now()));
-      impl_->reactor.prepare(impl_->io_waits, timeout);
-      ++impl_->statistics.io_waits;
-      impl_->io_waits.clear(); // only prepared native leases retain channels
-      lock.unlock();
-      impl_->reactor.wait();
+      try {
+        impl_->reactor.prepare(impl_->io_waits, timeout);
+        ++impl_->statistics.io_waits;
+        impl_->io_waits.clear();
+        lock.unlock();
+        impl_->reactor.wait();
+      } catch (...) {
+        if (impl_->failure_policy==CallbackFailurePolicy::propagate) throw;
+        if (!lock.owns_lock()) lock.lock();
+        impl_->fail_waits(std::current_exception(),through);
+        lock.unlock();
+      }
     } else if (next)
       impl_->changed.wait_until(lock, *next);
     else
@@ -1557,16 +1704,34 @@ void EventLoop::resume() {
   impl_->notify(true);
   auto host=impl_->host; lock.unlock(); if (host) host->signal();
 }
-void EventLoop::request_stop() {
+void EventLoop::request_stop() { stop_impl(impl_); }
+void EventLoop::stop_impl(std::shared_ptr<Impl> impl_) {
   auto& impl=*impl_;
   std::shared_ptr<HostLoop::State> host;
   std::vector<Impl::RetiredTask> queued;
   bool has_io=false, wait_for_probe=false;
   std::uint64_t epoch=0;
   {
-    std::lock_guard lock(impl.mutex);
+    std::unique_lock lock(impl.mutex);
     if (impl.state_locked()==LoopState::stopped) return;
-    queued.reserve(impl.statistics.pending);
+    try { queued.reserve(impl.statistics.pending); }
+    catch (...) {
+      // Destructors must also be able to stop a loop under memory pressure.
+      // Close admission before dropping the lock to release each capture.
+      impl.set_state_locked(LoopState::stopped);
+      impl.notify(true);
+      host=impl.host;
+      for (std::size_t index=0;index<impl.slots.size();++index) {
+        if (impl.slots[index].phase()!=Impl::Status::queued) continue;
+        TaskToken token(impl.owner,impl.slots[index].generation,index,impl_,token_ops_);
+        lock.unlock();
+        (void)cancel_impl(&impl,token);
+        lock.lock();
+      }
+      lock.unlock();
+      if (host) host->signal();
+      return;
+    }
     // Exclude new admissions and claim every queued slot in one pass.
     impl.set_state_locked(LoopState::stopped);
     for (std::size_t index=0;index<impl.slots.size();++index) {

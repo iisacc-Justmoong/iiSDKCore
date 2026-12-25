@@ -157,7 +157,7 @@ void full_wasm_capacity() {
 #endif
 
 void fairness_and_failures() {
-    EventLoop loop;
+    EventLoop loop(1024,CallbackFailurePolicy::propagate);
     int background = 0;
     for (int i = 0; i < 30; ++i) (void)loop.post([] {}, Priority::high);
     (void)loop.post([&] { ++background; }, Priority::background);

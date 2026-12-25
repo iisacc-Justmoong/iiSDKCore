@@ -9,9 +9,9 @@ using namespace ii::runtime;
 using namespace std::chrono_literals;
 
 struct BrowserContracts final {
-    EventLoop successful{8}, failed{8}, cancelled{8};
+    EventLoop successful{8}, failed{8,CallbackFailurePolicy::propagate}, cancelled{8};
     BrowserLoop success_driver{successful, {1, 1s}}, failure_driver{failed};
-    EventLoop frame_events{8}, bad_frame_events{8};
+    EventLoop frame_events{8}, bad_frame_events{8,CallbackFailurePolicy::propagate};
     FrameLoop frames{frame_events}, bad_frames{bad_frame_events};
     BrowserLoop frame_driver{frames}, bad_frame_driver{bad_frames};
     int ui_frames = 0, simulation_frames = 0;

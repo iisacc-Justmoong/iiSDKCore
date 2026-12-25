@@ -112,7 +112,8 @@ public:
 private:
     struct Impl;
     std::optional<std::reference_wrapper<SerialQueue>> executor_;
-    std::unique_ptr<Impl> impl_;
+    struct Owner;
+    std::unique_ptr<Owner> owner_;
     QueryPort<PropertyQuery, PropertyResult> queries_;
 };
 

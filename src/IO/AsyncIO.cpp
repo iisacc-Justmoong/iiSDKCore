@@ -39,8 +39,9 @@ AsyncIO::AsyncIO(runtime::Runtime& runtime, Channel channel)
         return execute(channel, query);
     }) {}
 AsyncIO::~AsyncIO() {
-    const auto result=close();
-    if (!result) std::terminate();
+    // A completion may own the last channel wrapper. The executing job pins
+    // the query state and serial lane; cancel all later requests.
+    if (!close()) { queue_.request_close(); queries_.request_close(); }
 }
 runtime::ThreadResult AsyncIO::close() {
     auto result=queue_.close();

@@ -60,6 +60,10 @@ public:
     [[nodiscard]] std::unique_ptr<Session> create_session();
 
 private:
+    friend class Application;
+    // The application needs a shutdown barrier, independent of any earlier
+    // job's result. Thread and session cleanup failures still fail this barrier.
+    [[nodiscard]] ThreadResult join_workers();
     friend class SerialQueue;
     friend class Session;
     friend class ComputeRouter;

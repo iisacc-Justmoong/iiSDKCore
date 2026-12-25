@@ -33,7 +33,7 @@ struct ObjectOwnerState {
             }
             // All access to entries runs inside the already-closed owner scope.
             const auto result=entry->scope.close();
-            if (!result) std::terminate();
+            if (!result) entry->scope.request_close();
             {
                 std::lock_guard lock(mutex);
                 entries.pop_back();
@@ -106,7 +106,7 @@ bool object_expired(const std::weak_ptr<ObjectOwnerState>& owner_weak,
 ObjectOwner::ObjectOwner() : state_(std::make_shared<detail::ObjectOwnerState>()) {}
 ObjectOwner::~ObjectOwner() {
     const auto result=close();
-    if (!result && result.error().code!=ThreadErrorCode::work_failed) std::terminate();
+    if (!result) request_close();
 }
 void ObjectOwner::request_close() const { state_->scope.request_close(); }
 ThreadResult ObjectOwner::close() const { return state_->scope.close(); }

@@ -22,6 +22,8 @@ struct Application::Impl final {
     std::vector<Registration> attachments;
     ApplicationDriver driver;
     std::atomic<ApplicationState> phase{ApplicationState::ready};
+    std::atomic_bool released{false};
+    ~Impl() { retire(); }
     std::optional<core::Error> failure;
     std::size_t attempted_before_driver = 0, attempted_driver_ready = 0;
     int exit_code = 0;
@@ -61,7 +63,7 @@ struct Application::Impl final {
                 remember({core::ErrorCode::failed,"Application attachment activation failed",std::current_exception()});
                 return std::unexpected(*failure);
             }
-            if (!before_driver && pending_driver_stop) return {};
+            if (released.load() || (!before_driver && pending_driver_stop)) return {};
         }
         return {};
     }
@@ -73,6 +75,14 @@ struct Application::Impl final {
             catch (...) { remember({core::ErrorCode::failed,"Application attachment deactivation failed",std::current_exception()}); }
         }
     }
+    core::Result<void> driver_stopped() {
+        if (auto r=on_owner(); !r) return r;
+        if (!driver_entered) return core::fail(core::ErrorCode::busy,"Application driver has not entered");
+        if (retired) return {};
+        if (activating) { pending_driver_stop=true; return {}; }
+        retire();
+        return {};
+    }
     void retire() noexcept {
         if (retired) return;
         retired=true;
@@ -82,34 +92,44 @@ struct Application::Impl final {
         work.request_close();
         workers.request_stop(ShutdownMode::cancel_pending);
         if (auto r=work.close(); !r) remember({core::ErrorCode::failed,"Application work scope could not close",r.error().cause});
-        if (auto r=workers.join(); !r) remember({core::ErrorCode::failed,"Application workers could not join",r.error().cause});
-        if (workers.stats().failed) remember({core::ErrorCode::failed,"Application worker callback failed"});
+        // A job's exception belongs to Runtime::wait_idle()/join() and stats.
+        // Only failure of the barrier or its cleanup affects the driver's exit.
+        if (auto r=workers.join_workers(); !r) remember({core::ErrorCode::failed,"Application workers could not join",r.error().cause});
         if (frames) frames->close();
         deactivate(false,attempted_driver_ready);
         deactivate(true,attempted_before_driver);
         phase=ApplicationState::stopped;
     }
 };
+// The driver owns its execution pin. Destruction from a callback signals
+// the host but never attempts to join a worker or retire a live attachment.
+struct Application::Owner final { std::shared_ptr<Impl> state; };
 Application::Application(std::vector<std::string> args,ApplicationOptions options)
-    : impl_(std::make_unique<Impl>(std::move(args),options)) {}
+    : owner_(std::make_unique<Owner>(std::make_shared<Impl>(std::move(args),options))) {}
 Application::~Application() {
-    if (!impl_->on_owner() || (state()!=ApplicationState::ready && state()!=ApplicationState::stopped)) std::terminate();
-    impl_->retire();
+    auto state=owner_->state;
+    state->released=true;
+    if (state->phase.load()!=ApplicationState::stopped) {
+        state->events.request_stop();
+        state->work.request_close();
+        state->workers.request_stop(ShutdownMode::cancel_pending);
+    }
 }
 core::Result<void> Application::set_driver(ApplicationDriver driver) {
-    if (auto r=impl_->configurable(); !r) return r;
+    if (auto r=owner_->state->configurable(); !r) return r;
     if (!driver.run || !driver.request_close) return core::fail(core::ErrorCode::invalid_argument,"Application driver requires run and request_close");
-    if (impl_->driver.run) return core::fail(core::ErrorCode::already_exists,"Application already has a driver");
-    impl_->driver=std::move(driver); return {};
+    if (owner_->state->driver.run) return core::fail(core::ErrorCode::already_exists,"Application already has a driver");
+    owner_->state->driver=std::move(driver); return {};
 }
 core::Result<void> Application::attach(ApplicationAttachment value) {
-    return impl_->append(std::move(value),false);
+    return owner_->state->append(std::move(value),false);
 }
 core::Result<void> Application::attach_before_driver(ApplicationAttachment value) {
-    return impl_->append(std::move(value),true);
+    return owner_->state->append(std::move(value),true);
 }
 core::Result<void> Application::configure_atomically(
         std::function<core::Result<void>(Application&)> configure) {
+    const auto impl_=owner_->state;
     if (auto r=impl_->configurable(); !r) return r;
     if (impl_->configuring) return core::fail(core::ErrorCode::busy,"Application configuration is already in progress");
     if (!configure) return core::fail(core::ErrorCode::invalid_argument,"Application configuration callback is empty");
@@ -137,14 +157,18 @@ core::Result<void> Application::configure_atomically(
     }
 }
 core::Result<int> Application::exec() {
+    const auto impl_=owner_->state;
     if (auto r=impl_->configurable(); !r) return std::unexpected(r.error());
     if (impl_->configuring) return core::fail(core::ErrorCode::busy,"Application configuration is in progress");
     if (!impl_->driver.run) return core::fail(core::ErrorCode::invalid_argument,"Application has no native driver");
     impl_->phase=ApplicationState::starting;
     try {
-        if (auto early=impl_->activate(*this,true); early) {
+        if (auto early=impl_->activate(*this,true); early && !impl_->released.load()) {
             impl_->driver_entered=true;
-            auto result=impl_->driver.run([&]() -> core::Result<void> {
+            auto result=impl_->driver.run([weak=std::weak_ptr(impl_),app=this]() -> core::Result<void> {
+                auto impl_=weak.lock();
+                if (!impl_ || impl_->released.load())
+                    return core::fail(core::ErrorCode::closed,"Application owner was released");
                 if (auto r=impl_->on_owner(); !r) return r;
                 if (impl_->retired || impl_->pending_driver_stop) {
                     core::Error stopped{core::ErrorCode::closed,"Application driver has already stopped"};
@@ -164,7 +188,7 @@ core::Result<int> Application::exec() {
                         if (state.pending_driver_stop) { state.pending_driver_stop=false; state.retire(); }
                     }
                 } guard{*impl_};
-                return impl_->activate(*this,false);
+                return impl_->activate(*app,false);
             });
             if (!result) impl_->remember(std::move(result.error()));
             if (!impl_->started) impl_->remember({core::ErrorCode::failed,"Application driver returned without starting"});
@@ -175,6 +199,7 @@ core::Result<int> Application::exec() {
     return impl_->exit_code;
 }
 core::Result<void> Application::quit(int code) {
+    const auto impl_=owner_->state;
     if (auto r=impl_->on_owner(); !r) return r;
     if (state()!=ApplicationState::running) return core::fail(core::ErrorCode::closed,"Application is not running");
     impl_->exit_code=code;
@@ -182,27 +207,32 @@ core::Result<void> Application::quit(int code) {
     catch (...) { return core::fail(core::ErrorCode::failed,"Application close request failed",std::current_exception()); }
 }
 core::Result<void> Application::driver_stopped() {
-    if (auto r=impl_->on_owner(); !r) return r;
-    if (!impl_->driver_entered) return core::fail(core::ErrorCode::busy,"Application driver has not entered");
-    if (impl_->retired) return {};
-    if (impl_->activating) { impl_->pending_driver_stop=true; return {}; }
-    impl_->retire();
-    return {};
+    auto state=owner_->state;
+    return state->driver_stopped();
 }
-Submission Application::post(Task task,Priority priority) { return impl_->work.post(impl_->workers,std::move(task),priority); }
-EventLoop& Application::event_loop() noexcept { return impl_->events; }
+std::function<core::Result<void>()> Application::driver_completion() const {
+    return [weak=std::weak_ptr(owner_->state)]() -> core::Result<void> {
+        if (auto state=weak.lock()) return state->driver_stopped();
+        return {};
+    };
+}
+Submission Application::post(Task task,Priority priority) {
+    auto state=owner_->state;
+    return state->work.sender().post(state->workers,std::move(task),priority);
+}
+EventLoop& Application::event_loop() noexcept { return owner_->state->events; }
 FrameLoop& Application::frame_loop() {
-    if (!impl_->on_owner()) throw std::logic_error("Application frame loop requires its owning thread");
-    if (!impl_->frames) {
-        auto frames=std::make_unique<FrameLoop>(impl_->events,impl_->frame_options);
-        if (impl_->retired) frames->close();
-        impl_->frames=std::move(frames);
+    if (!owner_->state->on_owner()) throw std::logic_error("Application frame loop requires its owning thread");
+    if (!owner_->state->frames) {
+        auto frames=std::make_unique<FrameLoop>(owner_->state->events,owner_->state->frame_options);
+        if (owner_->state->retired) frames->close();
+        owner_->state->frames=std::move(frames);
     }
-    return *impl_->frames;
+    return *owner_->state->frames;
 }
-bool Application::has_frame_loop() const noexcept { return bool(impl_->frames); }
-Runtime& Application::workers() noexcept { return impl_->workers; }
-std::stop_token Application::stop_token() const noexcept { return impl_->stop.get_token(); }
-std::span<const std::string> Application::arguments() const noexcept { return impl_->arguments; }
-ApplicationState Application::state() const noexcept { return impl_->phase.load(); }
+bool Application::has_frame_loop() const noexcept { return bool(owner_->state->frames); }
+Runtime& Application::workers() noexcept { return owner_->state->workers; }
+std::stop_token Application::stop_token() const noexcept { return owner_->state->stop.get_token(); }
+std::span<const std::string> Application::arguments() const noexcept { return owner_->state->arguments; }
+ApplicationState Application::state() const noexcept { return owner_->state->phase.load(); }
 }

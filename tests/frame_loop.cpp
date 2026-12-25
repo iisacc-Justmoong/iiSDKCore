@@ -239,7 +239,7 @@ void incremental_plan() {
 }
 
 void mutation_and_failure_cleanup() {
-  EventLoop events;
+  EventLoop events(1024,CallbackFailurePolicy::propagate);
   FrameLoop frames(events, {.capacity = 3, .fixed_step = 10ms});
   int old_calls = 0, added_calls = 0;
   TickToken victim, replacement;
@@ -367,7 +367,7 @@ void event_integration_and_native_driver() {
       {.phase = FramePhase::end}));
   frames.run();
   check(count == 3 && events.stats().pending == 0, "native driver stops and retires its timer");
-  EventLoop failed_events;
+  EventLoop failed_events(1024,CallbackFailurePolicy::propagate);
   FrameLoop failed(failed_events, {.frame_interval = 1ms});
   take(failed.add([](const auto &) { throw std::runtime_error("native tick failure"); }));
   bool caught = false;

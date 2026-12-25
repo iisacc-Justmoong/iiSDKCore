@@ -40,5 +40,6 @@ private:
     std::shared_ptr<State> state_;
     static std::shared_ptr<State> connect(EventLoop&, Task, HostLoopOptions);
     static core::Result<void> disconnect(std::shared_ptr<State>);
+    static core::Result<void> disconnect(std::shared_ptr<State>, bool retiring);
 };
 } // namespace ii::runtime

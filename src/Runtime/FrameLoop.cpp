@@ -53,6 +53,7 @@ struct FrameLoop::Impl final {
   std::uint64_t fixed_tick = 0;
   bool paused = false, inside_frame = false, driving = false, dirty = true, schedule_dirty = true;
   bool closing = false;
+  TaskToken driver;
   std::size_t retiring_depth = 0;
   double time_scale = 1;
 
@@ -155,7 +156,11 @@ struct FrameLoop::Impl final {
       }
       if (failure) {
         ++statistics.failed_ticks;
-        std::rethrow_exception(failure);
+        // The failed tick is already retired. Keep rendering unrelated
+        // phases and future frames unless this is an explicit strict driver.
+        if (events.failure_policy()==CallbackFailurePolicy::propagate)
+          std::rethrow_exception(failure);
+        (void)events.sender().report_failure(std::move(failure));
       }
     }
   }
@@ -180,22 +185,38 @@ struct FrameLoop::Impl final {
   }
 };
 
+// Preserve the public one-pointer layout. A callback may consume the last
+// handle, so only execution state is shared, never the public object.
+struct FrameLoop::Owner final {
+    std::shared_ptr<Impl> state;
+};
+
 FrameLoop::FrameLoop(EventLoop &events, FrameLoopOptions options)
-    : impl_(std::make_unique<Impl>(events, options)) {}
+    : owner_(std::make_unique<Owner>(std::make_shared<Impl>(events, options))) {}
 FrameLoop::~FrameLoop() {
-  close();
+  // No borrowed host API may run on the wrong thread. The timer retains
+  // only a weak reference; a release outside the pump can still cancel it.
+  if (owner_->state->owner==std::this_thread::get_id()) close();
+  else (void)owner_->state->driver.cancel();
 }
 void FrameLoop::close() {
+  const auto impl_=owner_->state;
   impl_->check_owner();
-  if(impl_->closing) return;
+  if (impl_->closing) return;
   impl_->closing = true;
-  for (auto &entry : impl_->entries)
-    if (impl_->valid(entry.id)) {
-      (void)remove(TickToken(entry.id));
-    }
+  (void)impl_->driver.cancel();
+  for (auto &entry : impl_->entries) {
+    if (!impl_->valid(entry.id)) continue;
+    entry.retiring=true;
+    if (entry.executing) continue;
+    Tick tick;
+    tick.swap(entry.tick);
+    impl_->retire(entry.id,tick);
+  }
 }
 
 core::Result<TickToken> FrameLoop::add(Tick tick, TickOptions options) {
+  const auto& impl_=owner_->state;
   impl_->check_owner();
   if (impl_->closing || impl_->events.state() == LoopState::stopped)
     return core::fail(core::ErrorCode::closed, "FrameLoop registration is closed");
@@ -218,6 +239,7 @@ core::Result<TickToken> FrameLoop::add(Tick tick, TickOptions options) {
   return TickToken(*node);
 }
 core::Result<void> FrameLoop::remove(TickToken token) {
+  const auto impl_=owner_->state;
   impl_->check_owner();
   if (!impl_->valid(token.id_))
     return core::fail(core::ErrorCode::not_found, "Invalid or retired frame tick");
@@ -231,10 +253,12 @@ core::Result<void> FrameLoop::remove(TickToken token) {
   return {};
 }
 bool FrameLoop::contains(TickToken token) const {
+  const auto& impl_=owner_->state;
   impl_->check_owner();
   return impl_->valid(token.id_);
 }
 core::Result<void> FrameLoop::set_enabled(TickToken token, bool enabled) {
+  const auto& impl_=owner_->state;
   impl_->check_owner();
   if (!impl_->valid(token.id_))
     return core::fail(core::ErrorCode::not_found, "Invalid or retired frame tick");
@@ -243,6 +267,7 @@ core::Result<void> FrameLoop::set_enabled(TickToken token, bool enabled) {
   return {};
 }
 core::Result<void> FrameLoop::add_dependency(TickToken dependent, TickToken prerequisite) {
+  const auto& impl_=owner_->state;
   impl_->check_owner();
   if (!impl_->valid(dependent.id_) || !impl_->valid(prerequisite.id_))
     return core::fail(core::ErrorCode::not_found, "Invalid frame dependency endpoint");
@@ -254,6 +279,7 @@ core::Result<void> FrameLoop::add_dependency(TickToken dependent, TickToken prer
   return result;
 }
 core::Result<void> FrameLoop::remove_dependency(TickToken dependent, TickToken prerequisite) {
+  const auto& impl_=owner_->state;
   impl_->check_owner();
   if (!impl_->valid(dependent.id_) || !impl_->valid(prerequisite.id_))
     return core::fail(core::ErrorCode::not_found, "Invalid frame dependency endpoint");
@@ -262,10 +288,12 @@ core::Result<void> FrameLoop::remove_dependency(TickToken dependent, TickToken p
   return result;
 }
 void FrameLoop::set_paused(bool paused) {
+  const auto& impl_=owner_->state;
   impl_->check_owner();
   impl_->paused = paused;
 }
 core::Result<void> FrameLoop::set_time_scale(double scale) {
+  const auto& impl_=owner_->state;
   impl_->check_owner();
   if (!std::isfinite(scale) || scale < 0)
     return core::fail(core::ErrorCode::invalid_argument, "Frame time scale must be finite and nonnegative");
@@ -273,12 +301,17 @@ core::Result<void> FrameLoop::set_time_scale(double scale) {
   return {};
 }
 void FrameLoop::reset_clock(Clock::time_point now) {
+  const auto& impl_=owner_->state;
   impl_->check_pump();
   impl_->previous = now;
   impl_->accumulator = {};
 }
 
 FrameReport FrameLoop::step(Clock::time_point now) {
+  const auto state=owner_->state;
+  return advance(state,now);
+}
+FrameReport FrameLoop::advance(const std::shared_ptr<Impl>& impl_,Clock::time_point now) {
   impl_->check_pump();
   FrameReport report;
   if (impl_->events.state() != LoopState::ready) return report;
@@ -335,16 +368,21 @@ FrameReport FrameLoop::step(Clock::time_point now) {
   return report;
 }
 FrameReport FrameLoop::poll(PumpBudget budget) {
-  impl_->check_pump();
-  impl_->events.poll(budget);
-  return step(Clock::now());
+  const auto state=owner_->state;
+  state->check_pump();
+  state->events.poll(budget);
+  return state->closing ? FrameReport{} : advance(state,Clock::now());
 }
 void FrameLoop::run(PumpBudget budget) {
+  const auto impl_=owner_->state;
   impl_->check_pump();
   if (impl_->driving) throw std::logic_error("FrameLoop native driver is already active");
   const auto timer = impl_->events.every(impl_->options.frame_interval,
-      [this] { step(Clock::now()); });
+      [weak=std::weak_ptr<Impl>(impl_)] {
+        if (const auto state=weak.lock(); state && !state->closing) advance(state,Clock::now());
+      });
   if (!timer) throw std::runtime_error("FrameLoop cannot reserve an EventLoop timer slot");
+  impl_->driver=timer.token;
   impl_->driving = true;
   try { impl_->events.run(budget); }
   catch (...) {
@@ -356,9 +394,10 @@ void FrameLoop::run(PumpBudget budget) {
   impl_->driving = false;
 }
 FrameStats FrameLoop::stats() const {
+  const auto& impl_=owner_->state;
   impl_->check_owner();
   return impl_->statistics;
 }
-EventLoop &FrameLoop::events() const noexcept { return impl_->events; }
+EventLoop &FrameLoop::events() const noexcept { return owner_->state->events; }
 
 } // namespace ii::runtime

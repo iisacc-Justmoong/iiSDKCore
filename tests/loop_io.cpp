@@ -51,7 +51,7 @@ void selective_io_candidates() {
 void file_contracts() {
     Fixture fixture;
     auto channel=open_file(fixture.path, {.access=Access::read_write, .creation=Creation::create_new}).value();
-    EventLoop loop(2), other(2);
+    EventLoop loop(2,CallbackFailurePolicy::propagate), other(2);
     Buffer buffer(8);
     buffer.bytes()[0]=std::byte{42}; buffer.bytes()[1]=std::byte{255};
     int completions=0;

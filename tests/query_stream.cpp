@@ -149,7 +149,7 @@ void bounds_and_retry() {
 }
 
 void failures_and_lifetimes() {
-    EventLoop loop;
+    EventLoop loop(1024,CallbackFailurePolicy::propagate);
     using Integers = QueryStream<int, int, int>;
     Integers feed([](int query, int value) -> std::optional<int> {
         if (query < 0) throw std::runtime_error("selection failed");

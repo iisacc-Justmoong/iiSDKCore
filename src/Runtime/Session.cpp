@@ -13,7 +13,7 @@ struct Session::State {
 Session::Session(Runtime& runtime) : state_(std::make_shared<State>()) { runtime.register_session(state_); }
 Session::~Session() {
     const auto result=close();
-    if (!result && result.error().code!=ThreadErrorCode::work_failed) std::terminate();
+    if (!result) request_close();
 }
 ObjectOwner& Session::objects() const { return state_->objects; }
 TaskScope::Sender Session::sender() const { return state_->tasks.sender(); }

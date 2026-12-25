@@ -36,7 +36,8 @@ private:
 
 // Owns one worker at a time. No inheritance, native handle or detach operation.
 // Lifecycle methods are synchronized; object destruction still requires that
-// no other caller is using this object, and must not occur on its own worker.
+// no other caller is using this object. Last release on the worker requests
+// stop; the running callback keeps its control block until it returns.
 class Thread final {
 public:
     using Work = std::function<void(ThreadContext&)>;
@@ -49,7 +50,7 @@ public:
     Thread& operator=(Thread&&) = delete;
 
     [[nodiscard]] ThreadResult start(Work work);
-    // loop must outlive this run; request_stop also wakes the loop's native wait.
+    // The worker pins the scheduler, not the public EventLoop handle.
     [[nodiscard]] ThreadResult start(EventLoop& loop, PumpBudget budget = {});
     bool request_stop();
     // Joins without requesting stop. Repeated joins retain the last work result.

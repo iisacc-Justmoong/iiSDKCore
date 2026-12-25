@@ -60,7 +60,7 @@ public:
     QueryPeer& operator=(QueryPeer&&) = delete;
     ~QueryPeer() {
         auto result = close();
-        if (!result && result.error().code != ThreadErrorCode::work_failed) std::terminate();
+        if (!result) { stop_admission(); receiver_->request_close(); }
     }
 
     [[nodiscard]] std::expected<void, QueryPeerConnectError> connect(Opposite& other) {

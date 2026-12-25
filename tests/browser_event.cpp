@@ -28,7 +28,7 @@ struct BrowserEventTest final {
     EventLoop frame_events{8};
     FrameLoop frames{frame_events};
     BrowserLoop frame_driver{frames};
-    EventLoop failure_events{8},cancelled_events{8};
+    EventLoop failure_events{8,CallbackFailurePolicy::propagate},cancelled_events{8};
     BrowserLoop failure_driver{failure_events};
     EventLoop extreme_events{8};
     BrowserLoop extreme_driver{extreme_events,{1,1s}};

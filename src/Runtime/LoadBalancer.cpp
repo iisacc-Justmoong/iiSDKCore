@@ -229,7 +229,16 @@ LoadBalancer::LoadBalancer(LoadBalancerOptions options) {
 }
 LoadBalancer::~LoadBalancer() {
     const auto closed=close();
-    if(!closed && closed.error().code!=ThreadErrorCode::work_failed) std::terminate();
+    if (!closed && closed.error().code!=ThreadErrorCode::work_failed) {
+        // The active ticket pins the owner. Stop new leases and retire each
+        // target without waiting on a ticket that is inside its callback.
+        request_stop();
+        for (std::size_t i=0;i<impl_->targets.size();++i) {
+            std::shared_ptr<Target> target;
+            { std::lock_guard lock(impl_->mutex); target=impl_->targets[i]; }
+            if (target) { target->stop.request_stop(); target->scope.retire(); }
+        }
+    }
 }
 std::expected<LoadTarget,SubmitError> LoadBalancer::add_target_erased(SubmitFunction submit,LoadTargetOptions options) {
     if(!options.capacity || !options.unhealthy_threshold || !options.healthy_threshold)

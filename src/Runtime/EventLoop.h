@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -13,6 +14,10 @@
 
 namespace ii::runtime {
 class HostLoop;
+
+// Production pumps retire only the throwing callback. Low-level drivers that
+// explicitly own a catch boundary may request the original exception instead.
+enum class CallbackFailurePolicy { isolate, propagate };
 
 enum class SliceResult { complete, yield, stop };
 using SliceTask = std::function<SliceResult(const core::TimeSlice &)>;
@@ -76,13 +81,22 @@ public:
     [[nodiscard]] Submission read(io::Channel, io::Read, IOCompletion, Priority = Priority::normal) const;
     [[nodiscard]] Submission write(io::Channel, io::Write, IOCompletion, Priority = Priority::normal) const;
     bool cancel(TaskToken) const;
+    // Native void callbacks can report a recovered failure without posting
+    // another task or retaining the event loop. Does not change admission.
+    bool report_failure(std::exception_ptr) const noexcept;
   private:
     friend class EventLoop;
     explicit Sender(const std::shared_ptr<Impl>& state) : state_(state) {}
     std::weak_ptr<Impl> state_;
   };
   explicit EventLoop(std::size_t capacity = 1024);
+  EventLoop(std::size_t capacity, CallbackFailurePolicy);
   ~EventLoop();
+  // One unconsumed cause is retained. Reading it transfers ownership; a
+  // cumulative count also exposes additional failures without an unbounded log.
+  [[nodiscard]] std::uint64_t failure_count() const;
+  [[nodiscard]] std::exception_ptr take_failure();
+  [[nodiscard]] CallbackFailurePolicy failure_policy() const noexcept;
   EventLoop(const EventLoop &) = delete;
   EventLoop &operator=(const EventLoop &) = delete;
   EventLoop(EventLoop &&) = delete;
@@ -141,7 +155,11 @@ private:
   static Submission submit_io(const std::shared_ptr<Impl>&, io::Channel, io::Interest, IOReady, IOCompletion,
                        std::variant<std::monostate, io::Read, io::Write>,
                        IOWatchOptions);
+  friend class Thread;
   std::size_t dispatch(PumpBudget);
+  static std::size_t dispatch(const std::shared_ptr<Impl>&, PumpBudget);
+  static void run_impl(std::shared_ptr<Impl>, PumpBudget);
+  static void stop_impl(std::shared_ptr<Impl>);
 };
 
 enum class Platform { macos, windows, linux_os, ios, android, wasm, unknown };

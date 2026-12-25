@@ -8,6 +8,28 @@ using namespace ii;
 namespace {
 void check(bool value, const char* why) { if (!value) throw std::runtime_error(why); }
 void good(core::Result<void> r) { if (!r) throw std::runtime_error(r.error().message); }
+// The native driver only borrows the loop while exec is on the stack.
+void callback_release() {
+    auto app=std::make_unique<runtime::Application>(std::vector<std::string>{},
+        runtime::ApplicationOptions{.workers={.workers=1}});
+    auto& events=app->event_loop();
+    int actions=0,retired=0;
+    good(app->set_driver({[&](const auto& start) -> core::Result<void> {
+        if (auto result=start(); !result) return result;
+        events.poll();
+        return {};
+    },[]() -> core::Result<void> { return {}; }}));
+    good(app->attach({"lifetime",[&](auto&) -> core::Result<void> {
+        check(bool(events.post([&] { ++actions; app.reset(); })), "release not admitted");
+        check(bool(events.post([&] { ++actions; })), "later task not admitted");
+        return {};
+    },[&]() -> core::Result<void> { ++retired;return {}; }}));
+    auto completion=app->driver_completion();
+    auto result=app->exec();
+    good(completion());
+    check(!app && actions==1 && retired==1 && bool(result),"application release lost its owner-thread retirement");
+}
+
 void lifecycle() {
     runtime::Application app({"example","--test"},{.workers={.workers=1}});
     static_assert(runtime::TaskExecutor<runtime::Application>);
@@ -223,6 +245,28 @@ void worker_shutdown() {
     good(app.set_driver({[](const auto& start) { return start(); },[]() -> core::Result<void> { return {}; }}));
     check(bool(app.exec()) && finished,"Shutdown did not join owned work");
 }
+// A failed operation is still inspectable through the worker runtime. It
+// must not replace a later, successful native exit or cancel the next job.
+void worker_failure_is_local() {
+    runtime::Application app({}, {.workers={.workers=1}});
+    std::atomic<int> completed=0;
+    good(app.set_driver({[&](const auto& start) -> core::Result<void> {
+        good(start());
+        check(bool(app.post([] { throw std::runtime_error("read failed"); })),"failed work not admitted");
+        check(bool(app.post([&] { ++completed; })),"successor not admitted");
+        const auto idle=app.workers().wait_idle();
+        check(!idle && idle.error().code==runtime::ThreadErrorCode::work_failed && idle.error().cause,
+              "operation lost its worker diagnostic");
+        check(completed==1 && app.workers().stats().failed==1 && !app.stop_token().stop_requested(),
+              "unrelated worker or application stopped");
+        return app.quit(17);
+    },[]() -> core::Result<void> { return {}; }}));
+    auto result=app.exec();
+    check(result && *result==17,"a failed worker task overwrote the application's exit result");
+    const auto joined=app.workers().join();
+    check(!joined && joined.error().code==runtime::ThreadErrorCode::work_failed && joined.error().cause,
+          "explicit join lost its diagnostic after application shutdown");
+}
 void driver_failure() {
     runtime::Application app;
     int detached=0;
@@ -359,12 +403,14 @@ int main(int argc,char** argv) {
         else if(test=="contracts") contracts(); else if(test=="transaction") configuration_transaction();
         else if(test=="before_driver") before_driver();
         else if(test=="worker_shutdown") worker_shutdown();
+        else if(test=="worker_failure_is_local") worker_failure_is_local();
         else if(test=="driver_failure") driver_failure();
         else if(test=="driver_stopped") driver_stopped();
         else if(test=="driver_stopped_during_start") driver_stopped_during_start();
         else if(test=="driver_stopped_before_start") driver_stopped_before_start();
         else if(test=="driver_stopped_failure") driver_stopped_failure();
         else if(test=="frames") frames();
+        else if(test=="callback_release") callback_release();
         else throw std::runtime_error("Unknown test");
         std::cout<<"CORE_APPLICATION_OK "<<test<<'\n';
     } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

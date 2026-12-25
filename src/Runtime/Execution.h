@@ -11,7 +11,7 @@ namespace ii::runtime {
 using Clock = core::Clock;
 using Task = std::function<void()>;
 enum class Priority { high, normal, background };
-enum class SubmitError { none, full, stopped, invalid, overloaded };
+enum class SubmitError { none, full, stopped, invalid, overloaded, unavailable };
 enum class LoopState { ready, suspended, stopped };
 
 // Opaque value identity; an expired token cannot cancel a reused slot.

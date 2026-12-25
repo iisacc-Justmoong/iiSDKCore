@@ -91,7 +91,7 @@ int main() {
         worker.request_stop();
         check(bool(worker.join()), "thread stop wakes a suspended event loop");
 
-        EventLoop broken;
+        EventLoop broken(1024,CallbackFailurePolicy::propagate);
         check(bool(broken.post([] { throw std::runtime_error("loop failure"); })), "post throwing callback");
         check(bool(worker.start(broken)), "throwing loop starts");
         check(!worker.join() && worker.state() == ThreadState::failed, "loop failure reaches thread owner");

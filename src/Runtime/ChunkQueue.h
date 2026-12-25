@@ -60,7 +60,8 @@ private:
 };
 // Bounded multi-producer queue. CPU and device lanes each claim one chunk at
 // a time. close() cancels queued work and waits for accepted callbacks and
-// external submissions; do not destroy/close it from one of its own callbacks.
+// external submissions. Explicit self-close reports busy. If a callback owns
+// the last handle, cancellation runs now and lanes retain state until exit.
 class ChunkQueue final {
 public:
     // Requires workers. Without thread support, throws std::system_error
@@ -75,6 +76,7 @@ public:
     [[nodiscard]] core::Result<void> close();
 private:
     struct Impl;
-    std::unique_ptr<Impl> impl_;
+    struct Owner;
+    std::unique_ptr<Owner> owner_;
 };
 } // namespace ii::runtime

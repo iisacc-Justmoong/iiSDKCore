@@ -1,6 +1,7 @@
 #pragma once
 #include "../Core/Result/Result.h"
 #include "../Runtime/Thread.h"
+#include <memory>
 
 namespace ii::sdl {
 struct HostHooks final {
@@ -20,8 +21,7 @@ public:
     [[nodiscard]] core::Result<bool> step(runtime::EventLoop& loop,runtime::PumpBudget budget={});
     [[nodiscard]] core::Result<void> close();
 private:
-    HostHooks hooks_;
-    const runtime::Thread::Id owner_=runtime::Thread::current_id();
-    bool active_=false,inside_=false;
+    struct State;
+    std::shared_ptr<State> state_;
 };
 } // namespace ii::sdl

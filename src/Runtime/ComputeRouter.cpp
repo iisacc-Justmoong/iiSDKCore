@@ -311,7 +311,16 @@ struct ComputeLease::State final {
 ComputeRouter::ComputeRouter(ComputeRouterOptions options):impl_(std::make_shared<Impl>(options)) {}
 ComputeRouter::~ComputeRouter() {
     const auto result=close();
-    if(!result && result.error().code!=ThreadErrorCode::work_failed) std::terminate();
+    if (!result && result.error().code!=ThreadErrorCode::work_failed) {
+        // Leases may still be executing. Remove borrowed monitor endpoints
+        // now and let the pending deliveries release the shared router state.
+        { std::lock_guard lock(impl_->mutex); impl_->stopped=true; }
+        impl_->balance.request_stop();
+        (void)stop_monitoring();
+        impl_->processes.request_close();
+        impl_->work.retire();
+        (void)impl_->balance.close(ShutdownMode::cancel_pending);
+    }
 }
 ComputeScope ComputeRouter::default_scope() const noexcept { return impl_->default_scope; }
 std::expected<AvailabilityZone,SubmitError> ComputeRouter::add_zone(AvailabilityZoneOptions options) {

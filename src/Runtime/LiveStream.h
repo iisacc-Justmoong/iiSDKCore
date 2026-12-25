@@ -78,8 +78,13 @@ public:
     state_ = std::make_shared<State>(capacity, max_lateness);
   }
   ~LiveStream() {
-    if (!close())
-      std::terminate();
+    if (!close()) {
+      // A delivery owns State for its entire call. Cancel the recurring
+      // token and stop draining; destroy the handler only on final release.
+      TaskToken token;
+      { std::lock_guard lock(state_->mutex); state_->closed=true; token=state_->token; }
+      (void)token.cancel();
+    }
   }
   LiveStream(const LiveStream &) = delete;
   LiveStream &operator=(const LiveStream &) = delete;
@@ -197,6 +202,7 @@ public:
     return submitted;
   }
   [[nodiscard]] ThreadResult close() {
+    const auto state_=this->state_;
     if (current_ == state_.get())
       return std::unexpected(ThreadError{ThreadErrorCode::busy, {}});
     TaskToken token;

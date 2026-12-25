@@ -260,26 +260,33 @@ struct ObjectProperties::Impl {
     }
 };
 
+// Preserve the public one-pointer layout. A callback may consume the last
+// handle, so only execution state is shared, never the public object.
+struct ObjectProperties::Owner final {
+    std::shared_ptr<Impl> state;
+};
+
 ObjectProperties::ObjectProperties(std::vector<PropertyDefinition> definitions, PropertyPolicy policy,
                                    ChangeHandler on_change)
-    : impl_(std::make_unique<Impl>(definitions, policy, std::move(on_change))),
-      queries_([this](const PropertyQuery& query) { return impl_->execute(query, false); }) {}
+    : owner_(std::make_unique<Owner>(std::make_shared<Impl>(definitions, policy, std::move(on_change)))),
+      queries_([state=owner_->state](const PropertyQuery& query) { return state->execute(query, false); }) {}
 ObjectProperties::~ObjectProperties() {
-    if (impl_->executing) std::terminate();
-    const auto result=queries_.close();
-    if (!result) std::terminate();
+    // Stop admission, retaining the implementation through any in-flight
+    // change notification. The port destructor owns the final close barrier.
+    queries_.request_close();
 }
 ObjectProperties::ObjectProperties(SerialQueue& executor, std::vector<PropertyDefinition> definitions,
                                    PropertyPolicy policy, ChangeHandler on_change)
-    : executor_(std::ref(executor)), impl_(std::make_unique<Impl>(definitions, policy, std::move(on_change))),
-      queries_(executor, [this](const PropertyQuery& query) { return impl_->execute(query, false); }) {}
+    : executor_(std::ref(executor)), owner_(std::make_unique<Owner>(std::make_shared<Impl>(definitions, policy, std::move(on_change)))),
+      queries_(executor, [state=owner_->state](const PropertyQuery& query) { return state->execute(query, false); }) {}
 PropertyResult ObjectProperties::apply(const PropertyQuery& query) {
     if (executor_ && !executor_->get().is_current())
         return failure(PropertyErrorCode::wrong_executor, {});
-    return impl_->execute(query, true);
+    auto state=owner_->state;
+    return state->execute(query, true);
 }
 const QueryPort<PropertyQuery, PropertyResult>& ObjectProperties::queries() const noexcept { return queries_; }
-std::uint64_t ObjectProperties::revision() const noexcept { return impl_->revision; }
-bool ObjectProperties::is_executing() const noexcept { return impl_->executing || queries_.is_current(); }
+std::uint64_t ObjectProperties::revision() const noexcept { return owner_->state->revision; }
+bool ObjectProperties::is_executing() const noexcept { return owner_->state->executing || queries_.is_current(); }
 
 } // namespace ii::runtime

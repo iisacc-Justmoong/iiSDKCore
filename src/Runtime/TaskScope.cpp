@@ -41,10 +41,37 @@ struct TaskScope::Impl {
     std::list<Entry> jobs;
     std::list<Entry> retired;
     std::size_t active=0;
-    bool closed=false, cleaning=false, cleaned=false;
+    bool closed=false, cleaning=false, cleaned=false, retiring=false;
     Task cleanup;
     std::exception_ptr failure;
     explicit Impl(Task finalizer) : cleanup(std::move(finalizer)) {}
+    // Called with the state mutex held. A finalizer may reenter other
+    // scopes; never invoke it or dispose exception captures under the lock.
+    void finish_retirement(std::unique_lock<std::mutex>& lock) {
+        if (!retiring || cleaning || cleaned || active || !jobs.empty()) return;
+        cleaning=true;
+        Task finalizer;
+        finalizer.swap(cleanup);
+        lock.unlock();
+        std::exception_ptr cause;
+        {
+            Activity guard(this);
+            try { if (finalizer) finalizer(); } catch (...) { cause=std::current_exception(); }
+            finalizer=nullptr;
+        }
+        lock.lock();
+        failure=std::move(cause);
+        cleaned=true;
+        cleaning=false;
+        changed.notify_all();
+    }
+    // Jobs are also counted as active until the callback unwinds. Their
+    // capture destructors retain a separate list entry until they finish.
+    void leave() {
+        std::unique_lock lock(mutex);
+        --active;
+        if (closed) { finish_retirement(lock); changed.notify_all(); }
+    }
     void prune_retired() {
         // Entries enter this list once, in retirement order. Active jobs are
         // never revisited when unrelated work is admitted.
@@ -65,11 +92,11 @@ struct TaskScope::Job {
         Activity retiring(owner.get());
         task=nullptr; // retain the accounting entry until every capture is gone
         if (listed) {
-            std::lock_guard lock(owner->mutex);
+            std::unique_lock lock(owner->mutex);
             entry->job=nullptr;
             if (!entry->token.pending()) owner->jobs.erase(entry);
             else owner->retired.splice(owner->retired.end(),owner->jobs,entry);
-            if (owner->closed) owner->changed.notify_all();
+            if (owner->closed) { owner->finish_retirement(lock); owner->changed.notify_all(); }
         }
     }
     void execute() {
@@ -80,7 +107,7 @@ struct TaskScope::Job {
         }
         struct Finish {
             Impl& state;
-            ~Finish() { std::lock_guard lock(state.mutex); --state.active; if (state.closed) state.changed.notify_all(); }
+            ~Finish() { state.leave(); }
         } finish{*owner};
         Activity executing(owner.get());
         task();
@@ -89,10 +116,12 @@ struct TaskScope::Job {
 TaskScope::TaskScope(Task cleanup) : impl_(std::make_shared<Impl>(std::move(cleanup))) {}
 TaskScope::~TaskScope() {
     const auto result=close();
-    if (!result && result.error().code!=ThreadErrorCode::work_failed) std::terminate();
+    if (!result) retire();
 }
+// Older header-instantiated executors call this entry point directly.
 std::shared_ptr<TaskScope::Job> TaskScope::prepare(Task task) const {
-    return prepare(impl_,std::move(task));
+    const auto state=impl_;
+    return prepare(state,std::move(task));
 }
 std::shared_ptr<TaskScope::Job> TaskScope::prepare(const std::shared_ptr<Impl>& owner,Task task) {
     auto job=std::make_shared<Job>(owner,std::move(task));
@@ -119,28 +148,44 @@ void TaskScope::registered(const std::shared_ptr<Job>& job,TaskToken token) {
 }
 SubmitError TaskScope::run(Task task) const {
     if (!task) return SubmitError::invalid;
+    const auto state=impl_; // Pin accounting across synchronous self-removal.
     {
-        std::lock_guard lock(impl_->mutex);
-        if (impl_->closed) return SubmitError::stopped;
-        ++impl_->active;
+        std::lock_guard lock(state->mutex);
+        if (state->closed) return SubmitError::stopped;
+        ++state->active;
     }
     struct Finish {
         Impl& state;
-        ~Finish() { std::lock_guard lock(state.mutex); --state.active; if (state.closed) state.changed.notify_all(); }
-    } finish{*impl_};
-    Activity executing(impl_.get());
+        ~Finish() { state.leave(); }
+    } finish{*state};
+    Activity executing(state.get());
     try { task(); } catch (...) { task=nullptr; throw; }
     task=nullptr;
     return SubmitError::none;
 }
 void TaskScope::request_close() const {
+    const auto state=impl_;
     std::vector<TaskToken> tokens;
     {
-        std::lock_guard lock(impl_->mutex);
-        if (impl_->closed) return;
-        tokens.reserve(impl_->jobs.size());
-        impl_->closed=true;
-        for(auto& entry:impl_->jobs) if(entry.registered && !entry.cancelling) {
+        std::unique_lock lock(state->mutex);
+        if (state->closed) return;
+        state->closed=true;
+        try { tokens.reserve(state->jobs.size()); }
+        catch (...) {
+            // A destructor cannot depend on allocating a cancellation batch.
+            // Cancellation invalidates list entries, so restart after unlock.
+            for (;;) {
+                const auto job=std::find_if(state->jobs.begin(),state->jobs.end(),
+                    [](const auto& entry){return entry.registered && !entry.cancelling;});
+                if (job==state->jobs.end()) return;
+                job->cancelling=true;
+                const auto token=job->token;
+                lock.unlock();
+                (void)token.cancel();
+                lock.lock();
+            }
+        }
+        for(auto& entry:state->jobs) if(entry.registered && !entry.cancelling) {
             tokens.push_back(entry.token);
             entry.cancelling=true;
         }
@@ -148,40 +193,48 @@ void TaskScope::request_close() const {
     // Cancellation can destroy captures and reenter this scope.
     for(const auto& token:tokens) (void)token.cancel();
 }
+void TaskScope::retire() const {
+    const auto state=impl_;
+    request_close();
+    std::unique_lock lock(state->mutex);
+    state->retiring=true;
+    state->finish_retirement(lock);
+}
 ThreadResult TaskScope::close() const { return finish(true); }
 ThreadResult TaskScope::try_close() const { return finish(false); }
 ThreadResult TaskScope::finish(bool wait) const {
     if (is_current()) return error(ThreadErrorCode::self_join);
+    const auto state=impl_;
     request_close();
-    std::unique_lock lock(impl_->mutex);
+    std::unique_lock lock(state->mutex);
     for (;;) {
-        if (impl_->cleaned) return impl_->result();
-        impl_->prune_retired();
-        if (impl_->jobs.empty() && impl_->retired.empty() && !impl_->active && !impl_->cleaning) break;
+        state->prune_retired();
+        if (state->cleaned && state->retired.empty()) return state->result();
+        if (state->jobs.empty() && state->retired.empty() && !state->active && !state->cleaning) break;
         if (!wait || browser_host() || Runtime::is_worker_thread() || HostLoop::is_current_thread()) return error(ThreadErrorCode::would_block);
-        const bool retiring_only=impl_->jobs.empty() && !impl_->retired.empty() && !impl_->active && !impl_->cleaning;
+        const bool retiring_only=state->jobs.empty() && !state->retired.empty() && !state->active && !state->cleaning;
         if (retiring_only) {
-            const auto token=impl_->retired.front().token;
+            const auto token=state->retired.front().token;
             lock.unlock();
             const auto waited=token.wait();
             lock.lock();
             if (!waited) return error(ThreadErrorCode::would_block);
-        } else impl_->changed.wait(lock);
+        } else state->changed.wait(lock);
     }
-    impl_->cleaning=true;
+    state->cleaning=true;
     Task cleanup;
-    cleanup.swap(impl_->cleanup);
+    cleanup.swap(state->cleanup);
     lock.unlock();
     std::exception_ptr failure;
     {
-        Activity retiring(impl_.get());
+        Activity retiring(state.get());
         try { if (cleanup) cleanup(); } catch (...) { failure=std::current_exception(); }
         cleanup=nullptr;
     }
     lock.lock();
-    impl_->failure=failure; impl_->cleaning=false; impl_->cleaned=true;
-    impl_->changed.notify_all();
-    return impl_->result();
+    state->failure=failure; state->cleaning=false; state->cleaned=true;
+    state->changed.notify_all();
+    return state->result();
 }
 bool TaskScope::is_current() const noexcept { return Activity::contains(impl_.get()); }
 bool TaskScope::closed() const { std::lock_guard lock(impl_->mutex); return impl_->closed; }

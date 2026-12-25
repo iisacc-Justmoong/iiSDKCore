@@ -91,13 +91,20 @@ namespace {
 using detail::ChunkQueueState;
 using detail::ChunkTaskState;
 using core::ErrorCode;
-thread_local ChunkQueueState* callback_queue=nullptr;
 auto failure(ErrorCode code,const char* text) { return core::fail(code,text); }
 struct CallbackScope final {
-    ChunkQueueState* previous;
-    explicit CallbackScope(ChunkQueueState* current):previous(callback_queue) { callback_queue=current; }
-    ~CallbackScope() { callback_queue=previous; }
+    static thread_local CallbackScope* current;
+    ChunkQueueState* queue;
+    CallbackScope* previous;
+    explicit CallbackScope(ChunkQueueState* value):queue(value),previous(current) { current=this; }
+    ~CallbackScope() { current=previous; }
+    // Interrupt callbacks can synchronously enter another queue.
+    static bool contains(const ChunkQueueState* value) {
+        for (auto* scope=current;scope;scope=scope->previous) if(scope->queue==value) return true;
+        return false;
+    }
 };
+thread_local CallbackScope* CallbackScope::current=nullptr;
 // Update the public snapshot and lane membership under the queue mutex.
 void update(ChunkQueueState& q,const std::shared_ptr<ChunkTaskState>& task) {
     auto& v=task->view;
@@ -204,6 +211,34 @@ struct ChunkQueue::Impl final {
     std::vector<std::thread> workers;
     std::mutex lifecycle;
     bool joined=false;
+    // Each lane owns its state separately. Destruction inside a lane cannot
+    // block it (or a sibling depending on it). The ordinary close path joins.
+    ~Impl() {
+        for (auto& worker:workers) if (worker.joinable()) worker.detach();
+    }
+    void stop() {
+        {
+            std::lock_guard lock(state->mutex);
+            if (state->closing) return;
+            state->closing=true;
+        }
+        state->cpu.available.notify_all();
+        state->device.available.notify_all();
+        // No more admissions: visit stable indices without allocating a
+        // teardown batch. A stop callback may release its queue and ticket.
+        for (std::size_t i=0;i<state->slots.size();++i) {
+            std::shared_ptr<ChunkTaskState> task;
+            {
+                std::lock_guard lock(state->mutex);
+                task=state->slots[i];
+                if (!task) continue;
+                task->cancelled=true;
+                update(*state,task);
+            }
+            CallbackScope callback(state.get());
+            task->stop.request_stop();
+        }
+    }
     explicit Impl(ChunkQueueOptions options) {
         if(!options.capacity || (!options.cpu_workers && options.devices.empty()) || !options.max_concurrent_interrupts)
             throw std::invalid_argument("Chunk queue needs bounded capacity, lanes, and interrupt capacity");
@@ -252,6 +287,7 @@ core::Result<void> ChunkTicket::resume() const {
     task_->paused=false;update(*queue_,task_);return {};
 }
 core::Result<void> ChunkTicket::cancel() const {
+    auto queue_=this->queue_; auto task_=this->task_;
     if(!queue_ || !task_)return failure(ErrorCode::closed,"No task");
     {
         std::lock_guard lock(queue_->mutex);
@@ -262,6 +298,7 @@ core::Result<void> ChunkTicket::cancel() const {
     return {};
 }
 core::Result<void> ChunkTicket::interrupt(std::uint64_t type,std::span<const std::byte> bytes) const {
+    auto queue_=this->queue_; auto task_=this->task_;
     if(!queue_ || !task_)return failure(ErrorCode::closed,"No task");
     {
         std::lock_guard lock(queue_->mutex);
@@ -280,12 +317,18 @@ core::Result<void> ChunkTicket::interrupt(std::uint64_t type,std::span<const std
     }
     return result;
 }
-ChunkQueue::ChunkQueue(ChunkQueueOptions options):impl_(std::make_unique<Impl>(std::move(options))) {}
-ChunkQueue::~ChunkQueue() { if(!close())std::terminate(); }
+// Preserve the public one-pointer layout. A callback may consume the last
+// handle, so only execution state is shared, never the public object.
+struct ChunkQueue::Owner final {
+    std::shared_ptr<Impl> state;
+};
+
+ChunkQueue::ChunkQueue(ChunkQueueOptions options):owner_(std::make_unique<Owner>(std::make_shared<Impl>(std::move(options)))) {}
+ChunkQueue::~ChunkQueue() { if(!close()) owner_->state->stop(); }
 core::Result<ChunkTicket> ChunkQueue::submit(ChunkWork work) {
     if(!work.items || !work.chunk_items || (!work.cpu && !work.device))
         return failure(ErrorCode::invalid_argument,"Work requires items, a chunk size, and an implementation");
-    auto q=impl_->state;
+    auto q=owner_->state->state;
     if((work.cpu && !q->options.cpu_workers) || (work.device && q->options.devices.empty()))
         return failure(ErrorCode::unsupported,"Work implementation has no matching execution lane");
     auto task=std::make_shared<ChunkTaskState>();
@@ -302,21 +345,13 @@ core::Result<ChunkTicket> ChunkQueue::submit(ChunkWork work) {
     return ChunkTicket(q,std::move(task));
 }
 core::Result<void> ChunkQueue::close() {
+    const auto impl_=owner_->state;
     auto q=impl_->state;
-    if(callback_queue==q.get())return failure(ErrorCode::busy,"A queue callback cannot close its own queue");
+    if(CallbackScope::contains(q.get()))return failure(ErrorCode::busy,"A queue callback cannot close its own queue");
     std::unique_lock life(impl_->lifecycle,std::try_to_lock);
     if(!life.owns_lock())return failure(ErrorCode::busy,"Chunk queue is already closing");
     if(impl_->joined)return {};
-    std::vector<std::shared_ptr<ChunkTaskState>> tasks;
-    {
-        std::lock_guard lock(q->mutex);
-        tasks.reserve(q->slots.size()-q->free.size());
-        for(auto& task:q->slots)if(task)tasks.push_back(task);
-        q->closing=true;
-        for(auto& task:tasks) {task->cancelled=true;update(*q,task);}
-    }
-    q->cpu.available.notify_all();q->device.available.notify_all();
-    { CallbackScope callback(q.get());for(auto& task:tasks)task->stop.request_stop(); }
+    impl_->stop();
     for(auto& worker:impl_->workers)if(worker.joinable())worker.join();
     {
         std::unique_lock lock(q->mutex);

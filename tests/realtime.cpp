@@ -151,7 +151,7 @@ void live_demand() {
         "parked reservation closes and releases its slot");
 }
 void signal_delivery() {
-  EventLoop loop(4);
+  EventLoop loop(4,CallbackFailurePolicy::propagate);
   auto sender=loop.sender();
   int calls=0;
   TaskToken token;
@@ -194,7 +194,7 @@ void tiny_pump_budget() {
   loop.request_stop();
 }
 void continuations_and_removal() {
-  EventLoop loop(4);
+  EventLoop loop(4,CallbackFailurePolicy::propagate);
   RealtimeSchedule plan{1h, 1h, 10ms, 2ms, Clock::now()};
   std::vector<int> order;
   int first = 0, second = 0;

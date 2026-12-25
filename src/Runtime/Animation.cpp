@@ -16,12 +16,7 @@ struct Animation::State final : std::enable_shared_from_this<State> {
   TaskScope lifetime;
   State(EventLoop &target, animation::Timeline value, AnimationOptions settings)
       : loop(target), timeline(std::move(value)), options(std::move(settings)),
-        lifetime([this] {
-          timeline = animation::Timeline{};
-          options.finished = nullptr;
-          std::lock_guard lock(mutex);
-          phase = AnimationState::closed;
-        }) {}
+        lifetime() {}
   Submission schedule(Clock::time_point deadline) {
     auto result = lifetime.at(loop, deadline,
                               [weak = weak_from_this(), epoch = generation] {
@@ -93,12 +88,11 @@ Animation::Animation(EventLoop &loop, animation::Timeline timeline,
       std::make_shared<State>(loop, std::move(timeline), std::move(options));
 }
 Animation::~Animation() {
-  auto result = close();
-  if (!result && result.error().code != ThreadErrorCode::work_failed)
-    std::terminate();
+  if (!close()) state_->lifetime.retire();
 }
 core::Result<void> Animation::play() {
-  auto &s = *state_;
+  const auto state=state_;
+  auto &s = *state;
   return s.control([&]() -> core::Result<void> {
     if (s.phase == AnimationState::playing)
       return {};
@@ -120,7 +114,8 @@ core::Result<void> Animation::play() {
   });
 }
 core::Result<void> Animation::pause() {
-  auto &s = *state_;
+  const auto state=state_;
+  auto &s = *state;
   return s.control([&]() -> core::Result<void> {
     if (s.phase == AnimationState::playing) {
       s.position = core::Time::elapsed(s.origin, Clock::now());
@@ -132,7 +127,8 @@ core::Result<void> Animation::pause() {
   });
 }
 core::Result<void> Animation::seek(Clock::duration position) {
-  auto &s = *state_;
+  const auto state=state_;
+  auto &s = *state;
   if (position < Clock::duration::zero())
     return core::fail(core::ErrorCode::invalid_argument,
                       "Negative animation seek");
@@ -154,7 +150,22 @@ core::Result<void> Animation::seek(Clock::duration position) {
     return {};
   });
 }
-ThreadResult Animation::close() { return state_->lifetime.close(); }
+ThreadResult Animation::close() {
+  const auto state=state_;
+  if (auto result=state->lifetime.close(); !result) return result;
+  // The callback holds State, so a final user reference can be dropped
+  // from a sample without invalidating its mutex or the timeline.
+  animation::Timeline timeline;
+  decltype(state->options.finished) finished;
+  {
+    std::lock_guard lock(state->mutex);
+    if (state->phase==AnimationState::closed) return {};
+    state->phase=AnimationState::closed;
+    timeline=std::move(state->timeline);
+    finished.swap(state->options.finished);
+  }
+  return {};
+}
 AnimationState Animation::state() const {
   if (state_->lifetime.is_current())
     return state_->phase;

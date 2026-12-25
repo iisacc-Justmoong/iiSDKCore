@@ -62,6 +62,9 @@ struct Runtime::Lane {
 struct Runtime::StatsSubscription final { Task wake; std::atomic<bool> active{true}; };
 
 struct Runtime::Shared {
+    // Last release on a worker transfers its join handles and resource
+    // registry to the final worker epilogue. Break the reverse edge first.
+    std::unique_ptr<Impl> retiring_owner;
     struct WorkerControl final { std::atomic<bool> enabled{false},retire{false}; };
     struct RetirementWait final { std::condition_variable changed; std::size_t count=0; };
     enum class Status { free, queued, executing, retiring };
@@ -112,17 +115,8 @@ struct Runtime::Shared {
         }
     }
 
-    Shared(std::size_t capacity,std::size_t queue_count) : queues(queue_count) {
-        if (!capacity) throw std::invalid_argument("Runtime capacity must be positive");
-        if (!queue_count || queue_count>capacity) throw std::invalid_argument("Runtime queue count exceeds capacity");
-        for(std::size_t i=0;i<queue_count;++i) {
-            auto& queue=queues[i];
-            queue.statistics.index=i;
-            queue.statistics.capacity=capacity/queue_count+static_cast<std::size_t>(i<capacity%queue_count);
-        }
-        statistics.capacity = capacity;
-        statistics.queues = queue_count;
-    }
+    Shared(std::size_t capacity,std::size_t queue_count);
+    ~Shared();
     // Called under mutex, before starting workers. Build storage separately so
     // allocation failure leaves the dormant runtime unchanged.
     void allocate_slots() {
@@ -310,6 +304,13 @@ struct Runtime::Impl {
     ObjectOwner objects;
     bool joining = false, resizing = false, workers_joined = false, joined = false;
     std::optional<ThreadError> worker_failure;
+    ~Impl() {
+        if (!shared) {
+            // No running worker can still use this registry. A Session may
+            // outlive the public Runtime; close admission for survivors.
+            for (auto& entry:sessions) if (auto state=entry.lock()) (void)Session::finish(state,false);
+        }
+    }
     explicit Impl(RuntimeOptions options) {
         if(!options.capacity) throw std::invalid_argument("Runtime capacity must be positive");
         if(options.worker_policy!=RuntimeWorkerPolicy::none && options.worker_policy!=RuntimeWorkerPolicy::bounded && options.worker_policy!=RuntimeWorkerPolicy::hardware)
@@ -353,10 +354,27 @@ struct Runtime::Impl {
     }
 };
 
+Runtime::Shared::Shared(std::size_t capacity,std::size_t queue_count) : queues(queue_count) {
+        if (!capacity) throw std::invalid_argument("Runtime capacity must be positive");
+        if (!queue_count || queue_count>capacity) throw std::invalid_argument("Runtime queue count exceeds capacity");
+        for(std::size_t i=0;i<queue_count;++i) {
+            auto& queue=queues[i];
+            queue.statistics.index=i;
+            queue.statistics.capacity=capacity/queue_count+static_cast<std::size_t>(i<capacity%queue_count);
+        }
+        statistics.capacity = capacity;
+        statistics.queues = queue_count;
+    }
+Runtime::Shared::~Shared()=default;
+
 Runtime::Runtime(RuntimeOptions options) : impl_(std::make_unique<Impl>(options)) {}
 Runtime::~Runtime() {
     auto result = join();
-    if (!result && result.error().code != ThreadErrorCode::work_failed) std::terminate();
+    if (!result && result.error().code != ThreadErrorCode::work_failed) {
+        request_stop(ShutdownMode::cancel_pending);
+        auto state=std::move(impl_->shared);
+        state->retiring_owner=std::move(impl_);
+    }
 }
 Submission Runtime::submit(const std::shared_ptr<Shared>& shared, const std::shared_ptr<Lane>& lane,
                            Task task, Priority priority) {
@@ -539,7 +557,8 @@ void Runtime::register_session(const std::shared_ptr<Session::State>& state) {
     impl_->sessions.push_back(state);
 }
 bool Runtime::cancel(TaskToken token) {
-    return cancel_shared(impl_->shared.get(),token);
+    auto state=impl_->shared;
+    return cancel_shared(state.get(),token);
 }
 bool Runtime::pending_shared(void* owner,const TaskToken& token) {
     auto* shared=static_cast<Shared*>(owner);
@@ -616,7 +635,7 @@ bool Runtime::cancel_shared(void* owner,const TaskToken& token) {
     return true;
 }
 void Runtime::request_stop(ShutdownMode mode) {
-    const auto& shared = impl_->shared;
+    const auto shared = impl_->shared;
     bool stats_changed=false;
     {
         std::lock_guard lock(shared->mutex);
@@ -639,7 +658,7 @@ void Runtime::request_stop(ShutdownMode mode) {
                 if (slot.status != Shared::Status::queued) continue;
                 token.owner_=shared->owner; token.slot_=i; token.generation_=slot.generation;
             }
-            (void)cancel(token);
+            (void)cancel_shared(shared.get(),token);
         }
     }
 }
@@ -652,7 +671,15 @@ ThreadResult Runtime::wait_idle() {
     return shared->result();
 }
 ThreadResult Runtime::join() {
-    const auto& shared = impl_->shared;
+    // A terminal stats observer may release the public handle during the
+    // barrier. Keep the task result alive independently of that handle.
+    const auto shared = impl_->shared;
+    if (auto result=join_workers(); !result) return result;
+    std::lock_guard lock(shared->mutex);
+    return shared->result();
+}
+ThreadResult Runtime::join_workers() {
+    const auto shared = impl_->shared;
     if (current_runtime == shared.get() || Retirement::contains_runtime(shared.get())) return failure(ThreadErrorCode::self_join);
     if (impl_->objects.is_current()) return failure(ThreadErrorCode::self_join);
     {
@@ -664,9 +691,8 @@ ThreadResult Runtime::join() {
     if (impl_->joining || impl_->resizing) return failure(ThreadErrorCode::busy);
     if (host_thread() && !impl_->workers.empty()) return failure(ThreadErrorCode::would_block);
     if (impl_->joined) {
-        std::lock_guard lock(shared->mutex);
         if (impl_->worker_failure) return std::unexpected(*impl_->worker_failure);
-        return shared->result();
+        return {};
     }
     impl_->joining=true;
     const bool join_workers=!impl_->workers_joined;
@@ -732,7 +758,7 @@ ThreadResult Runtime::join() {
         std::lock_guard lock(shared->mutex);
         shared->statistics.state=RuntimeState::stopped;
         shared->touch_stats();
-        outcome=impl_->worker_failure ? ThreadResult(std::unexpected(*impl_->worker_failure)) : shared->result();
+        if (impl_->worker_failure) outcome=std::unexpected(*impl_->worker_failure);
     }
     lifecycle.unlock();
     shared->notify_stats();
@@ -756,19 +782,21 @@ struct SerialQueue::Impl {
 };
 SerialQueue::SerialQueue(Runtime& runtime) : impl_(std::make_unique<Impl>(runtime)) {}
 SerialQueue::~SerialQueue() {
-    const auto result=close();
-    if (!result) std::terminate();
+    // Each accepted slot owns its Lane until retirement. On self-release
+    // reject new work and cancel queued successors without waiting on it.
+    if (!close()) request_close();
 }
 Submission SerialQueue::post(Task task, Priority priority) const {
     return Runtime::submit(impl_->shared.lock(), impl_->lane, std::move(task), priority);
 }
 bool SerialQueue::is_current() const noexcept { return current_lane == impl_->lane.get(); }
 void SerialQueue::request_close() const {
+    const auto lane=impl_->lane;
     const auto shared=impl_->shared.lock();
     if (!shared) return;
     {
         std::lock_guard lock(shared->mutex);
-        impl_->lane->closed=true;
+        lane->closed=true;
     }
     for(std::size_t i=0;i<shared->statistics.capacity;++i) {
         TaskToken token;
@@ -776,7 +804,7 @@ void SerialQueue::request_close() const {
             std::lock_guard lock(shared->mutex);
             if(i>=shared->slots.size()) break;
             const auto& slot=shared->slots[i];
-            if(slot.status!=Runtime::Shared::Status::queued || slot.lane!=impl_->lane) continue;
+            if(slot.status!=Runtime::Shared::Status::queued || slot.lane!=lane) continue;
             token.owner_=shared->owner; token.slot_=i; token.generation_=slot.generation;
         }
         (void)Runtime::cancel_shared(shared.get(),token);

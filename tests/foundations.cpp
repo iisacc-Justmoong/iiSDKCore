@@ -128,6 +128,15 @@ int run() {
     check(bool(loop.post([&] { ++pumped; })) && host.step(loop).value() && pumped==1, "host and runtime pump composition");
     check(bool(host.close()) && bool(host.close()) && host_state==3, "idempotent host shutdown");
     check(!host.step(loop), "closed host cannot pump");
+    int shutdowns=0;
+    auto released=std::make_unique<sdl::HostSession>(sdl::HostHooks{
+        []() -> core::Result<void> { return {}; },
+        []() -> core::Result<bool> { return true; },
+        [&]() -> core::Result<void> { ++shutdowns;return {}; }
+    });
+    check(bool(released->open()) && bool(loop.post([&]{ released.reset(); })), "prepare releasing host");
+    auto stepped=released->step(loop);
+    check(stepped && !released && shutdowns==1, "host release must finish shutdown after the active hook");
     sdl::HostSession failed_host({
         []() -> core::Result<void> { throw std::runtime_error("init failed"); },
         []() -> core::Result<bool> { return true; },

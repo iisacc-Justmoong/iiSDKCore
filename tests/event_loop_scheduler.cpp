@@ -1,6 +1,7 @@
 #include "file_fixture.h"
 #include <iiSDKCore/Runtime/EventLoop.h>
 #include <iiSDKCore/Runtime/FrameLoop.h>
+#include <iiSDKCore/Runtime/HostLoop.h>
 #include <iiSDKCore/IO/NativePipe.h>
 #include <array>
 #include <future>
@@ -16,6 +17,11 @@ namespace ii::runtime::scheduler_test {
 // Per-thread measurements exclude other loops, monitor activity and fixtures.
 thread_local std::size_t acquisitions=0, locks_held=0, clock_samples=0;
 thread_local Task after_probe, before_retry;
+thread_local bool reject_monitor=false, reject_storage=false;
+void before_reserve() {
+    if (std::exchange(reject_storage,false)) throw std::bad_alloc{};
+}
+bool reject_monitor_start() noexcept { return std::exchange(reject_monitor,false); }
 #if defined(__EMSCRIPTEN__)
 thread_local bool force_would_block=false;
 #endif
@@ -263,7 +269,57 @@ void io_lifecycle() {
 #endif
 }
 
+// The first failed native monitor launch must not consume capacity, poison
+// the host or prevent a subsequent unrelated event from being dispatched.
+void storage_failure() {
+    EventLoop loop(1);
+    hook::reject_storage=true;
+    check(loop.post([]{}).error==SubmitError::unavailable,"storage rejection on post");
+    hook::reject_storage=true;
+    check(loop.watch(Channel{},Interest::readable,[](auto){}).error==SubmitError::unavailable,
+          "storage rejection on watch");
+    hook::reject_storage=true;
+    auto tick=loop.realtime({.period=100ms,.deadline=100ms,.runtime=5ms},[](auto const&){return SliceResult::stop;});
+    check(tick.error==SubmitError::unavailable && loop.stats().rejected==3 &&
+          loop.stats().pending==0 && loop.post([]{}) && loop.poll()==1,"failed admission released the slot");
+}
+void monitor_failure() {
+    EventLoop loop(1);
+    HostLoop host(loop,[]() noexcept {});
+    hook::reject_monitor=true;
+    auto watch=loop.watch(Channel{},Interest::readable,[](Result<void>){});
+    check(watch.error==SubmitError::unavailable && !watch.token.pending() &&
+          loop.stats().pending==0 && loop.stats().rejected==1,"monitor launch rejection");
+    bool done=false;
+    check(bool(loop.post([&]{done=true;})) && loop.poll()==1 && done,"host survived admission failure");
+#if !defined(__EMSCRIPTEN__)
+    check(bool(loop.watch(Channel{},Interest::readable,[](Result<void>){})) &&
+          host.io_waiter_active(),"monitor launch retry");
+#endif
+}
+
+// A channel may be admitted while an older snapshot is being probed without
+// the scheduler lock. Failure of that snapshot cannot complete the new one.
+void failed_snapshot() {
+    EventLoop loop(3);
+    bool failed=false, independent=false, continued=false;
+    check(bool(loop.watch(Channel{},Interest::readable,[&](Result<void> result) {
+        failed=!result && result.error().code==ErrorCode::system_error;
+    })),"seed failing snapshot");
+    hook::after_probe=[&] {
+        check(bool(loop.watch(Channel{},Interest::readable,[&](Result<void> result) {
+            independent=!result && result.error().code==ErrorCode::closed;
+        })),"late watch admission");
+        throw std::runtime_error("native probe failed");
+    };
+    check(bool(loop.post([&]{continued=true;})),"ordinary event admission");
+    (void)loop.poll({4,1s});
+    check(failed && independent && continued && loop.failure_count()==1 &&
+          loop.take_failure() && loop.stats().pending==0,"probe failure leaked into a newer I/O operation");
+}
+
 void io_admission() {
+    failed_snapshot();
     EventLoop loop(2);
 #if defined(__EMSCRIPTEN__)
     unsigned delivered=0;
@@ -376,6 +432,8 @@ int main(int argc,char** argv) {
         else if (test=="io-lifecycle") io_lifecycle();
         else if (test=="io-admission") io_admission();
         else if (test=="io-retry") io_retry();
+        else if (test=="monitor-failure") monitor_failure();
+        else if (test=="storage-failure") storage_failure();
 #if !defined(__EMSCRIPTEN__) || defined(__EMSCRIPTEN_PTHREADS__)
         else if (test=="stop-io") stop_io();
 #endif

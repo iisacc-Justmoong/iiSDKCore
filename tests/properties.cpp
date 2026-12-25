@@ -45,6 +45,11 @@ struct CountedValue {
 
 int main() {
     try {
+        // A change observer may remove the property owner synchronously.
+        std::unique_ptr<ObjectProperties> transient;
+        transient=std::make_unique<ObjectProperties>(schema(),editable(),[&](const PropertyChange&){transient.reset();});
+        const auto removed=transient->queries().send(PropertyWrite{{"audio","output","level"},2});
+        check(removed && *removed && !transient,"observer release invalidated the in-flight write");
         std::vector<PropertyChange> changes;
         ObjectProperties first(schema(), editable(), [&](const PropertyChange& change) {
             changes.push_back(change);
