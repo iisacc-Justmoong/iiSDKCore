@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/runtime.md",
-    "sha256": "6c94325013d99f8af9791f2e2b4522d069ab12b68baeaefc33264d448e86123f",
-    "bytes": 17366,
-    "line_count": 132,
+    "sha256": "b5c6b4e65cedd406129f5208ac187be6ec366c36bf66e06a4aacc1dc076cf5f1",
+    "bytes": 18912,
+    "line_count": 145,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -335,7 +335,7 @@
       "kind": "paragraph",
       "start_line": 54,
       "end_line": 54,
-      "raw": "콜백 예외는 해당 작업을 해제한 뒤 `poll`/`run` 호출자에게 전달된다. 실패한 주기 작업은 재예약하지 않는다. 다른 작업은 유지되며 호출자가 재실행 또는 종료를 결정한다. BrowserLoop는 C 콜백 경계를 넘어 예외를 던지지 않고 예외를 저장하고 루프를 종료한다. 호스트는 `rethrow_if_failed()`로 확인한다.\n"
+      "raw": "`EventLoop`는 기본적으로 `CallbackFailurePolicy::isolate`를 사용한다. 예외를 던진 작업을 한 번 처리한 것으로 집계하고 슬롯을 정리한다. 실패한 주기 작업은 다시 예약하지 않으며 같은 `poll`이나 `run`은 남은 예산 안에서 다른 작업을 계속한다. 원래 예외를 받아 직접 복구하는 드라이버는 `EventLoop(capacity, CallbackFailurePolicy::propagate)`를 선택할 수 있다. 이때 호출자는 실패한 콜백의 예외를 직접 처리해야 한다. `BrowserLoop`의 드라이버까지 도달한 실패는 C 콜백 안에서 보관하고 `rethrow_if_failed()`로 전달한다.\n"
     },
     {
       "id": "b000040",
@@ -677,6 +677,111 @@
       "start_line": 132,
       "end_line": 132,
       "raw": "설치 소비자 검사는 결과를 표준 출력으로 보고하고 임시 스테이징을 정리한다. 별도 결과 JSON을 `build/`에 남기지 않는다.\n"
+    },
+    {
+      "id": "b000084",
+      "kind": "blank",
+      "start_line": 133,
+      "end_line": 133,
+      "raw": "\n"
+    },
+    {
+      "id": "b000085",
+      "kind": "heading",
+      "start_line": 134,
+      "end_line": 134,
+      "raw": "## 실패 관찰과 I/O 대기\n",
+      "level": 2,
+      "title": "실패 관찰과 I/O 대기"
+    },
+    {
+      "id": "b000086",
+      "kind": "blank",
+      "start_line": 135,
+      "end_line": 135,
+      "raw": "\n"
+    },
+    {
+      "id": "b000087",
+      "kind": "list",
+      "start_line": 136,
+      "end_line": 138,
+      "raw": "- `failure_count()`는 누적된 실패 수이다. 기본 정책에서 `take_failure()`는 보관 중인 첫 예외를 한 번만 꺼낸다. 예외를 꺼내도 누적 수는 유지된다. 추가 예외를 무제한 보관하지 않으므로 작업별 결과가 필요하면 각 요청의 완료 경로를 사용한다.\n- 반환값이 없는 네이티브 콜백은 `Sender::report_failure(std::current_exception())`로 복구한 실패를 보고할 수 있다. 이 호출은 별도 작업을 예약하지 않는다. 사용자 캡처와 예외 객체를 해제할 때 루프 잠금을 보유하지 않아야 재진입할 수 있다.\n- I/O 대기 준비나 대기 자체가 실패하면 그 대기에 참여한 미완료 요청에 `io::ErrorCode::system_error`를 돌려준다. 대기 도중 새로 등록된 요청과 이미 완료된 요청은 제외한다. 실패한 작업의 외부 부작용은 자동으로 되돌리거나 재시도하지 않는다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "`failure_count()`는 누적된 실패 수이다. 기본 정책에서 `take_failure()`는 보관 중인 첫 예외를 한 번만 꺼낸다. 예외를 꺼내도 누적 수는 유지된다. 추가 예외를 무제한 보관하지 않으므로 작업별 결과가 필요하면 각 요청의 완료 경로를 사용한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "반환값이 없는 네이티브 콜백은 `Sender::report_failure(std::current_exception())`로 복구한 실패를 보고할 수 있다. 이 호출은 별도 작업을 예약하지 않는다. 사용자 캡처와 예외 객체를 해제할 때 루프 잠금을 보유하지 않아야 재진입할 수 있다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "I/O 대기 준비나 대기 자체가 실패하면 그 대기에 참여한 미완료 요청에 `io::ErrorCode::system_error`를 돌려준다. 대기 도중 새로 등록된 요청과 이미 완료된 요청은 제외한다. 실패한 작업의 외부 부작용은 자동으로 되돌리거나 재시도하지 않는다.",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000088",
+      "kind": "blank",
+      "start_line": 139,
+      "end_line": 139,
+      "raw": "\n"
+    },
+    {
+      "id": "b000089",
+      "kind": "thematic_break",
+      "start_line": 140,
+      "end_line": 140,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000090",
+      "kind": "paragraph",
+      "start_line": 141,
+      "end_line": 141,
+      "raw": "수정: Codex (GPT-6) · 2026-12-26 00:09 KST · 이벤트 예외 격리, I/O 대기 범위와 예외 회수 계약을 명시한다.\n"
+    },
+    {
+      "id": "b000091",
+      "kind": "blank",
+      "start_line": 142,
+      "end_line": 142,
+      "raw": "\n"
+    },
+    {
+      "id": "b000092",
+      "kind": "heading",
+      "start_line": 143,
+      "end_line": 143,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000093",
+      "kind": "blank",
+      "start_line": 144,
+      "end_line": 144,
+      "raw": "\n"
+    },
+    {
+      "id": "b000094",
+      "kind": "list",
+      "start_line": 145,
+      "end_line": 145,
+      "raw": "- 변경: Codex | 2026-12-26T00:09:13+09:00 | 이벤트 예외 격리, I/O 대기 범위와 예외 회수 계약을 명시한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-26T00:09:13+09:00 | 이벤트 예외 격리, I/O 대기 범위와 예외 회수 계약을 명시한다.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -751,6 +856,22 @@
       "title": "외부 호스트 연결 (0.16)",
       "anchor": "외부-호스트-연결-016",
       "start_line": 123
+    },
+    {
+      "block_id": "b000085",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "실패 관찰과 I/O 대기",
+      "anchor": "실패-관찰과-io-대기",
+      "start_line": 134
+    },
+    {
+      "block_id": "b000092",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 143
     }
   ],
   "indexes": {
@@ -828,7 +949,7 @@
       {
         "block_id": "b000039",
         "line": 54,
-        "text": "콜백 예외는 해당 작업을 해제한 뒤 `poll`/`run` 호출자에게 전달된다. 실패한 주기 작업은 재예약하지 않는다. 다른 작업은 유지되며 호출자가 재실행 또는 종료를 결정한다. BrowserLoop는 C 콜백 경계를 넘어 예외를 던지지 않고 예외를 저장하고 루프를 종료한다. 호스트는 `rethrow_if_failed()`로 확인한다.",
+        "text": "`EventLoop`는 기본적으로 `CallbackFailurePolicy::isolate`를 사용한다. 예외를 던진 작업을 한 번 처리한 것으로 집계하고 슬롯을 정리한다. 실패한 주기 작업은 다시 예약하지 않으며 같은 `poll`이나 `run`은 남은 예산 안에서 다른 작업을 계속한다. 원래 예외를 받아 직접 복구하는 드라이버는 `EventLoop(capacity, CallbackFailurePolicy::propagate)`를 선택할 수 있다. 이때 호출자는 실패한 콜백의 예외를 직접 처리해야 한다. `BrowserLoop`의 드라이버까지 도달한 실패는 C 콜백 안에서 보관하고 `rethrow_if_failed()`로 전달한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
@@ -873,6 +994,20 @@
         "text": "이전 크로스 플랫폼 조사에 사용된 Linux·Windows 툴체인과 소스 스냅샷은 `resources/.recovery/core-history-20261030/`에 보존한다. 과거 툴체인 설정에 기록된 `build/` 절대 경로는 당시 경로이며 재사용 전에 현재 위치로 조정해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000087",
+        "line": 137,
+        "text": "- 반환값이 없는 네이티브 콜백은 `Sender::report_failure(std::current_exception())`로 복구한 실패를 보고할 수 있다. 이 호출은 별도 작업을 예약하지 않는다. 사용자 캡처와 예외 객체를 해제할 때 루프 잠금을 보유하지 않아야 재진입할 수 있다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000087",
+        "line": 138,
+        "text": "- I/O 대기 준비나 대기 자체가 실패하면 그 대기에 참여한 미완료 요청에 `io::ErrorCode::system_error`를 돌려준다. 대기 도중 새로 등록된 요청과 이미 완료된 요청은 제외한다. 실패한 작업의 외부 부작용은 자동으로 되돌리거나 재시도하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
       }
     ],
     "commands": [

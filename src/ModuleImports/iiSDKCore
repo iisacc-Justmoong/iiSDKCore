@@ -50,10 +50,13 @@
 #include <iiSDKCore/Runtime/FrameLoop.h>
 #include <iiSDKCore/Runtime/Operation.h>
 #include <iiSDKCore/IO/NativePipe.h>
+#include <iiSDKCore/IO/StreamOutput.h>
 #include <iiSDKCore/Process/Process.h>
 #include <iiSDKCore/Process/ProcessC.h>
 #include <iiSDKCore/Runtime/HostLoop.h>
 #include <iiSDKCore/Runtime/Application.h>
+#include <iiSDKCore/Runtime/FeatureRequest.h>
+#include <iiSDKCore/Runtime/FeatureRequestC.h>
 #include <iiSDKCore/IO/MemoryMap.h>
 #include <iiSDKCore/Resource/Pack.h>
 #include <iiSDKCore/Runtime/QueryStream.h>

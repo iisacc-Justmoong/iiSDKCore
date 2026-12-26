@@ -1,5 +1,5 @@
 #include <iiSDKCore/Runtime/Application.h>
-#include <iostream>
+#include <iiSDKCore/IO/StreamOutput.h>
 #if defined(_WIN32)
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -13,14 +13,19 @@
 #endif
 
 namespace {
+// Console delivery is optional. A closed error pipe must leave the original
+// startup result intact and must not force retries of an application hook.
+void diagnostic(std::string_view message) {
+    (void)ii::io::write_stream(stderr,message);
+}
 int failure(const ii::core::Error& error) {
-    std::cerr << error.message;
+    diagnostic(error.message);
     if (error.cause) {
         try { std::rethrow_exception(error.cause); }
-        catch (const std::exception& cause) { std::cerr << ": " << cause.what(); }
-        catch (...) { std::cerr << ": native callback exception"; }
+        catch (const std::exception& cause) { diagnostic(": "); diagnostic(cause.what()); }
+        catch (...) { diagnostic(": native callback exception"); }
     }
-    std::cerr << '\n';
+    diagnostic("\n");
     return 1;
 }
 }
@@ -51,6 +56,6 @@ int main(int argc, char** argv) {
         if (!result) return failure(result.error());
         return *result;
     } catch (const std::exception& error) {
-        std::cerr << "Application startup failed: " << error.what() << '\n'; return 1;
-    } catch (...) { std::cerr << "Application startup failed\n"; return 1; }
+        diagnostic("Application startup failed: "); diagnostic(error.what()); diagnostic("\n"); return 1;
+    } catch (...) { diagnostic("Application startup failed\n"); return 1; }
 }

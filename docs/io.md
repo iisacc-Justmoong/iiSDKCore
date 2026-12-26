@@ -166,3 +166,17 @@ backends, SIGPIPE handling, bounded pumping and owner/tree cancellation.
 ## Read-only native mappings (0.17)
 
 IO/MemoryMap.h maps a storage-provided file Channel without creating or reopening it by path. MappedRegion owns the OS view, supports bounded slices and explicit paging hints, and can back immutable resource packs. Closing a Channel does not unmap retained views. The file must remain immutable; OS-backed mapping is unsupported on WASM. See [resources.md](resources.md) for lifetime, paging, error and platform contracts.
+
+## 프로세스 응답과 진단 출력
+
+- `iiSDKCore::Runtime`을 사용하는 코드는 `<iiSDKCore/IO/StreamOutput.h>`의 `ii::io::write_stream(std::FILE*, std::string_view)`로 바이트를 동기 전송할 수 있다. 출력 스트림과 바이트는 호출자가 소유한다. 먼저 다른 기록기의 버퍼를 비우고 호출이 끝날 때까지 스트림을 열어 둔다. 같은 디스크립터와 복제본을 동시에 다른 기록기에 넘기지 않는다.
+- POSIX 파이프와 소켓은 데이터가 표준 입출력 버퍼에 남지 않게 직접 전송한다. 소켓은 지원하는 플랫폼에서 송신별 `MSG_NOSIGNAL`을 사용한다. Darwin의 파이프는 호출 전의 `F_GETNOSIGPIPE` 값을 복원한다. 스레드 마스크를 쓰는 플랫폼에서는 호출 전부터 보류된 신호를 소비하지 않는다. 프로세스의 신호 처리기 설정은 유지한다.
+- 연결이 끊기면 `ErrorCode::closed`와 네이티브 오류 코드를 확인할 수 있다. 일부 바이트를 이미 기록했을 수 있으므로 실패만 보고 전체 메시지를 다시 보내지 않는다. 수신자가 읽지 않는 열린 파이프는 호출을 지연시킬 수 있다. 응답 시간 제한이나 취소가 필요하면 `Channel`의 준비 대기와 비동기 요청을 사용한다.
+- `ApplicationEntry`는 오류 메시지를 기록하지 못해도 원래 초기화 오류 코드를 유지한다. `iiSDKCore.StreamOutput`은 파이프·소켓 단절과 이후의 정상 바이너리 출력, `iiSDKCore.Application.output_closed`는 표준 오류의 읽기 끝이 닫힌 진입점을 검사한다.
+
+---
+수정: Codex (GPT-6) · 2026-12-26 02:30 KST · 호출자가 소유한 출력 스트림에서 연결이 끊겼을 때의 실패 처리와 검증 범위를 명시한다.
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-26T02:30:52+09:00 | 호출자가 소유한 출력 스트림에서 연결이 끊겼을 때의 실패 처리와 검증 범위를 명시한다.

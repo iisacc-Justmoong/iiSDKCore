@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/operation.md",
-    "sha256": "dd8a7ac64130872583d660eeb8377b90017748f3741638c2032bc2ee8dabbdaf",
-    "bytes": 7128,
-    "line_count": 103,
+    "sha256": "3c899d420362b976a771dd482cbb78ab6836ea825885ac3ff1ccaa1bfe8f3d02",
+    "bytes": 13484,
+    "line_count": 193,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -43,9 +43,9 @@
       "kind": "heading",
       "start_line": 3,
       "end_line": 3,
-      "raw": "## 0.20의 두 단계 소유자 종료\n",
+      "raw": "## 기능 요청과 의존성 준비\n",
       "level": 2,
-      "title": "0.20의 두 단계 소유자 종료"
+      "title": "기능 요청과 의존성 준비"
     },
     {
       "id": "b000004",
@@ -58,67 +58,338 @@
       "id": "b000005",
       "kind": "paragraph",
       "start_line": 5,
-      "end_line": 9,
-      "raw": "OperationOwner.request_close()는 소유자 stop을 요청하고 대기 작업을 취소하되 활성 작업을\n기다리지 않는다. close()가 최종 실행·캡처 장벽이다. ComputeRouter는 모든 실행 자원에\n중단을 먼저 전달한 뒤 기다리기 위해 두 단계를 조합한다. 기존 Operation 상태·오류·\n부수 효과 의미는 유지한다. 실제 자식 프로세스 연결은 [컴퓨팅 라우터](compute-router.md)를\n따르며 tests/compute_router.cpp에서 소유자 종료와 자식 정리를 검사한다.\n"
+      "end_line": 10,
+      "raw": "앱은 사용자의 동작을 등록된 기능 ID로 변환하고 `ii::runtime::request_feature`에 전달한다.\n`iiSDKCore::Runtime`을 연결하고 `#include <iiSDKCore>` 또는\n`#include <iiSDKCore/Runtime/FeatureRequest.h>`를 사용한다.\n기능별로 필요한 의존성 ID와 실행 함수를 등록한다. 의존성별로 선행 ID, 검사 함수와\n필요한 경우 빌드 함수를 등록한다. 플랫폼, 버전, 권한, 모델이나 도구의 실제 사용 가능\n여부를 판단하는 기준은 앱이 제공한다. Core는 입력 문장을 명령으로 해석하지 않는다.\n"
     },
     {
       "id": "b000006",
       "kind": "blank",
-      "start_line": 10,
-      "end_line": 10,
+      "start_line": 11,
+      "end_line": 11,
       "raw": "\n"
     },
     {
       "id": "b000007",
-      "kind": "paragraph",
-      "start_line": 11,
-      "end_line": 15,
-      "raw": "`Runtime/Operation.h` composes existing executors and TaskScope. It does not change\nQueryPort admission, cancellation or receiver-domain completion semantics. Use\ntyped domain requests/responses and QueryPort for object communication. Use an\nOperation when a caller must retain a result even if queued work is removed.\nThe first production consumer is iiCSMIDI's owned-buffer asynchronous decoder.\n"
+      "kind": "list",
+      "start_line": 12,
+      "end_line": 16,
+      "raw": "- `FeatureMode::inspect`는 선택한 기능의 전이 의존성을 검사한다. 준비 상태는\n  `ready`, 빌드가 필요한 경우는 `needs_build`, 자동 준비가 불가능한 경우는 `blocked`이다.\n- `FeatureMode::prepare`는 필요한 항목만 빌드하고 검증한다. 앱의 실행 함수는 호출하지 않는다.\n- 기본값 `FeatureMode::execute`는 동일한 준비 과정을 거친 뒤 등록된 실행 함수를 한 번 호출한다.\n  완료 상태는 `executed`이다. 실행 함수가 큐에 요청을 넣는 역할이라면 이 상태는 큐에 넣기까지의 성공을 의미한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "`FeatureMode::inspect`는 선택한 기능의 전이 의존성을 검사한다. 준비 상태는",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`FeatureMode::prepare`는 필요한 항목만 빌드하고 검증한다. 앱의 실행 함수는 호출하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기본값 `FeatureMode::execute`는 동일한 준비 과정을 거친 뒤 등록된 실행 함수를 한 번 호출한다.",
+          "checked": null
+        }
+      ]
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 16,
-      "end_line": 16,
+      "start_line": 17,
+      "end_line": 17,
       "raw": "\n"
     },
     {
       "id": "b000009",
-      "kind": "fenced_code",
-      "start_line": 17,
-      "end_line": 33,
-      "raw": "```cpp\nii::runtime::Runtime runtime({.workers=1});\nii::runtime::SerialQueue replies(runtime);\nii::runtime::TaskScope receiver;\nii::runtime::OperationOwner owner;\nauto task = owner.submit<int>(runtime,\n    [](ii::runtime::WorkContext& context) -> ii::core::Result<int> {\n        if (auto ready = context.checkpoint(); !ready)\n            return std::unexpected(ready.error());\n        return 42;\n    });\ntask.then(replies, receiver.sender(), [](auto result) {\n    // Runs in replies' serial domain, and only while receiver remains open.\n    if (result->value) { /* use the immutable owned result */ }\n});\n// owner closes before receiver/replies/runtime are destroyed (reverse order).\n```\n",
-      "language": "cpp",
-      "code": "ii::runtime::Runtime runtime({.workers=1});\nii::runtime::SerialQueue replies(runtime);\nii::runtime::TaskScope receiver;\nii::runtime::OperationOwner owner;\nauto task = owner.submit<int>(runtime,\n    [](ii::runtime::WorkContext& context) -> ii::core::Result<int> {\n        if (auto ready = context.checkpoint(); !ready)\n            return std::unexpected(ready.error());\n        return 42;\n    });\ntask.then(replies, receiver.sender(), [](auto result) {\n    // Runs in replies' serial domain, and only while receiver remains open.\n    if (result->value) { /* use the immutable owned result */ }\n});\n// owner closes before receiver/replies/runtime are destroyed (reverse order).\n",
-      "closed": true
+      "kind": "heading",
+      "start_line": 18,
+      "end_line": 18,
+      "raw": "### 실행 계약\n",
+      "level": 3,
+      "title": "실행 계약"
     },
     {
       "id": "b000010",
+      "kind": "blank",
+      "start_line": 19,
+      "end_line": 19,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "list",
+      "start_line": 20,
+      "end_line": 33,
+      "raw": "1. `FeatureCatalog`에서 요청한 기능과 그 선행 관계만 찾는다. 알 수 없는 ID, 순환,\n   검사 함수 누락, 실행 모드의 실행 함수 누락은 콜백을 호출하기 전에 `core::Result` 오류로 반환한다.\n2. `DependencyGraph` 순서로 각 항목을 검사한다. `available`은 그대로 사용한다.\n   `missing`과 `incompatible`만 빌드 후보이다. `blocked` 또는 준비가 필요한데 빌드 함수가\n   없는 항목이 있으면 다른 항목도 빌드하지 않는다. 검사 자체의 오류는 `probe_failed`이다.\n3. 같은 요청 안에서 공통 의존성을 한 번만 빌드한다. 앞선 빌드가 뒤의 항목을\n   충족했는지 검사하고 이미 준비되었으면 건너뛴다. 빌드 성공 직후 해당 항목을 재검사한다.\n   하나라도 빌드했다면 마지막에 전체를 재검증한다.\n4. `build_failed`, `verification_failed`, `execution_failed`, `cancelled`는 각각\n   빌드 오류, 준비 상태 미충족, 기능 실행 오류, 협력적 취소를 나타낸다.\n   `FeatureReport`의 `subject`와 `error`에서 실패 대상과 원인을 찾는다.\n   `dependencies`는 검사 순서대로 최초 판정 `before`, 최근 판정 `current`, 빌드 함수 등록 여부\n   `buildable`, 실행 시도 여부 `build_attempted`를 보존한다. 중단된 요청은 확인한 범위까지만 보고한다.\n   이전에 만든 산출물을 자동 삭제하거나 실패한 빌드를 반복하지 않는다.\n",
+      "items": [
+        {
+          "marker": "1.",
+          "text": "`FeatureCatalog`에서 요청한 기능과 그 선행 관계만 찾는다. 알 수 없는 ID, 순환,",
+          "checked": null
+        },
+        {
+          "marker": "2.",
+          "text": "`DependencyGraph` 순서로 각 항목을 검사한다. `available`은 그대로 사용한다.",
+          "checked": null
+        },
+        {
+          "marker": "3.",
+          "text": "같은 요청 안에서 공통 의존성을 한 번만 빌드한다. 앞선 빌드가 뒤의 항목을",
+          "checked": null
+        },
+        {
+          "marker": "4.",
+          "text": "`build_failed`, `verification_failed`, `execution_failed`, `cancelled`는 각각",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000012",
       "kind": "blank",
       "start_line": 34,
       "end_line": 34,
       "raw": "\n"
     },
     {
-      "id": "b000011",
-      "kind": "paragraph",
+      "id": "b000013",
+      "kind": "heading",
       "start_line": 35,
-      "end_line": 41,
-      "raw": "Work returns `core::Result<T>`; T is a concrete non-void type, with\n`std::monostate` available for commands with no data. Admission is immediately\nobservable as SubmitError. Queued/running states have no result. Terminal results\nare immutable shared snapshots; one outcome and at most one observer are\npublished. Snapshot storage is caller-owned and retained independently of the\nowner/executor. Executors bound admission and work capacity; callers bound the\nnumber of retained handles/results. No process-wide operation registry exists.\n"
+      "end_line": 35,
+      "raw": "### 앱 연결 예시\n",
+      "level": 3,
+      "title": "앱 연결 예시"
     },
     {
-      "id": "b000012",
+      "id": "b000014",
       "kind": "blank",
-      "start_line": 42,
-      "end_line": 42,
+      "start_line": 36,
+      "end_line": 36,
       "raw": "\n"
     },
     {
-      "id": "b000013",
-      "start_line": 43,
+      "id": "b000015",
+      "kind": "paragraph",
+      "start_line": 37,
+      "end_line": 39,
+      "raw": "다음 예시에서 `probe_encoder`는 인코더 실행 가능 여부와 필요한 코덱을 확인하는 앱 함수이다.\n`build_encoder`는 앱이 승인한 절대 실행 경로와 인수를 담은 `ii::process::Launch`이고,\n`start_video`는 해당 요청에 필요한 설정을 보유한 실행 함수이다.\n"
+    },
+    {
+      "id": "b000016",
+      "kind": "blank",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "\n"
+    },
+    {
+      "id": "b000017",
+      "kind": "fenced_code",
+      "start_line": 41,
+      "end_line": 49,
+      "raw": "```cpp\nusing namespace ii::runtime;\nFeatureCatalog catalog;\ncatalog.dependencies[\"encoder\"] = {\n    {}, probe_encoder, process_dependency_builder(build_encoder, deadline)\n};\ncatalog.features[\"video\"] = {{\"encoder\"}, start_video};\nauto result = request_feature(catalog, {\"video\", FeatureMode::execute, stop});\n```\n",
+      "language": "cpp",
+      "code": "using namespace ii::runtime;\nFeatureCatalog catalog;\ncatalog.dependencies[\"encoder\"] = {\n    {}, probe_encoder, process_dependency_builder(build_encoder, deadline)\n};\ncatalog.features[\"video\"] = {{\"encoder\"}, start_video};\nauto result = request_feature(catalog, {\"video\", FeatureMode::execute, stop});\n",
+      "closed": true
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 50,
       "end_line": 50,
-      "raw": "- Situation: Executor refuses admission; Result: `rejected`, original `admission()` error; work never starts\n- Situation: Work returns value; Result: `succeeded`, owned value\n- Situation: Work returns error / throws; Result: `failed`, original Error / exception_ptr\n- Situation: Explicit cancellation before execution; Result: `cancelled`, captures retired, no work invoked\n- Situation: Deadline expired before execution; Result: `timed_out`, no work invoked\n- Situation: Owner closes/removes pending work; Result: `owner_removed`, captures retired before close returns\n- Situation: Executor removes pending work; Result: `executor_stopped`, result retained\n- Situation: Running work returns interrupted checkpoint; Result: `owner_removed`, `timed_out` or `cancelled`\n",
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
       "kind": "list",
+      "start_line": 51,
+      "end_line": 61,
+      "raw": "- 앱은 카탈로그와 콜백이 사용하는 자원을 호출이 끝날 때까지 유효하게 유지한다.\n  검사는 여러 번 호출될 수 있으므로 읽기 전용으로 구현한다. 빌드 함수는 결과물 게시를 끝낸 뒤 반환한다.\n- 호출은 현재 실행 영역에서 동기적으로 진행한다. 긴 작업은 앱의 워커로 보내고,\n  같은 산출물을 갱신하는 요청은 같은 `SerialQueue` 등으로 직렬화한다.\n  자동 중복 제거 범위는 요청 하나이다. 서로 다른 프로세스의 동시 빌드는 소유자가 조정한다.\n- `process_dependency_builder`는 앱이 지정한 실행 파일을 인수 배열로 실행하고,\n  종료 상태와 최대 4096바이트의 표준 오류를 확인한다. 절대 마감 시각은 작업마다 새로 설정한다.\n  런타임에 외부 프로세스를 쓸 수 없는 환경은 앱이 제공한 다른 준비 함수 또는 차단 판정을 사용한다.\n  제품별 설치, 네트워크 접근, 권한 부여, 업데이트 정책은 호스트가 관리한다.\n- 실행 함수는 진행 중에 취소된 경우 실제 부수 효과와 일치하는 결과를 반환한다.\n  `std::stop_token`은 실행 중인 임의의 콜백을 강제로 종료하지 않는다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "앱은 카탈로그와 콜백이 사용하는 자원을 호출이 끝날 때까지 유효하게 유지한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "호출은 현재 실행 영역에서 동기적으로 진행한다. 긴 작업은 앱의 워커로 보내고,",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`process_dependency_builder`는 앱이 지정한 실행 파일을 인수 배열로 실행하고,",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "실행 함수는 진행 중에 취소된 경우 실제 부수 효과와 일치하는 결과를 반환한다.",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 62,
+      "end_line": 62,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "heading",
+      "start_line": 63,
+      "end_line": 63,
+      "raw": "### C 및 Python 연결\n",
+      "level": 3,
+      "title": "C 및 Python 연결"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 64,
+      "end_line": 64,
+      "raw": "\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "paragraph",
+      "start_line": 65,
+      "end_line": 67,
+      "raw": "C 호출자는 `Runtime/FeatureRequestC.h`의 `iisdkcore_request_feature`에 선택한 기능을 첫 노드로,\n의존성을 후속 노드로 전달한다. 콜백의 문자열과 노드 배열은 빌린 값이다. 최종 상태와 진단은\n마지막 방문 콜백에서 복사한다. 함수 반환값 0은 보고서를 전달했다는 뜻이다.\n"
+    },
+    {
+      "id": "b000024",
+      "kind": "blank",
+      "start_line": 68,
+      "end_line": 68,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 69,
+      "end_line": 72,
+      "raw": "공유 라이브러리 설치본의 `share/iiSDKCore/python`에서 `iisdkcore_features`를 가져온다.\n검사 함수는 상태 이름과 설명을 반환하고, 빌드 함수와 실행 함수는 성공 시 `None`을 반환한다.\n실패 시 예외를 발생시킨다. 잘못된 요청은 `ValueError`, 정상적으로 처리된 요청의 실제 결과는\n`FeatureReport.status`로 구분한다.\n"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 73,
+      "end_line": 73,
+      "raw": "\n"
+    },
+    {
+      "id": "b000027",
+      "kind": "fenced_code",
+      "start_line": 74,
+      "end_line": 81,
+      "raw": "```python\nfrom iisdkcore_features import Feature, Dependency, request_feature\n\nfeatures = {\"video\": Feature((\"encoder\",), start_video)}\ndependencies = {\"encoder\": Dependency(probe_encoder, build_encoder)}\nreport = request_feature(core_library_path, features, dependencies, \"video\",\n                         mode=\"execute\", cancelled=cancelled)\n```\n",
+      "language": "python",
+      "code": "from iisdkcore_features import Feature, Dependency, request_feature\n\nfeatures = {\"video\": Feature((\"encoder\",), start_video)}\ndependencies = {\"encoder\": Dependency(probe_encoder, build_encoder)}\nreport = request_feature(core_library_path, features, dependencies, \"video\",\n                         mode=\"execute\", cancelled=cancelled)\n",
+      "closed": true
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 82,
+      "end_line": 82,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 83,
+      "end_line": 84,
+      "raw": "C++과 Python은 같은 Core 그래프와 준비 절차를 사용한다. `iiSDKCore.FeatureRequest`와\n`iiSDKCore.FeatureRequestPython` 자동 시험에서 검사, 준비, 실행, 실패 및 중복 빌드 방지를 검증한다.\n"
+    },
+    {
+      "id": "b000030",
+      "kind": "blank",
+      "start_line": 85,
+      "end_line": 85,
+      "raw": "\n"
+    },
+    {
+      "id": "b000031",
+      "kind": "heading",
+      "start_line": 86,
+      "end_line": 86,
+      "raw": "## 0.20의 두 단계 소유자 종료\n",
+      "level": 2,
+      "title": "0.20의 두 단계 소유자 종료"
+    },
+    {
+      "id": "b000032",
+      "kind": "blank",
+      "start_line": 87,
+      "end_line": 87,
+      "raw": "\n"
+    },
+    {
+      "id": "b000033",
+      "kind": "paragraph",
+      "start_line": 88,
+      "end_line": 92,
+      "raw": "OperationOwner.request_close()는 소유자 stop을 요청하고 대기 작업을 취소하되 활성 작업을\n기다리지 않는다. close()가 최종 실행·캡처 장벽이다. ComputeRouter는 모든 실행 자원에\n중단을 먼저 전달한 뒤 기다리기 위해 두 단계를 조합한다. 기존 Operation 상태·오류·\n부수 효과 의미는 유지한다. 실제 자식 프로세스 연결은 [컴퓨팅 라우터](compute-router.md)를\n따르며 tests/compute_router.cpp에서 소유자 종료와 자식 정리를 검사한다.\n"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 93,
+      "end_line": 93,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "paragraph",
+      "start_line": 94,
+      "end_line": 98,
+      "raw": "`Runtime/Operation.h` composes existing executors and TaskScope. It does not change\nQueryPort admission, cancellation or receiver-domain completion semantics. Use\ntyped domain requests/responses and QueryPort for object communication. Use an\nOperation when a caller must retain a result even if queued work is removed.\nThe first production consumer is iiCSMIDI's owned-buffer asynchronous decoder.\n"
+    },
+    {
+      "id": "b000036",
+      "kind": "blank",
+      "start_line": 99,
+      "end_line": 99,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "fenced_code",
+      "start_line": 100,
+      "end_line": 116,
+      "raw": "```cpp\nii::runtime::Runtime runtime({.workers=1});\nii::runtime::SerialQueue replies(runtime);\nii::runtime::TaskScope receiver;\nii::runtime::OperationOwner owner;\nauto task = owner.submit<int>(runtime,\n    [](ii::runtime::WorkContext& context) -> ii::core::Result<int> {\n        if (auto ready = context.checkpoint(); !ready)\n            return std::unexpected(ready.error());\n        return 42;\n    });\ntask.then(replies, receiver.sender(), [](auto result) {\n    // Runs in replies' serial domain, and only while receiver remains open.\n    if (result->value) { /* use the immutable owned result */ }\n});\n// owner closes before receiver/replies/runtime are destroyed (reverse order).\n```\n",
+      "language": "cpp",
+      "code": "ii::runtime::Runtime runtime({.workers=1});\nii::runtime::SerialQueue replies(runtime);\nii::runtime::TaskScope receiver;\nii::runtime::OperationOwner owner;\nauto task = owner.submit<int>(runtime,\n    [](ii::runtime::WorkContext& context) -> ii::core::Result<int> {\n        if (auto ready = context.checkpoint(); !ready)\n            return std::unexpected(ready.error());\n        return 42;\n    });\ntask.then(replies, receiver.sender(), [](auto result) {\n    // Runs in replies' serial domain, and only while receiver remains open.\n    if (result->value) { /* use the immutable owned result */ }\n});\n// owner closes before receiver/replies/runtime are destroyed (reverse order).\n",
+      "closed": true
+    },
+    {
+      "id": "b000038",
+      "kind": "blank",
+      "start_line": 117,
+      "end_line": 117,
+      "raw": "\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "paragraph",
+      "start_line": 118,
+      "end_line": 124,
+      "raw": "Work returns `core::Result<T>`; T is a concrete non-void type, with\n`std::monostate` available for commands with no data. Admission is immediately\nobservable as SubmitError. Queued/running states have no result. Terminal results\nare immutable shared snapshots; one outcome and at most one observer are\npublished. Snapshot storage is caller-owned and retained independently of the\nowner/executor. Executors bound admission and work capacity; callers bound the\nnumber of retained handles/results. No process-wide operation registry exists.\n"
+    },
+    {
+      "id": "b000040",
+      "kind": "blank",
+      "start_line": 125,
+      "end_line": 125,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "list",
+      "start_line": 126,
+      "end_line": 133,
+      "raw": "- Situation: Executor refuses admission; Result: `rejected`, original `admission()` error; work never starts\n- Situation: Work returns value; Result: `succeeded`, owned value\n- Situation: Work returns error / throws; Result: `failed`, original Error / exception_ptr\n- Situation: Explicit cancellation before execution; Result: `cancelled`, captures retired, no work invoked\n- Situation: Deadline expired before execution; Result: `timed_out`, no work invoked\n- Situation: Owner closes/removes pending work; Result: `owner_removed`, captures retired before close returns\n- Situation: Executor removes pending work; Result: `executor_stopped`, result retained\n- Situation: Running work returns interrupted checkpoint; Result: `owner_removed`, `timed_out` or `cancelled`\n",
       "items": [
         {
           "marker": "-",
@@ -163,118 +434,176 @@
       ]
     },
     {
-      "id": "b000014",
+      "id": "b000042",
       "kind": "blank",
-      "start_line": 51,
-      "end_line": 51,
+      "start_line": 134,
+      "end_line": 134,
       "raw": "\n"
     },
     {
-      "id": "b000015",
+      "id": "b000043",
       "kind": "paragraph",
-      "start_line": 52,
-      "end_line": 60,
+      "start_line": 135,
+      "end_line": 143,
       "raw": "`cancel()` requests stop, tries native executor queue cancellation and returns\nwhether it made a new request. Running C++ callbacks are not preempted. Checkpoints\ncombine the owner's std::stop_token, the operation's std::stop_token and the\nmonotonic Deadline. During overlapping interruptions owner removal precedes\ndeadline, which precedes explicit cancellation. External APIs can bridge either\nstop token through `std::stop_callback`; their resource cleanup remains theirs.\nDeadlines do not start watchdog threads or timer services: queued work settles\nwhen dispatched/retired; executing work observes expiry at checkpoints. A\ndeadline alone never asserts that an external side effect was undone.\n"
     },
     {
-      "id": "b000016",
+      "id": "b000044",
       "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 144,
+      "end_line": 144,
       "raw": "\n"
     },
     {
-      "id": "b000017",
+      "id": "b000045",
       "kind": "paragraph",
-      "start_line": 62,
-      "end_line": 67,
+      "start_line": 145,
+      "end_line": 150,
       "raw": "`mark_effects(none/possible/committed)` monotonically records external state.\nBefore starting a possibly partial write/transfer, mark possible; mark committed\nonly after confirmation. A successful return after a stop request remains success\nwith committed effects. Failure/cancellation after partial work retains possible\nor committed effects. This permits domain-specific reconciliation instead of\ninventing rollback. The pure MIDI decoder always has no side effects.\n"
     },
     {
-      "id": "b000018",
+      "id": "b000046",
       "kind": "blank",
-      "start_line": 68,
-      "end_line": 68,
+      "start_line": 151,
+      "end_line": 151,
       "raw": "\n"
     },
     {
-      "id": "b000019",
+      "id": "b000047",
       "kind": "paragraph",
-      "start_line": 69,
-      "end_line": 75,
+      "start_line": 152,
+      "end_line": 158,
       "raw": "`wait_for` uses steady time. A wait timeout only stops observing and leaves work\nunchanged. Runtime workers and browser main threads return `would_block` for an\nunfinished result. Event-loop/UI host callbacks must poll `result()` or register\ncompletion, not block their dispatch thread. This facility provides no fixed OS\nthread affinity: SerialQueue guarantees FIFO exclusion but may move between\nworkers. Use existing Thread + EventLoop when an API requires fixed thread\nexecution. `tests/operation.cpp` verifies both execution contexts.\n"
     },
     {
-      "id": "b000020",
+      "id": "b000048",
       "kind": "blank",
-      "start_line": 76,
-      "end_line": 76,
+      "start_line": 159,
+      "end_line": 159,
       "raw": "\n"
     },
     {
-      "id": "b000021",
+      "id": "b000049",
       "kind": "paragraph",
-      "start_line": 77,
-      "end_line": 85,
+      "start_line": 160,
+      "end_line": 168,
       "raw": "`then` registers one completion observer, including after a result exists. The\ncaller supplies a live reply executor and a `TaskScope::Sender`. The copyable\nsender holds only a weak admission endpoint; owner close/removal safely rejects\nlate posts and cancels already queued receiver callbacks. It never revives the\nreceiver. `completion_submission()` reports whether the reply was admitted;\nadmission does not guarantee delivery after receiver/executor shutdown. Reply\nexecutors outlive all completion submission attempts, and receiver scopes close\nbefore their captured state is released. Callback exceptions follow the reply\nexecutor's existing failure contract. Do not retain WorkContext references.\n"
     },
     {
-      "id": "b000022",
+      "id": "b000050",
       "kind": "blank",
-      "start_line": 86,
-      "end_line": 86,
+      "start_line": 169,
+      "end_line": 169,
       "raw": "\n"
     },
     {
-      "id": "b000023",
+      "id": "b000051",
       "kind": "paragraph",
-      "start_line": 87,
-      "end_line": 91,
+      "start_line": 170,
+      "end_line": 174,
       "raw": "`OperationOwner::close` requests cooperative stop before applying TaskScope's\nstop-admission, cancel-queued, wait-active, destroy-captures barrier. The owner\nmust not be destroyed from its own callback or a worker where joining would\nblock; the existing self_join/would_block contracts remain in force. Results can\noutlive this boundary, but receiver callbacks cannot outlive their own scope.\n"
     },
     {
-      "id": "b000024",
+      "id": "b000052",
       "kind": "blank",
-      "start_line": 92,
-      "end_line": 92,
+      "start_line": 175,
+      "end_line": 175,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000053",
       "kind": "paragraph",
-      "start_line": 93,
-      "end_line": 99,
+      "start_line": 176,
+      "end_line": 182,
       "raw": "The Emscripten libc++ shipped with the tested toolchain gates standard stop_token\nbehind `-fexperimental-library`. Runtime exports this compile option on Emscripten\nso consumers use the same std::stop_token API; Contracts-only code needs no such\noption. No custom stop-token substitute or interpreter is introduced. The tracked\nwork test is configured as a pthread program with a prewarmed pool and main proxy,\nlike the other worker-owning runtime tests. The 339 checks also execute as WASM32\nunder Node. This is not browser-host or full-runtime-suite execution evidence.\n"
     },
     {
-      "id": "b000026",
+      "id": "b000054",
       "kind": "blank",
-      "start_line": 100,
-      "end_line": 100,
+      "start_line": 183,
+      "end_line": 183,
       "raw": "\n"
     },
     {
-      "id": "b000027",
+      "id": "b000055",
       "kind": "heading",
-      "start_line": 101,
-      "end_line": 101,
+      "start_line": 184,
+      "end_line": 184,
       "raw": "## External host completion (0.16)\n",
       "level": 2,
       "title": "External host completion (0.16)"
     },
     {
-      "id": "b000028",
+      "id": "b000056",
       "kind": "blank",
-      "start_line": 102,
-      "end_line": 102,
+      "start_line": 185,
+      "end_line": 185,
       "raw": "\n"
     },
     {
-      "id": "b000029",
+      "id": "b000057",
       "kind": "paragraph",
-      "start_line": 103,
-      "end_line": 103,
+      "start_line": 186,
+      "end_line": 186,
       "raw": "Use then_on(endpoint, receiver_scope.sender(), completion) for a copyable weak EventLoop::Sender or iiGUI UiExecutor. The operation owns that endpoint value, so a local endpoint can disappear before the worker finishes. Existing then(Executor&) keeps its borrowed-executor lifetime requirement. Receiver removal still suppresses delivery, endpoint expiry is reported by completion_submission, and the two methods share exactly one observer slot. Pending wait_for calls return would_block on a HostLoop owner, as they do on Runtime workers; observe completion asynchronously. TaskScope::at and Sender::at now accept structural TimedTaskExecutor targets. See [host-loop.md](host-loop.md).\n"
+    },
+    {
+      "id": "b000058",
+      "kind": "blank",
+      "start_line": 187,
+      "end_line": 187,
+      "raw": "\n"
+    },
+    {
+      "id": "b000059",
+      "kind": "thematic_break",
+      "start_line": 188,
+      "end_line": 188,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000060",
+      "kind": "paragraph",
+      "start_line": 189,
+      "end_line": 189,
+      "raw": "수정: Codex (GPT-6) · 2026-12-26 00:16 KST · 앱 기능 요청의 의존성 검사, 빌드, 재검증과 C++·C·Python 연동 계약 추가\n"
+    },
+    {
+      "id": "b000061",
+      "kind": "blank",
+      "start_line": 190,
+      "end_line": 190,
+      "raw": "\n"
+    },
+    {
+      "id": "b000062",
+      "kind": "heading",
+      "start_line": 191,
+      "end_line": 191,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000063",
+      "kind": "blank",
+      "start_line": 192,
+      "end_line": 192,
+      "raw": "\n"
+    },
+    {
+      "id": "b000064",
+      "kind": "list",
+      "start_line": 193,
+      "end_line": 193,
+      "raw": "- 변경: Codex | 2026-12-26T00:16:17+09:00 | 앱 기능 요청의 의존성 검사, 빌드, 재검증과 C++·C·Python 연동 계약 추가\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-26T00:16:17+09:00 | 앱 기능 요청의 의존성 검사, 빌드, 재검증과 C++·C·Python 연동 계약 추가",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -290,73 +619,148 @@
       "block_id": "b000003",
       "parent_id": "b000001",
       "level": 2,
-      "title": "0.20의 두 단계 소유자 종료",
-      "anchor": "020의-두-단계-소유자-종료",
+      "title": "기능 요청과 의존성 준비",
+      "anchor": "기능-요청과-의존성-준비",
       "start_line": 3
     },
     {
-      "block_id": "b000027",
+      "block_id": "b000009",
+      "parent_id": "b000003",
+      "level": 3,
+      "title": "실행 계약",
+      "anchor": "실행-계약",
+      "start_line": 18
+    },
+    {
+      "block_id": "b000013",
+      "parent_id": "b000003",
+      "level": 3,
+      "title": "앱 연결 예시",
+      "anchor": "앱-연결-예시",
+      "start_line": 35
+    },
+    {
+      "block_id": "b000021",
+      "parent_id": "b000003",
+      "level": 3,
+      "title": "C 및 Python 연결",
+      "anchor": "c-및-python-연결",
+      "start_line": 63
+    },
+    {
+      "block_id": "b000031",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "0.20의 두 단계 소유자 종료",
+      "anchor": "020의-두-단계-소유자-종료",
+      "start_line": 86
+    },
+    {
+      "block_id": "b000055",
       "parent_id": "b000001",
       "level": 2,
       "title": "External host completion (0.16)",
       "anchor": "external-host-completion-016",
-      "start_line": 101
+      "start_line": 184
+    },
+    {
+      "block_id": "b000062",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 191
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
+        "block_id": "b000005",
+        "line": 10,
+        "text": "여부를 판단하는 기준은 앱이 제공한다. Core는 입력 문장을 명령으로 해석하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000007",
         "line": 14,
+        "text": "- `FeatureMode::prepare`는 필요한 항목만 빌드하고 검증한다. 앱의 실행 함수는 호출하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000011",
+        "line": 24,
+        "text": "없는 항목이 있으면 다른 항목도 빌드하지 않는다. 검사 자체의 오류는 `probe_failed`이다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000011",
+        "line": 33,
+        "text": "이전에 만든 산출물을 자동 삭제하거나 실패한 빌드를 반복하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000019",
+        "line": 61,
+        "text": "`std::stop_token`은 실행 중인 임의의 콜백을 강제로 종료하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000035",
+        "line": 97,
         "text": "Operation when a caller must retain a result even if queued work is removed.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000013",
-        "line": 43,
+        "block_id": "b000041",
+        "line": 126,
         "text": "- Situation: Executor refuses admission; Result: `rejected`, original `admission()` error; work never starts",
         "basis": "lexical_match",
         "context": "list"
       },
       {
-        "block_id": "b000015",
-        "line": 58,
+        "block_id": "b000043",
+        "line": 141,
         "text": "Deadlines do not start watchdog threads or timer services: queued work settles",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000015",
-        "line": 60,
+        "block_id": "b000043",
+        "line": 143,
         "text": "deadline alone never asserts that an external side effect was undone.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000019",
-        "line": 71,
+        "block_id": "b000047",
+        "line": 154,
         "text": "unfinished result. Event-loop/UI host callbacks must poll `result()` or register",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000021",
-        "line": 80,
+        "block_id": "b000049",
+        "line": 163,
         "text": "late posts and cancels already queued receiver callbacks. It never revives the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000021",
-        "line": 85,
+        "block_id": "b000049",
+        "line": 168,
         "text": "executor's existing failure contract. Do not retain WorkContext references.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000023",
-        "line": 89,
+        "block_id": "b000051",
+        "line": 172,
         "text": "must not be destroyed from its own callback or a worker where joining would",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -365,18 +769,18 @@
     "commands": [],
     "links": [
       {
-        "block_id": "b000005",
+        "block_id": "b000033",
         "label": "컴퓨팅 라우터",
         "target": "compute-router.md",
         "kind": "relative",
-        "line": 8
+        "line": 91
       },
       {
-        "block_id": "b000029",
+        "block_id": "b000057",
         "label": "host-loop.md",
         "target": "host-loop.md",
         "kind": "relative",
-        "line": 103
+        "line": 186
       }
     ],
     "tables": []
